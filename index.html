@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Интерактивные уроки</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#05071a;--ink:#e2e8f0;--muted:#8892a8;
+  --math:#60a5fa;--math-rgb:96,165,250;
+  --logic:#22d3ee;--logic-rgb:34,211,238;
+}
+html,body{min-height:100%;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--ink);overflow-x:hidden}
+body{min-height:100vh;position:relative}
+
+/* ============ ФОН ============ */
+.bg-blobs{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.45}
+.blob-1{width:600px;height:600px;background:#1e3a8a;top:-20%;left:-10%;animation:blob1 25s ease-in-out infinite}
+.blob-2{width:500px;height:500px;background:#0891b2;bottom:-20%;right:-10%;animation:blob2 30s ease-in-out infinite}
+.blob-3{width:400px;height:400px;background:#7c3aed;top:40%;left:40%;opacity:.3;animation:blob3 35s ease-in-out infinite}
+@keyframes blob1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(100px,50px) scale(1.2)}}
+@keyframes blob2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-100px,-50px) scale(.9)}}
+@keyframes blob3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-80px,80px) scale(1.1)}}
+body::before{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(96,165,250,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(96,165,250,.05) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%);
+  pointer-events:none;z-index:-2}
+.cursor-glow{position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(500px circle at var(--cx,50%) var(--cy,50%),
+    rgba(96,165,250,.1),transparent 40%)}
+.floating{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.floating span{position:absolute;bottom:-120px;font-family:'Times New Roman',serif;
+  font-style:italic;color:rgba(96,165,250,.1);white-space:nowrap;
+  animation-name:rise;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes rise{0%{transform:translateY(0) rotate(0);opacity:0}
+  10%{opacity:1}90%{opacity:1}100%{transform:translateY(-130vh) rotate(360deg);opacity:0}}
+
+/* ============ ЭКРАНЫ ============ */
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;transform:translateY(24px) scale(.98);
+  transition:opacity .45s ease, transform .45s cubic-bezier(.4,0,.2,1);
+  z-index:1;overflow-y:auto;overflow-x:hidden}
+.screen.active{opacity:1;pointer-events:auto;transform:translateY(0) scale(1);z-index:2}
+
+/* ============ ЭКРАН 1: ПРЕДМЕТЫ ============ */
+.hero{position:relative;z-index:1;max-width:1200px;width:100%;margin:0 auto;
+  padding:60px 24px 24px;text-align:center}
+.badge{display:inline-block;padding:8px 18px;border-radius:100px;
+  font-size:12px;letter-spacing:3px;color:#93c5fd;font-weight:700;
+  border:1px solid rgba(96,165,250,.3);background:rgba(30,58,138,.2);
+  margin-bottom:20px;backdrop-filter:blur(10px);
+  animation:fadeUp .7s ease .1s both}
+.hero h1{font-size:clamp(36px,5.5vw,68px);line-height:1.05;font-weight:900;
+  letter-spacing:-.03em;margin-bottom:16px;animation:fadeUp .7s ease .2s both}
+.hero h1 .grad{background:linear-gradient(90deg,var(--math),var(--logic),var(--math));
+  background-size:200% auto;-webkit-background-clip:text;background-clip:text;
+  color:transparent;animation:shimmer 4s linear infinite}
+@keyframes shimmer{to{background-position:200% center}}
+.hero p.lead{font-size:clamp(14px,1.6vw,18px);color:var(--muted);
+  max-width:560px;margin:0 auto;line-height:1.5;animation:fadeUp .7s ease .3s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ============ КАРТОЧКИ ПРЕДМЕТОВ ============ */
+.subject-cards{position:relative;z-index:1;display:grid;
+  grid-template-columns:1fr 1fr;gap:24px;max-width:1100px;width:100%;
+  margin:20px auto 32px;padding:0 24px}
+@media(max-width:760px){.subject-cards{grid-template-columns:1fr;gap:16px}}
+
+.subject-card{--accent:var(--math);--accent-rgb:var(--math-rgb);
+  position:relative;display:flex;align-items:center;justify-content:center;
+  padding:0;border-radius:26px;cursor:pointer;overflow:hidden;
+  height:clamp(340px,50vh,480px);font-family:inherit;color:inherit;
+  background:linear-gradient(180deg,rgba(30,41,59,.75),rgba(15,23,42,.95));
+  border:1px solid rgba(var(--accent-rgb),.2);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  transition:border-color .4s, box-shadow .4s, transform .3s;
+  animation:fadeUp .7s ease both}
+.subject-card.math{animation-delay:.4s}
+.subject-card.inf{--accent:var(--logic);--accent-rgb:var(--logic-rgb);animation-delay:.5s}
+.subject-card:hover,.subject-card:focus-visible{
+  border-color:rgba(var(--accent-rgb),.5);
+  box-shadow:0 30px 80px -30px rgba(var(--accent-rgb),.5),
+             0 0 60px -20px rgba(var(--accent-rgb),.3)}
+.subject-card:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+
+.card-spot{position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),
+    rgba(var(--accent-rgb),.18),transparent 50%);
+  opacity:0;transition:opacity .3s}
+.subject-card:hover .card-spot{opacity:1}
+
+/* Фоновый контур (кривая для математики / сетка для информатики) */
+.card-shape{position:absolute;inset:0;pointer-events:none;z-index:0;
+  width:100%;height:100%;color:rgba(var(--accent-rgb),.14)}
+
+/* Мини-элементы */
+.mini-elements{position:absolute;inset:0;pointer-events:none;z-index:2;
+  overflow:hidden}
+.mini{position:absolute;font-family:'Times New Roman',serif;font-style:italic;
+  color:rgba(var(--accent-rgb),.4);font-weight:400;user-select:none;
+  animation:miniFloat var(--dur,6s) ease-in-out infinite;
+  animation-delay:var(--delay,0s);
+  text-shadow:0 2px 8px rgba(var(--accent-rgb),.15);
+  transition:color .3s}
+.subject-card:hover .mini{color:rgba(var(--accent-rgb),.6)}
+.mini.code{font-family:'Consolas','Courier New',monospace;font-style:normal;font-weight:700}
+@keyframes miniFloat{
+  0%,100%{transform:translateY(0) rotate(var(--rot,0deg))}
+  50%{transform:translateY(-12px) rotate(calc(var(--rot,0deg) + 5deg))}
+}
+
+/* Заголовок карточки */
+.subject-title{position:relative;z-index:3;margin:0;padding:0 24px;
+  font-size:clamp(30px,4.5vw,54px);font-weight:900;letter-spacing:-.02em;
+  text-align:center;color:var(--accent);text-transform:uppercase;
+  line-height:1.05;
+  text-shadow:0 4px 30px rgba(var(--accent-rgb),.5),
+              0 0 60px rgba(var(--accent-rgb),.3);
+  animation:titlePulse 4s ease-in-out infinite}
+@keyframes titlePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}
+
+footer{position:relative;z-index:1;display:flex;justify-content:space-between;
+  align-items:center;gap:16px;max-width:1100px;width:100%;
+  margin:auto auto 0;padding:16px 24px 24px;font-size:12px;color:#475569;
+  letter-spacing:.5px;border-top:1px solid rgba(255,255,255,.05)}
+@media(max-width:640px){footer{flex-direction:column;text-align:center;gap:6px}}
+
+/* ============ TOPBAR ============ */
+.topbar{display:flex;align-items:center;gap:16px;
+  padding:24px 24px 8px;max-width:1100px;margin:0 auto;width:100%;
+  flex-shrink:0;animation:fadeUp .5s ease both}
+.back-btn{width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  color:var(--ink);font-size:20px;cursor:pointer;
+  transition:all .2s;display:flex;align-items:center;justify-content:center}
+.back-btn:hover{background:rgba(255,255,255,.1);transform:translateX(-2px)}
+.back-btn:focus-visible{outline:2px solid var(--math);outline-offset:2px}
+.topbar-info{min-width:0}
+.topbar-crumb{font-size:11px;letter-spacing:2.5px;font-weight:700;
+  color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.topbar-title{font-size:clamp(22px,3vw,30px);font-weight:800;
+  letter-spacing:-.02em;line-height:1.1}
+
+/* ============ ЭКРАН 2: КЛАССЫ ============ */
+.class-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;
+  max-width:1000px;width:100%;margin:24px auto;padding:0 24px;
+  animation:fadeUp .6s ease .15s both}
+@media(max-width:860px){.class-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.class-grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+
+.class-card{--accent:var(--math);--accent-rgb:var(--math-rgb);
+  position:relative;padding:28px 16px 20px;border-radius:20px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(30,41,59,.7),rgba(15,23,42,.9));
+  border:1px solid rgba(var(--accent-rgb),.2);text-align:center;
+  color:var(--ink);font-family:inherit;
+  transition:transform .25s, border-color .25s, box-shadow .25s;
+  overflow:hidden}
+.class-card[data-color="cyan"]{--accent:var(--logic);--accent-rgb:var(--logic-rgb)}
+.class-card::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(200px circle at 50% 0%,
+    rgba(var(--accent-rgb),.15),transparent 70%);
+  opacity:0;transition:opacity .3s}
+.class-card:hover{transform:translateY(-4px);
+  border-color:rgba(var(--accent-rgb),.5);
+  box-shadow:0 20px 40px -20px rgba(var(--accent-rgb),.5)}
+.class-card:hover::after{opacity:1}
+.class-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.class-num{font-size:clamp(44px,6vw,64px);font-weight:900;line-height:1;
+  color:var(--accent);letter-spacing:-.04em;margin-bottom:4px;
+  transition:transform .3s}
+.class-card:hover .class-num{transform:scale(1.08)}
+.class-label{font-size:13px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);font-weight:700;margin-bottom:14px}
+.class-count{display:inline-block;padding:4px 12px;border-radius:100px;
+  font-size:12px;font-weight:700;letter-spacing:.5px;
+  background:rgba(var(--accent-rgb),.15);
+  border:1px solid rgba(var(--accent-rgb),.3);
+  color:var(--accent)}
+
+/* ============ ЭКРАН 3: КАРУСЕЛЬ ============ */
+.carousel-area{flex:1;display:flex;align-items:center;justify-content:center;
+  gap:20px;padding:20px 16px;min-height:0;width:100%;
+  max-width:1200px;margin:0 auto;position:relative}
+.carousel-arrow{width:52px;height:52px;border-radius:50%;flex-shrink:0;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  color:var(--ink);font-size:22px;cursor:pointer;
+  transition:all .2s;display:flex;align-items:center;justify-content:center;
+  z-index:20}
+.carousel-arrow:hover:not(:disabled){background:rgba(255,255,255,.15);
+  transform:scale(1.08)}
+.carousel-arrow:disabled{opacity:.25;cursor:not-allowed}
+.carousel-arrow:focus-visible{outline:2px solid var(--math);outline-offset:2px}
+@media(max-width:640px){
+  .carousel-arrow{width:40px;height:40px;font-size:18px}
+  .carousel-area{gap:8px;padding:16px 8px}
+}
+
+.carousel{position:relative;flex:1;height:440px;
+  perspective:1400px;min-width:0}
+.carousel-track{position:absolute;inset:0;touch-action:pan-y}
+.carousel-card{--accent:var(--math);--accent-rgb:var(--math-rgb);
+  position:absolute;left:50%;top:50%;
+  width:min(340px,82vw);height:420px;
+  margin:-210px 0 0 calc(min(340px,82vw) / -2);
+  padding:24px 24px 20px;border-radius:22px;
+  background:linear-gradient(180deg,rgba(30,41,59,.95),rgba(15,23,42,.98));
+  border:1px solid rgba(var(--accent-rgb),.25);
+  display:flex;flex-direction:column;
+  transition:transform .5s cubic-bezier(.4,0,.2,1),
+             opacity .5s ease,
+             border-color .3s, box-shadow .3s;
+  will-change:transform, opacity;cursor:pointer;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.carousel-card[data-color="cyan"]{--accent:var(--logic);
+  --accent-rgb:var(--logic-rgb)}
+.carousel-card.active{border-color:rgba(var(--accent-rgb),.5);
+  box-shadow:0 30px 80px -20px rgba(var(--accent-rgb),.5),
+             0 0 60px -20px rgba(var(--accent-rgb),.3)}
+.carousel-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.carousel-card .card-icon{display:flex;align-items:center;justify-content:center;
+  width:56px;height:56px;margin-bottom:14px;
+  border-radius:14px;color:var(--accent);
+  background:rgba(var(--accent-rgb),.12);
+  border:1px solid rgba(var(--accent-rgb),.25)}
+.carousel-card .card-icon svg{width:28px;height:28px;stroke:currentColor;
+  fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.carousel-card .card-tag{font-size:10px;letter-spacing:2px;
+  color:var(--accent);font-weight:700;margin-bottom:8px}
+.carousel-card h3{font-size:21px;line-height:1.2;font-weight:800;
+  letter-spacing:-.02em;margin-bottom:8px}
+.carousel-card p{font-size:13px;line-height:1.5;color:var(--muted);
+  flex:1;overflow:hidden}
+.carousel-card .card-preview{margin:12px -24px 12px;height:110px;
+  padding:0 24px;position:relative;
+  border-top:1px solid rgba(255,255,255,.05);
+  border-bottom:1px solid rgba(255,255,255,.05);
+  background:rgba(var(--accent-rgb),.03);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.carousel-card .card-cta{display:flex;align-items:center;
+  justify-content:space-between;padding-top:14px;
+  border-top:1px solid rgba(255,255,255,.05);
+  font-weight:700;font-size:14px;color:var(--accent)}
+.carousel-card .card-cta .arrow{display:inline-flex;align-items:center;
+  justify-content:center;width:32px;height:32px;border-radius:50%;
+  font-size:16px;background:rgba(var(--accent-rgb),.15);
+  border:1px solid rgba(var(--accent-rgb),.3);
+  transition:transform .3s}
+.carousel-card.active:hover .card-cta .arrow{transform:translateX(4px)}
+
+.preview-svg{width:100%;height:100%;color:var(--accent)}
+.preview-svg .parabola{stroke:var(--accent);stroke-width:2.5;fill:none;
+  stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 2.5s ease-out forwards}
+.carousel-card.active .preview-svg .parabola{animation:draw 1.5s ease-out}
+@keyframes draw{to{stroke-dashoffset:0}}
+.preview-svg .tangent{stroke:#fbbf24;stroke-width:2;
+  stroke-dasharray:300;stroke-dashoffset:300;
+  animation:draw 1.5s ease-out .5s forwards}
+.preview-svg .point{fill:#fbbf24;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+.logic-table{display:flex;flex-direction:column;gap:2px;
+  font-family:'Consolas',monospace;font-size:12px;font-weight:700}
+.logic-row{display:grid;grid-template-columns:repeat(3,34px);gap:2px;
+  text-align:center}
+.logic-row>div{padding:4px 0;border-radius:4px;
+  background:rgba(var(--accent-rgb),.08);color:var(--ink);
+  transition:all .3s}
+.logic-row.head>div{background:rgba(var(--accent-rgb),.2);
+  color:var(--accent);font-weight:900}
+.logic-row.last>div{background:rgba(var(--accent-rgb),.35);color:#fff}
+.carousel-card.active .logic-row.last>div{animation:pulseCell 1.2s ease-in-out infinite alternate}
+@keyframes pulseCell{from{background:rgba(var(--accent-rgb),.35)}
+  to{background:rgba(var(--accent-rgb),.6)}}
+
+.binary-preview{display:flex;flex-direction:column;gap:4px;
+  font-family:'Consolas',monospace;font-size:15px;font-weight:700;
+  color:var(--accent);letter-spacing:3px}
+.binary-preview .br{display:flex;gap:6px}
+.binary-preview .bit{padding:2px 6px;border-radius:3px;
+  background:rgba(var(--accent-rgb),.1)}
+.binary-preview .bit.on{background:rgba(var(--accent-rgb),.35);color:#fff}
+
+.carousel-empty{position:absolute;inset:0;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;text-align:center;padding:32px;animation:fadeUp .5s ease both}
+.carousel-empty .empty-icon{font-size:64px;opacity:.5;margin-bottom:8px}
+.carousel-empty h3{font-size:22px;font-weight:800;
+  color:var(--ink);letter-spacing:-.02em}
+.carousel-empty p{font-size:15px;color:var(--muted);max-width:340px;line-height:1.5}
+
+.carousel-footer{display:flex;flex-direction:column;align-items:center;
+  gap:12px;padding:0 24px 24px;flex-shrink:0;
+  max-width:1200px;margin:0 auto;width:100%}
+.carousel-dots{display:flex;gap:8px;justify-content:center}
+.carousel-dot{width:8px;height:8px;border-radius:50%;border:0;
+  background:rgba(255,255,255,.15);cursor:pointer;
+  transition:all .3s;padding:0}
+.carousel-dot.active{background:var(--math);width:24px;
+  border-radius:4px;box-shadow:0 0 12px var(--math)}
+.carousel-dot.active[data-color="cyan"]{background:var(--logic);
+  box-shadow:0 0 12px var(--logic)}
+.carousel-counter{font-size:12px;font-weight:700;
+  letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+
+@media(max-width:640px){
+  .carousel{height:400px}
+  .carousel-card{width:min(300px,88vw);height:380px;
+    margin:-190px 0 0 calc(min(300px,88vw) / -2);
+    padding:20px 20px 16px}
+  .carousel-card .card-preview{margin:10px -20px;height:90px;padding:0 20px}
+  .carousel-card h3{font-size:19px}
+}
+
+/* ============ TOAST ============ */
+.toast{position:fixed;bottom:28px;left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:rgba(15,23,42,.96);color:#e2e8f0;
+  padding:14px 22px;border-radius:12px;
+  font-size:14px;font-weight:600;line-height:1.4;
+  border:1px solid rgba(96,165,250,.35);
+  box-shadow:0 12px 30px rgba(0,0,0,.5);
+  opacity:0;transition:opacity .3s, transform .3s;
+  z-index:100;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;
+    animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+<div class="floating" id="floating"></div>
+<div class="cursor-glow"></div>
+
+<!-- ==================== ЭКРАН 1: ПРЕДМЕТЫ ==================== -->
+<div class="screen active" id="screen-subjects">
+  <header class="hero">
+    <div class="badge">ИНТЕРАКТИВНЫЕ УРОКИ</div>
+    <h1>Учись. <span class="grad">Решай.</span><br>Понимай.</h1>
+    <p class="lead">Два предмета, 7–11 класс. Откройте урок на любом
+      устройстве — без установки и регистрации.</p>
+  </header>
+  <main class="subject-cards">
+
+    <!-- МАТЕМАТИКА -->
+    <button class="subject-card math" data-subject="math" aria-label="Открыть математику">
+      <div class="card-spot"></div>
+      <svg class="card-shape" viewBox="0 0 400 500" preserveAspectRatio="none">
+        <path d="M 30 430 Q 200 40 370 430" fill="none" stroke="currentColor" stroke-width="3"/>
+        <path d="M 200 40 V 470" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 8"/>
+        <path d="M 30 300 H 370" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 8"/>
+      </svg>
+      <div class="mini-elements">
+        <span class="mini" style="top:8%;left:8%;font-size:56px;--rot:-12deg;--dur:6s;--delay:.1s">∫</span>
+        <span class="mini" style="top:6%;right:10%;font-size:42px;--rot:12deg;--dur:7s;--delay:.4s">∑</span>
+        <span class="mini" style="top:20%;left:32%;font-size:22px;--rot:-4deg;--dur:8s;--delay:.7s">sin α</span>
+        <span class="mini" style="top:16%;right:30%;font-size:30px;--rot:8deg;--dur:6.5s;--delay:.2s">π</span>
+        <span class="mini" style="bottom:8%;left:10%;font-size:40px;--rot:8deg;--dur:7s;--delay:.5s">√x</span>
+        <span class="mini" style="bottom:6%;right:10%;font-size:52px;--rot:0deg;--dur:8s;--delay:.9s">∞</span>
+        <span class="mini" style="bottom:22%;left:36%;font-size:20px;--rot:-3deg;--dur:6s;--delay:.3s">Δx</span>
+        <span class="mini" style="bottom:22%;right:28%;font-size:22px;--rot:4deg;--dur:7.5s;--delay:.6s">dy/dx</span>
+        <span class="mini" style="top:40%;left:4%;font-size:32px;--rot:-8deg;--dur:6.8s;--delay:.8s">x²</span>
+        <span class="mini" style="bottom:40%;right:4%;font-size:28px;--rot:6deg;--dur:7.2s;--delay:.1s">f′(x)</span>
+      </div>
+      <h2 class="subject-title">Математика</h2>
+    </button>
+
+    <!-- ИНФОРМАТИКА -->
+    <button class="subject-card inf" data-subject="inf" aria-label="Открыть информатику">
+      <div class="card-spot"></div>
+      <svg class="card-shape" viewBox="0 0 400 500" preserveAspectRatio="none">
+        <path d="M 40 80 H 360 M 40 160 H 360 M 40 240 H 360 M 40 320 H 360 M 40 400 H 360"
+              fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M 80 40 V 460 M 160 40 V 460 M 240 40 V 460 M 320 40 V 460"
+              fill="none" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+      <div class="mini-elements">
+        <span class="mini code" style="top:8%;left:8%;font-size:56px;--rot:-6deg;--dur:6s;--delay:.1s">0</span>
+        <span class="mini code" style="top:6%;right:10%;font-size:56px;--rot:8deg;--dur:7s;--delay:.4s">1</span>
+        <span class="mini code" style="top:20%;left:32%;font-size:18px;--rot:-2deg;--dur:8s;--delay:.7s">AND</span>
+        <span class="mini code" style="top:16%;right:30%;font-size:18px;--rot:2deg;--dur:6.5s;--delay:.2s">OR</span>
+        <span class="mini code" style="bottom:8%;left:10%;font-size:40px;--rot:4deg;--dur:7s;--delay:.5s">¬</span>
+        <span class="mini code" style="bottom:6%;right:10%;font-size:40px;--rot:-4deg;--dur:8s;--delay:.9s">∧</span>
+        <span class="mini code" style="bottom:22%;left:36%;font-size:16px;--rot:-2deg;--dur:6s;--delay:.3s">{A,B}</span>
+        <span class="mini code" style="bottom:22%;right:26%;font-size:16px;--rot:2deg;--dur:7.5s;--delay:.6s">0101</span>
+        <span class="mini code" style="top:40%;left:4%;font-size:32px;--rot:-4deg;--dur:6.8s;--delay:.8s">→</span>
+        <span class="mini code" style="bottom:40%;right:4%;font-size:16px;--rot:2deg;--dur:7.2s;--delay:.1s">1010</span>
+      </div>
+      <h2 class="subject-title">Информатика</h2>
+    </button>
+  </main>
+  <footer>
+    <span>© Интерактивные уроки</span>
+    <span>Без установки · Работает в любом браузере</span>
+  </footer>
+</div>
+
+<!-- ==================== ЭКРАН 2: КЛАССЫ ==================== -->
+<div class="screen" id="screen-classes">
+  <div class="topbar">
+    <button class="back-btn" data-back="subjects" aria-label="Назад">←</button>
+    <div class="topbar-info">
+      <div class="topbar-crumb" id="classes-crumb">Предмет</div>
+      <h2 class="topbar-title">Выберите класс</h2>
+    </div>
+  </div>
+  <div class="class-grid" id="classGrid"></div>
+</div>
+
+<!-- ==================== ЭКРАН 3: КАРУСЕЛЬ УРОКОВ ==================== -->
+<div class="screen" id="screen-lessons">
+  <div class="topbar">
+    <button class="back-btn" data-back="classes" aria-label="Назад">←</button>
+    <div class="topbar-info">
+      <div class="topbar-crumb" id="lessons-crumb">Предмет</div>
+      <h2 class="topbar-title" id="lessons-title">Класс</h2>
+    </div>
+  </div>
+  <div class="carousel-area">
+    <button class="carousel-arrow prev" aria-label="Предыдущий урок">←</button>
+    <div class="carousel">
+      <div class="carousel-track" id="carouselTrack"></div>
+    </div>
+    <button class="carousel-arrow next" aria-label="Следующий урок">→</button>
+  </div>
+  <div class="carousel-footer">
+    <div class="carousel-dots" id="carouselDots"></div>
+    <div class="carousel-counter" id="carouselCounter"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   ДАННЫЕ УРОКОВ
+   Классы пустые — 5 демо-уроков добавляются автоматически.
+   Где есть настоящий урок (10 матем, 8 инф) — он идёт первым,
+   остальные 4 слота занимают заглушки.
+   ============================================================ */
+const LESSONS = {
+  math: {
+    title: 'Математика',
+    color: 'blue',
+    classes: {
+      '7':  [],
+      '8':  [],
+      '9':  [],
+      '10': [
+        {
+          title: 'Введение в производную',
+          tag: 'Урок 1 · Алгебра',
+          desc: 'Геометрический и физический смысл, таблица производных, практикум с проверкой.',
+          file: 'Производная.html',
+          preview: 'derivative'
+        }
+      ],
+      '11': []
+    }
+  },
+  inf: {
+    title: 'Информатика',
+    color: 'cyan',
+    classes: {
+      '7':  [],
+      '8':  [
+        {
+          title: 'Алгебра логики',
+          tag: 'Урок 1 · Информатика',
+          desc: 'Логические операции, таблицы истинности, тавтологии и интерактивные задания.',
+          file: 'Логика 8 класс (2).html',
+          preview: 'logic'
+        }
+      ],
+      '9':  [],
+      '10': [],
+      '11': []
+    }
+  }
+};
+
+const CLASS_LIST = ['7', '8', '9', '10', '11'];
+const DEMO_COUNT = 5; // ровно 5 уроков в каждом классе
+
+/* Демо-урок-заглушка */
+function makeDemo(subject, index){
+  return {
+    title: 'Урок ' + index,
+    tag: '🎯 Демонстрация',
+    desc: 'Демонстрационный урок для проверки работы карусели. Реальный файл добавляется в конфиг.',
+    file: null,
+    preview: subject === 'math' ? 'derivative' : 'logic',
+    demo: true
+  };
+}
+
+/* Дополняем список до ровно 5 уроков */
+function fillToFive(subject, realLessons){
+  const result = [...realLessons];
+  while(result.length < DEMO_COUNT){
+    result.push(makeDemo(subject, result.length + 1));
+  }
+  return result.slice(0, DEMO_COUNT);
+}
+
+/* ==================== СОСТОЯНИЕ ==================== */
+const state = { subject: null, class: null, lessonIndex: 0 };
+
+const screens = {
+  subjects: document.getElementById('screen-subjects'),
+  classes:  document.getElementById('screen-classes'),
+  lessons:  document.getElementById('screen-lessons')
+};
+
+/* ==================== НАВИГАЦИЯ ==================== */
+function showScreen(name){
+  Object.entries(screens).forEach(([k, el]) => {
+    el.classList.toggle('active', k === name);
+    if(k === name) el.scrollTop = 0;
+  });
+}
+
+document.querySelectorAll('[data-back]').forEach(btn => {
+  btn.addEventListener('click', () => showScreen(btn.dataset.back));
+});
+
+/* ==================== КЛИК ПО ПРЕДМЕТУ ==================== */
+document.querySelectorAll('.subject-card').forEach(card => {
+  card.addEventListener('click', () => {
+    state.subject = card.dataset.subject;
+    state.class = null;
+    state.lessonIndex = 0;
+    buildClassesScreen(state.subject);
+    showScreen('classes');
+  });
+});
+
+/* ==================== ЭКРАН КЛАССОВ ==================== */
+function buildClassesScreen(subject){
+  const data = LESSONS[subject];
+  const grid = document.getElementById('classGrid');
+  const crumb = document.getElementById('classes-crumb');
+  crumb.textContent = data.title;
+  crumb.style.color = subject === 'math' ? 'var(--math)' : 'var(--logic)';
+
+  grid.innerHTML = '';
+  CLASS_LIST.forEach(num => {
+    const realLessons = data.classes[num] || [];
+    const lessons = fillToFive(subject, realLessons);
+    const total = lessons.length;
+
+    const btn = document.createElement('button');
+    btn.className = 'class-card';
+    btn.dataset.color = data.color;
+    btn.innerHTML =
+      '<div class="class-num">' + num + '</div>' +
+      '<div class="class-label">класс</div>' +
+      '<div class="class-count">' +
+        total + ' ' + pluralize(total, 'урок', 'урока', 'уроков') +
+      '</div>';
+    btn.addEventListener('click', () => openClass(subject, num));
+    grid.appendChild(btn);
+  });
+}
+
+/* ==================== ЭКРАН КАРУСЕЛИ ==================== */
+function openClass(subject, classNum){
+  const data = LESSONS[subject];
+  const lessons = fillToFive(subject, data.classes[classNum] || []);
+  state.class = classNum;
+  state.lessonIndex = 0;
+
+  const crumb = document.getElementById('lessons-crumb');
+  const title = document.getElementById('lessons-title');
+  crumb.textContent = data.title;
+  crumb.style.color = subject === 'math' ? 'var(--math)' : 'var(--logic)';
+  title.textContent = classNum + ' класс';
+
+  buildCarousel(subject, lessons);
+  showScreen('lessons');
+}
+
+/* ==================== КАРУСЕЛЬ ==================== */
+let carouselCards = [];
+
+function buildCarousel(subject, lessons){
+  const track = document.getElementById('carouselTrack');
+  const dots  = document.getElementById('carouselDots');
+  const counter = document.getElementById('carouselCounter');
+  const prevBtn = screens.lessons.querySelector('.carousel-arrow.prev');
+  const nextBtn = screens.lessons.querySelector('.carousel-arrow.next');
+
+  track.innerHTML = '';
+  dots.innerHTML = '';
+  carouselCards = [];
+
+  if(lessons.length === 0){
+    track.innerHTML =
+      '<div class="carousel-empty">' +
+        '<div class="empty-icon">📚</div>' +
+        '<h3>Скоро здесь появятся уроки</h3>' +
+        '<p>Материалы для этого класса сейчас готовятся.</p>' +
+      '</div>';
+    counter.textContent = '';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    return;
+  }
+
+  const color = LESSONS[subject].color;
+
+  lessons.forEach((lesson, i) => {
+    const card = document.createElement('div');
+    card.className = 'carousel-card';
+    card.dataset.color = color;
+    card.dataset.index = i;
+    card.innerHTML =
+      '<div class="card-icon">' + renderIcon(lesson.preview) + '</div>' +
+      '<div class="card-tag">' + lesson.tag + '</div>' +
+      '<h3>' + lesson.title + '</h3>' +
+      '<p>' + lesson.desc + '</p>' +
+      '<div class="card-preview">' + renderPreview(lesson.preview) + '</div>' +
+      '<div class="card-cta">' +
+        '<span>' + (lesson.demo ? 'Посмотреть' : 'Открыть урок') + '</span>' +
+        '<span class="arrow">→</span>' +
+      '</div>';
+    card.addEventListener('click', () => {
+      if(swiped) return;
+      if(i === state.lessonIndex){
+        if(lesson.file){
+          window.location.href = lesson.file;
+        }else{
+          showToast('🎯 Это демонстрационный урок. Добавьте реальный файл в конфиг, чтобы открыть его.');
+        }
+      }else{
+        state.lessonIndex = i;
+        updateCarousel();
+      }
+    });
+    track.appendChild(card);
+    carouselCards.push(card);
+
+    const dot = document.createElement('button');
+    dot.className = 'carousel-dot';
+    if(color === 'cyan') dot.dataset.color = 'cyan';
+    dot.setAttribute('aria-label', 'Урок ' + (i + 1));
+    dot.addEventListener('click', () => {
+      state.lessonIndex = i;
+      updateCarousel();
+    });
+    dots.appendChild(dot);
+  });
+
+  updateCarousel();
+}
+
+function updateCarousel(){
+  if(carouselCards.length === 0) return;
+  const total = carouselCards.length;
+  const active = state.lessonIndex;
+
+  carouselCards.forEach((card, i) => {
+    const offset = i - active;
+    const abs = Math.abs(offset);
+    const sign = offset > 0 ? 1 : offset < 0 ? -1 : 0;
+
+    let tx = 0, scale = 1, opacity = 1, zIndex = 10;
+    if(abs === 0){ tx = 0;     scale = 1;    opacity = 1;    zIndex = 10; }
+    else if(abs === 1){ tx = sign * 85; scale = 0.82; opacity = 0.55; zIndex = 5; }
+    else if(abs === 2){ tx = sign * 145; scale = 0.65; opacity = 0.2; zIndex = 2; }
+    else{ tx = sign * 200; scale = 0.5; opacity = 0; zIndex = 1; }
+
+    card.style.transform = 'translateX(' + tx + '%) scale(' + scale + ')';
+    card.style.opacity = opacity;
+    card.style.zIndex = zIndex;
+    card.classList.toggle('active', abs === 0);
+    card.setAttribute('aria-hidden', abs === 0 ? 'false' : 'true');
+  });
+
+  document.querySelectorAll('.carousel-dot').forEach((d, i) =>
+    d.classList.toggle('active', i === active));
+
+  document.getElementById('carouselCounter').textContent =
+    (active + 1) + ' / ' + total;
+
+  const prevBtn = screens.lessons.querySelector('.carousel-arrow.prev');
+  const nextBtn = screens.lessons.querySelector('.carousel-arrow.next');
+  prevBtn.disabled = active === 0;
+  nextBtn.disabled = active === total - 1;
+}
+
+/* ==================== СВАЙП ==================== */
+let swiped = false;
+let pointerStart = null;
+const trackEl = document.getElementById('carouselTrack');
+
+trackEl.addEventListener('pointerdown', e => {
+  pointerStart = { x: e.clientX, y: e.clientY };
+  swiped = false;
+});
+trackEl.addEventListener('pointerup', e => {
+  if(!pointerStart) return;
+  const dx = e.clientX - pointerStart.x;
+  const dy = e.clientY - pointerStart.y;
+  const lessons = getCurrentLessons();
+  if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)){
+    swiped = true;
+    if(dx > 0 && state.lessonIndex > 0){
+      state.lessonIndex--; updateCarousel();
+    }else if(dx < 0 && state.lessonIndex < lessons.length - 1){
+      state.lessonIndex++; updateCarousel();
+    }
+    setTimeout(() => { swiped = false; }, 150);
+  }
+  pointerStart = null;
+});
+trackEl.addEventListener('pointercancel', () => { pointerStart = null; });
+
+function getCurrentLessons(){
+  if(!state.subject || !state.class) return [];
+  return fillToFive(state.subject, LESSONS[state.subject].classes[state.class] || []);
+}
+
+screens.lessons.querySelector('.carousel-arrow.prev').addEventListener('click', () => {
+  if(state.lessonIndex > 0){ state.lessonIndex--; updateCarousel(); }
+});
+screens.lessons.querySelector('.carousel-arrow.next').addEventListener('click', () => {
+  const lessons = getCurrentLessons();
+  if(state.lessonIndex < lessons.length - 1){ state.lessonIndex++; updateCarousel(); }
+});
+
+/* ==================== КЛАВИАТУРА ==================== */
+document.addEventListener('keydown', e => {
+  if(!screens.lessons.classList.contains('active')) return;
+  const lessons = getCurrentLessons();
+  if(lessons.length === 0) return;
+  if(e.key === 'ArrowLeft' && state.lessonIndex > 0){
+    state.lessonIndex--; updateCarousel();
+  }else if(e.key === 'ArrowRight' && state.lessonIndex < lessons.length - 1){
+    state.lessonIndex++; updateCarousel();
+  }else if(e.key === 'Escape'){
+    showScreen('classes');
+  }
+});
+
+/* ==================== ИКОНКИ / ПРЕВЬЮ ==================== */
+function renderIcon(type){
+  if(type === 'derivative'){
+    return '<svg viewBox="0 0 24 24"><path d="M3 20 Q12 4 21 20"/>' +
+      '<line x1="5" y1="17" x2="17" y2="5"/></svg>';
+  }
+  if(type === 'logic'){
+    return '<svg viewBox="0 0 24 24"><path d="M4 4 H11 A8 8 0 0 1 11 20 H4 Z"/>' +
+      '<line x1="1" y1="8" x2="4" y2="8"/><line x1="1" y1="16" x2="4" y2="16"/>' +
+      '<line x1="19" y1="12" x2="23" y2="12"/></svg>';
+  }
+  return '<svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/>' +
+    '<path d="M8 7h6M8 11h6"/></svg>';
+}
+
+function renderPreview(type){
+  if(type === 'derivative'){
+    return '<svg viewBox="0 0 240 110" class="preview-svg" ' +
+      'preserveAspectRatio="xMidYMid meet">' +
+      '<g stroke="currentColor" stroke-opacity=".12" stroke-width="1">' +
+      '<line x1="0" y1="22" x2="240" y2="22"/>' +
+      '<line x1="0" y1="55" x2="240" y2="55"/>' +
+      '<line x1="0" y1="88" x2="240" y2="88"/>' +
+      '<line x1="80" y1="0" x2="80" y2="110"/>' +
+      '<line x1="160" y1="0" x2="160" y2="110"/></g>' +
+      '<path d="M 20 95 Q 120 -10 220 95" class="parabola"/>' +
+      '<line x1="60" y1="110" x2="180" y2="18" class="tangent"/>' +
+      '<circle cx="120" cy="44" r="4" class="point"/></svg>';
+  }
+  if(type === 'logic'){
+    return '<div class="logic-table">' +
+      '<div class="logic-row head"><div>A</div><div>B</div><div>A∧B</div></div>' +
+      '<div class="logic-row"><div>0</div><div>0</div><div>0</div></div>' +
+      '<div class="logic-row"><div>0</div><div>1</div><div>0</div></div>' +
+      '<div class="logic-row"><div>1</div><div>0</div><div>0</div></div>' +
+      '<div class="logic-row last"><div>1</div><div>1</div><div>1</div></div></div>';
+  }
+  return '<div style="font-size:48px;opacity:.4">📖</div>';
+}
+
+/* ==================== TOAST ==================== */
+function showToast(msg){
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(() => t.classList.add('show'));
+  setTimeout(() => {
+    t.classList.remove('show');
+    setTimeout(() => t.remove(), 300);
+  }, 3200);
+}
+
+/* ==================== УТИЛИТЫ ==================== */
+function pluralize(n, one, few, many){
+  const m10 = n % 10, m100 = n % 100;
+  if(m10 === 1 && m100 !== 11) return one;
+  if(m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+  return many;
+}
+
+/* ==================== ФОНОВЫЕ ЭФФЕКТЫ ==================== */
+document.addEventListener('mousemove', e => {
+  document.documentElement.style.setProperty('--cx', e.clientX + 'px');
+  document.documentElement.style.setProperty('--cy', e.clientY + 'px');
+});
+
+const symbols = ['∫','∑','∂','∧','¬','π','√','Δ','f′','∞','x²','dy','∨','→','⇔','∪','∩'];
+const floating = document.getElementById('floating');
+const isMobile = window.matchMedia('(max-width:640px)').matches;
+const count = isMobile ? 8 : 16;
+for(let i = 0; i < count; i++){
+  const s = document.createElement('span');
+  s.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+  s.style.left = (Math.random() * 100) + '%';
+  s.style.fontSize = (28 + Math.random() * 40) + 'px';
+  const dur = 18 + Math.random() * 20;
+  s.style.animationDuration = dur + 's';
+  s.style.animationDelay = (-Math.random() * dur) + 's';
+  floating.appendChild(s);
+}
+
+/* 3D-наклон + прожектор на карточках предметов */
+if(window.matchMedia('(hover: hover)').matches){
+  document.querySelectorAll('.subject-card').forEach(card => {
+    let rect = null, raf = null;
+    card.addEventListener('mouseenter', () => { rect = card.getBoundingClientRect(); });
+    card.addEventListener('mousemove', e => {
+      if(!rect) rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if(raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const cx = rect.width / 2, cy = rect.height / 2;
+        const rx = ((y - cy) / cy) * -4;
+        const ry = ((x - cx) / cx) * 4;
+        card.style.transform =
+          'perspective(1200px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+        card.style.setProperty('--mx', x + 'px');
+        card.style.setProperty('--my', y + 'px');
+      });
+    });
+    card.addEventListener('mouseleave', () => {
+      if(raf) cancelAnimationFrame(raf);
+      card.style.transform = '';
+      card.style.removeProperty('--mx');
+      card.style.removeProperty('--my');
+      rect = null;
+    });
+  });
+}
+
+})();
+</script>
+</body>
+</html>

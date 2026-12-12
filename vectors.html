@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Геометрия · Векторы · 9 класс</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --blue:#1e40af;--blue2:#3b82f6;--blue3:#60a5fa;--navy:#0f172a;
+  --bg:#f0f4ff;--light:#dbeafe;--line:#bfdbfe;--ink:#1e293b;
+  --green:#15803d;--red:#b91c1c;
+}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0f172a;color:var(--ink);font-family:Arial,'DejaVu Sans',sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid #fbbf24;outline-offset:2px}
+
+#stage{position:absolute;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);overflow:hidden}
+.slide{position:absolute;inset:0;padding:32px 55px 104px 57px;display:none;border-left:15px solid #93c5fd}
+.slide.active{display:block}
+.slide h1{font-size:36px;line-height:1.08;letter-spacing:.1px;margin:0 0 10px;color:var(--navy);border-bottom:4px solid var(--blue3);padding:0 0 12px}
+.content{height:500px;display:flex;flex-direction:column;gap:14px}
+.sub{position:absolute;left:57px;right:55px;bottom:65px;color:#64748b;font-size:18px;font-weight:600}
+
+.toolbar{position:absolute;bottom:0;left:0;right:0;height:57px;display:flex;align-items:center;gap:10px;background:#93c5fd;padding:5px 25px 5px 17px;z-index:10}
+.motif{width:150px;height:37px;flex-shrink:0;background:repeating-linear-gradient(90deg,#1e40af 0 18px,#3b82f6 18px 31px);border:4px solid #3b82f6;border-radius:4px}
+.progress{height:7px;border-radius:10px;background:#dbeafe;flex:1;overflow:hidden}
+.progress b{display:block;height:100%;background:var(--blue);transition:width .2s}
+.toolbar button{border:0;background:white;color:var(--navy);border-radius:7px;padding:9px 15px;font-weight:700;font-size:18px;min-height:43px}
+.toolbar button.primary{background:var(--blue);color:white}
+.toolbar button:disabled{opacity:.35;cursor:default}
+.toolbar .count{color:var(--navy);font-size:19px;font-weight:700;min-width:70px;text-align:center}
+
+h2{margin:0;font-size:28px;color:var(--navy);line-height:1.16}
+h3{margin:0;font-size:24px;line-height:1.15;color:var(--blue)}
+p{margin:6px 0;line-height:1.35;font-size:21px}
+
+.welcome{display:flex;align-items:center;justify-content:space-between;padding:42px 55px;background:linear-gradient(135deg,#1e40af,#0f172a);border-radius:18px;min-height:445px;color:white}
+.welcome h2{font-size:44px;color:white;line-height:1.2}
+.welcome p{font-size:26px;margin-top:24px}
+.tag{font-size:20px;letter-spacing:3px;font-weight:bold;color:#bfdbfe;margin-bottom:25px}
+.heroicon{width:300px;height:300px;object-fit:contain;filter:drop-shadow(0 10px 14px #0a154055)}
+
+.grid2,.grid3{display:grid;gap:14px;align-items:stretch}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+.tile{background:white;border:2px solid var(--line);border-radius:15px;padding:16px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.tile.center{text-align:center;align-items:center}
+
+.defbox{background:var(--light);border-left:6px solid var(--blue);border-radius:10px;padding:14px 18px;font-size:21px;line-height:1.4}
+.defbox strong{color:var(--blue)}
+.formula{font-size:26px;font-weight:700;color:var(--navy);text-align:center;padding:4px}
+
+.note{background:#dbeafe;border-left:5px solid var(--blue3);border-radius:8px;padding:10px 16px;font-size:19px;line-height:1.35;color:var(--navy)}
+.info{display:flex;align-items:center;gap:18px;background:var(--light);border-radius:14px;padding:16px 20px}
+.info .big{font-size:44px;flex-shrink:0}
+
+.vec{display:inline-block;position:relative;padding-top:0.75em;line-height:1}
+.vec::before{content:'';position:absolute;top:0.2em;left:0;right:5px;height:0;border-top:1.5px solid currentColor}
+.vec::after{content:'';position:absolute;top:0.2em;right:0;width:0;height:0;border-left:5px solid currentColor;border-top:3px solid transparent;border-bottom:3px solid transparent;transform:translateY(-50%)}
+
+.check{background:var(--blue);color:white;border:0;border-radius:7px;padding:5px 14px;font-size:15px;font-weight:700;min-height:32px;cursor:pointer}
+.check:hover{background:#1e3a8a}
+.soft{background:var(--light);color:var(--navy);border:2px solid var(--blue3);border-radius:7px;padding:5px 14px;font-size:15px;font-weight:700;min-height:32px;cursor:pointer}
+.soft:hover{background:var(--line)}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+
+.quizbox{display:flex;flex-direction:column;gap:8px}
+.qtitle{font-size:19px;font-weight:700;color:var(--navy)}
+.choice{background:white;border:2px solid var(--line);border-radius:10px;padding:10px 14px;text-align:left;color:var(--navy);font-size:17px;font-weight:600;transition:all .15s;min-height:44px}
+.choice:hover{border-color:var(--blue3);background:#eff6ff}
+.choice.good{border-color:var(--green);background:#dcfce7;color:var(--green)}
+.choice.bad{border-color:var(--red);background:#fee2e2;color:var(--red)}
+.feedback{font-size:17px;font-weight:700;min-height:22px}
+.feedback.good{color:var(--green)}
+.feedback.bad{color:var(--red)}
+
+.q-list{display:flex;flex-direction:column;gap:10px;flex:1}
+.q-block{background:white;border:2px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.q-text{font-size:16px;font-weight:700;color:var(--navy);line-height:1.3}
+.q-text b{color:var(--blue)}
+.q-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.q-choice{background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:6px 12px;font-size:15px;color:var(--navy);font-weight:600;min-height:32px;cursor:pointer}
+.q-choice:hover{border-color:var(--blue3);background:#eff6ff}
+.q-choice.selected{border-color:var(--blue);background:var(--light)}
+.q-choice.correct{border-color:var(--green);background:#dcfce7;color:var(--green)}
+.q-choice.wrong{border-color:var(--red);background:#fee2e2;color:var(--red)}
+.q-check{background:var(--blue);color:white;border:0;border-radius:8px;padding:6px 14px;font-size:15px;font-weight:700;min-height:32px;margin-left:auto;cursor:pointer}
+.q-check:hover{background:#1e3a8a}
+.q-answer{font-size:15px;color:var(--navy);padding:2px 0;line-height:1.3}
+.q-answer b{color:var(--green)}
+.q-answer[hidden]{display:none}
+
+.task-list{display:flex;flex-direction:column;gap:10px;flex:1}
+.task-block{background:white;border:2px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.task-text{font-size:16px;font-weight:700;color:var(--navy);line-height:1.3}
+.task-text b{color:var(--blue)}
+.task-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.answer{width:150px;height:32px;border:2px solid var(--line);border-radius:7px;background:#fff;text-align:center;color:var(--navy);font-weight:700;font-size:16px;padding:2px}
+.answer.good{border-color:var(--green);background:#dcfce7}
+.answer.bad{border-color:var(--red);background:#fee2e2}
+.answer::placeholder{color:#94a3b8;font-weight:400}
+.task-row .feedback{font-size:15px}
+
+/* Сортировка */
+.sort-pool{background:white;border:2px solid var(--line);border-radius:14px;padding:12px 16px;flex-shrink:0}
+.sort-pool .zone-label{font-size:14px;color:#64748b;margin-bottom:8px;font-weight:600}
+.zone-items{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;align-content:flex-start}
+.dropzones{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0}
+.dropzone{background:white;border:2px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;transition:all .15s}
+.dropzone.hover{border-color:var(--blue);background:#eff6ff;box-shadow:0 0 0 4px #dbeafe}
+.dropzone .zone-label{font-size:16px;color:var(--blue);font-weight:700;flex-shrink:0}
+.dropzone[data-collinear="false"] .zone-label{color:#b91c1c}
+.chip{background:var(--light);border:2px solid var(--blue3);border-radius:10px;padding:6px 12px;font-size:16px;font-weight:600;color:var(--navy);cursor:grab;user-select:none;touch-action:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;box-shadow:0 1px 3px rgba(0,0,0,0.08);transition:transform .1s}
+.chip:hover{transform:translateY(-1px);box-shadow:0 3px 6px rgba(0,0,0,0.12)}
+.chip:active{cursor:grabbing}
+.chip.dragging{opacity:0.3}
+.chip.good{border-color:var(--green);background:#dcfce7}
+.chip.bad{border-color:var(--red);background:#fee2e2}
+.chip i{font-style:italic;font-family:'Times New Roman',serif;font-size:18px;font-weight:700}
+.chip svg{display:block}
+.chip .vec{padding-top:0.55em}
+
+/* Неперетаскиваемые эталоны — визуально отделены */
+.chip.locked{
+  cursor:not-allowed;
+  background:#e0e7ff;
+  border-color:#a5b4fc;
+  border-style:dashed;
+  color:#3730a3;
+}
+.chip.locked:hover{transform:none;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+
+.sumcard{background:white;border:2px solid var(--line);border-radius:12px;padding:16px 18px}
+.sumcard h3{margin-bottom:6px;font-size:22px}
+.sumcard p{font-size:18px;line-height:1.4;margin:3px 0}
+
+.hw{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1}
+.hwtile{background:white;border:2px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-start}
+.hwtile h3{color:var(--blue);margin-bottom:8px;font-size:19px}
+.hwtile p{font-size:16px;line-height:1.45;margin:3px 0}
+.hwtile ul,.hwtile ol{margin:4px 0;padding-left:20px;font-size:16px;line-height:1.5}
+
+.menu-overlay{position:absolute;inset:0;background:rgba(15,23,42,0.82);display:none;z-index:100;align-items:center;justify-content:center}
+.menu-overlay.open{display:flex}
+.menu-panel{background:white;border-radius:18px;padding:22px 24px;width:min(680px,88vw,82vh);height:min(680px,88vw,82vh);box-shadow:0 24px 70px rgba(0,0,0,0.45);display:flex;flex-direction:column;gap:14px}
+.menu-header{display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.menu-header h2{margin:0;font-size:26px;color:var(--navy)}
+.menu-close{background:var(--light);border:0;border-radius:8px;width:38px;height:38px;font-size:22px;color:var(--navy);font-weight:700;cursor:pointer}
+.menu-close:hover{background:var(--line)}
+.menu-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;overflow-y:auto;flex:1}
+.menu-list li{margin:0;display:contents}
+.menu-chip{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px 14px;font-size:15px;color:var(--navy);font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;max-width:100%;transition:all .12s;cursor:pointer}
+.menu-chip:hover{background:var(--light);border-color:var(--blue3);transform:translateY(-1px)}
+.menu-chip.active{background:var(--blue);color:white;border-color:var(--blue)}
+.menu-chip .n{display:inline-grid;place-items:center;background:var(--blue3);color:white;border-radius:50%;width:24px;height:24px;font-size:13px;font-weight:bold;flex-shrink:0}
+.menu-chip.active .n{background:white;color:var(--blue)}
+.menu-chip .ttl{overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="arrB" markerWidth="26" markerHeight="20" refX="25" refY="10" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 26 10, 0 20" fill="#1e40af"/></marker>
+    <marker id="arrG" markerWidth="26" markerHeight="20" refX="25" refY="10" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 26 10, 0 20" fill="#15803d"/></marker>
+    <marker id="arrR" markerWidth="26" markerHeight="20" refX="25" refY="10" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 26 10, 0 20" fill="#b91c1c"/></marker>
+    <marker id="arrW" markerWidth="22" markerHeight="17" refX="21" refY="8.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 22 8.5, 0 17" fill="#ffffff"/></marker>
+    <marker id="arrBm" markerWidth="11" markerHeight="8" refX="10" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 11 4, 0 8" fill="#1e40af"/></marker>
+    <marker id="arrRm" markerWidth="11" markerHeight="8" refX="10" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 11 4, 0 8" fill="#b91c1c"/></marker>
+    <marker id="arrGm" markerWidth="11" markerHeight="8" refX="10" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 11 4, 0 8" fill="#15803d"/></marker>
+  </defs>
+</svg>
+
+<main id="stage">
+
+<!-- 1 -->
+<section class="slide active">
+  <h1>Добро пожаловать!</h1>
+  <div class="content">
+    <div class="welcome">
+      <div>
+        <div class="tag">НОВАЯ ГЛАВА · ГЕОМЕТРИЯ 9 КЛАСС</div>
+        <h2>Векторы.<br/>Понятие, коллинеарность,<br/>сонаправленность.</h2>
+        <p>Приготовьте тетрадь, линейку и карандаш.</p>
+      </div>
+      <svg class="heroicon" viewBox="0 0 300 300">
+        <circle cx="150" cy="150" r="130" fill="#ffffff22"/>
+        <line x1="60" y1="120" x2="225" y2="120" stroke="#ffffff" stroke-width="6" marker-end="url(#arrW)"/>
+        <line x1="60" y1="180" x2="225" y2="180" stroke="#bfdbfe" stroke-width="6" marker-end="url(#arrW)"/>
+        <text x="40" y="105" font-size="30" fill="#fff" font-weight="bold">a</text>
+        <text x="40" y="215" font-size="30" fill="#bfdbfe" font-weight="bold">b</text>
+      </svg>
+    </div>
+  </div>
+  <div class="sub">Геометрия · 9 класс · Урок 1</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h1>Проверяем себя</h1>
+  <div class="content">
+    <div class="grid3">
+      <div class="tile">
+        <h3>Отрезок AB</h3>
+        <p>Что такое отрезок AB?</p>
+        <div class="choices quizbox">
+          <button class="choice" data-good="1">Часть прямой, ограниченная точками A и B</button>
+          <button class="choice" data-good="0">Бесконечная прямая через A и B</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+      <div class="tile">
+        <h3>Направление</h3>
+        <p>Имеет ли отрезок AB направление?</p>
+        <div class="choices quizbox">
+          <button class="choice" data-good="1">Нет, AB и BA — один отрезок</button>
+          <button class="choice" data-good="0">Да, AB и BA различны</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+      <div class="tile">
+        <h3>Перемещение</h3>
+        <p>Одинаковы ли «из A в B» и «из B в A»?</p>
+        <div class="choices quizbox">
+          <button class="choice" data-good="0">Да, это одно и то же</button>
+          <button class="choice" data-good="1">Нет, направления разные</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+    </div>
+    <div class="note">💡 Вектор — это «отрезок с направлением». Он отвечает на вопрос: <b>куда</b> двигаться.</div>
+  </div>
+  <div class="sub">Актуализация знаний · подумай и выбери ответ</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h1>Что такое вектор?</h1>
+  <div class="content">
+    <div class="defbox">
+      <strong>Вектор</strong> — это направленный отрезок.<br/>
+      У вектора есть <b>начало</b> и <b>конец</b>, а стрелка указывает направление от начала к концу.
+    </div>
+    <div class="grid2" style="flex:1">
+      <div class="tile">
+        <h3>Обозначение</h3>
+        <p>Двумя заглавными буквами со стрелкой:</p>
+        <div class="formula"><span class="vec">AB</span> &nbsp;&nbsp; или &nbsp;&nbsp; <span class="vec">a</span></div>
+        <p style="font-size:18px">Первая буква — начало, вторая — конец. Иногда — одной строчной буквой.</p>
+      </div>
+      <div class="tile center">
+        <h3>Изображение</h3>
+        <svg viewBox="0 0 400 200" style="width:100%;height:200px">
+          <line x1="60" y1="100" x2="330" y2="100" stroke="#1e40af" stroke-width="4" marker-end="url(#arrB)"/>
+          <circle cx="60" cy="100" r="7" fill="#0f172a"/>
+          <text x="32" y="82" font-size="28" fill="#0f172a" font-weight="bold">A</text>
+          <text x="338" y="82" font-size="28" fill="#0f172a" font-weight="bold">B</text>
+          <text x="165" y="150" font-size="22" fill="#64748b" font-style="italic">начало → конец</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Определение и обозначение вектора</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h1>Длина (модуль) вектора</h1>
+  <div class="content">
+    <div class="defbox">
+      <strong>Длиной (модулем)</strong> вектора называют длину отрезка, изображающего этот вектор.<br/>
+      Обозначение: |<span class="vec">AB</span>| или |<span class="vec">a</span>|. &nbsp; Длина всегда <b>неотрицательна</b>: |<span class="vec">a</span>| ≥ 0.
+    </div>
+    <div class="grid2" style="flex:1">
+      <div class="tile center">
+        <h3>Пример</h3>
+        <svg viewBox="0 0 400 180" style="width:100%;height:180px">
+          <line x1="80" y1="80" x2="320" y2="80" stroke="#1e40af" stroke-width="4" marker-end="url(#arrB)"/>
+          <circle cx="80" cy="80" r="6" fill="#0f172a"/>
+          <circle cx="320" cy="80" r="6" fill="#0f172a"/>
+          <line x1="80" y1="110" x2="320" y2="110" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="170" y="140" font-size="20" fill="#64748b">|<tspan font-style="italic">AB</tspan>| = 5 см</text>
+          <text x="55" y="65" font-size="26" fill="#0f172a" font-weight="bold">A</text>
+          <text x="325" y="65" font-size="26" fill="#0f172a" font-weight="bold">B</text>
+        </svg>
+      </div>
+      <div class="tile">
+        <h3>Запомни</h3>
+        <ul style="font-size:19px;line-height:1.55;margin:0;padding-left:22px">
+          <li>Модуль — это число, а не вектор.</li>
+          <li>Измеряется в тех же единицах, что и отрезок.</li>
+          <li>Равные по длине векторы могут быть направлены по-разному.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Длина вектора — это длина отрезка</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h1>Нулевой вектор</h1>
+  <div class="content">
+    <div class="defbox">
+      <strong>Нулевой вектор</strong> — это вектор, у которого начало и конец совпадают.<br/>
+      Обозначается <span class="vec">0</span> или <span class="vec">AA</span>. &nbsp; |<span class="vec">0</span>| = 0. &nbsp; Направление нулевого вектора <b>не определено</b>.
+    </div>
+    <div class="info">
+      <div class="big">📍</div>
+      <div>
+        <p style="margin:0"><b>Наглядно:</b> точка — это отрезок нулевой длины. Нулевой вектор — это «точка со стрелкой», но стрелку ставить некуда — вектор «стоит на месте».</p>
+      </div>
+    </div>
+    <div class="note">⚠️ Нулевой вектор считается коллинеарным <b>любому</b> вектору. Это пригодится дальше.</div>
+  </div>
+  <div class="sub">Вектор, у которого начало совпадает с концом</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h1>Коллинеарные векторы</h1>
+  <div class="content">
+    <div class="defbox">
+      Два ненулевых вектора называются <strong>коллинеарными</strong>, если они лежат на одной прямой или на параллельных прямых.<br/>
+      Обозначение: <span class="vec">a</span> ∥ <span class="vec">b</span>.
+    </div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center">
+      <svg viewBox="0 0 1000 260" style="width:100%;height:100%;max-height:100%">
+        <line x1="60" y1="55" x2="270" y2="55" stroke="#b91c1c" stroke-width="3.5" marker-end="url(#arrR)"/>
+        <line x1="60" y1="115" x2="270" y2="115" stroke="#b91c1c" stroke-width="3.5" marker-end="url(#arrR)"/>
+        <text x="165" y="165" text-anchor="middle" font-size="22" fill="#b91c1c" font-weight="bold">Пара 1</text>
+        <text x="165" y="192" text-anchor="middle" font-size="17" fill="#1e293b">обе вправо, на параллельных прямых</text>
+        <line x1="380" y1="55" x2="590" y2="55" stroke="#1e40af" stroke-width="3.5" marker-end="url(#arrB)"/>
+        <line x1="590" y1="115" x2="380" y2="115" stroke="#1e40af" stroke-width="3.5" marker-end="url(#arrB)"/>
+        <text x="485" y="165" text-anchor="middle" font-size="22" fill="#1e40af" font-weight="bold">Пара 2</text>
+        <text x="485" y="192" text-anchor="middle" font-size="17" fill="#1e293b">в разные стороны, на параллельных</text>
+        <line x1="700" y1="55" x2="870" y2="55" stroke="#15803d" stroke-width="3.5" marker-end="url(#arrG)"/>
+        <line x1="700" y1="115" x2="950" y2="115" stroke="#15803d" stroke-width="3.5" marker-end="url(#arrG)"/>
+        <text x="820" y="165" text-anchor="middle" font-size="22" fill="#15803d" font-weight="bold">Пара 3</text>
+        <text x="820" y="192" text-anchor="middle" font-size="17" fill="#1e293b">разной длины, на параллельных</text>
+      </svg>
+    </div>
+    <div class="note">📌 Все три пары — коллинеарные: лежат на параллельных прямых. Цвет помогает увидеть разные примеры.</div>
+  </div>
+  <div class="sub">Векторы на одной прямой или на параллельных прямых</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h1>Сонаправленные и противоположно направленные</h1>
+  <div class="content">
+    <div class="grid2">
+      <div class="defbox" style="border-left-color:#15803d">
+        <strong style="color:#15803d">Сонаправленные</strong> — коллинеарные векторы, «смотрящие» в одну сторону.<br/>
+        Обозначение: <span class="vec">a</span> ↑↑ <span class="vec">b</span>.
+      </div>
+      <div class="defbox" style="border-left-color:#b91c1c">
+        <strong style="color:#b91c1c">Противоположно направленные</strong> — коллинеарные векторы, «смотрящие» в разные стороны.<br/>
+        Обозначение: <span class="vec">a</span> ↑↓ <span class="vec">b</span>.
+      </div>
+    </div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center">
+      <svg viewBox="0 0 1000 300" style="width:100%;height:100%;max-height:100%">
+        <line x1="80" y1="70" x2="420" y2="70" stroke="#15803d" stroke-width="3.5" marker-end="url(#arrG)"/>
+        <line x1="80" y1="150" x2="420" y2="150" stroke="#15803d" stroke-width="3.5" marker-end="url(#arrG)"/>
+        <text x="250" y="215" text-anchor="middle" font-size="24" fill="#15803d" font-weight="bold">a ↑↑ b</text>
+        <text x="250" y="248" text-anchor="middle" font-size="18" fill="#1e293b">сонаправленные</text>
+        <line x1="580" y1="70" x2="920" y2="70" stroke="#b91c1c" stroke-width="3.5" marker-end="url(#arrR)"/>
+        <line x1="920" y1="150" x2="580" y2="150" stroke="#b91c1c" stroke-width="3.5" marker-end="url(#arrR)"/>
+        <text x="750" y="215" text-anchor="middle" font-size="24" fill="#b91c1c" font-weight="bold">a ↑↓ b</text>
+        <text x="750" y="248" text-anchor="middle" font-size="18" fill="#1e293b">противоположно</text>
+      </svg>
+    </div>
+  </div>
+  <div class="sub">Два вида направлений у коллинеарных векторов</div>
+</section>
+
+<!-- 8: Сортировка — 10 в пуле, 2 эталона вне перетаскивания -->
+<section class="slide">
+  <h1>Сортировка: коллинеарные или нет?</h1>
+  <div class="content">
+    <div class="sort-pool" id="pool">
+      <div class="zone-label">Перетащи подходящие элементы в нужную группу ↓</div>
+      <div class="zone-items" id="poolItems">
+        <!-- 1 NC -->
+        <div class="chip" data-collinear="false"><span><i>m</i> ⊥ <i>n</i></span></div>
+        <!-- 2 C -->
+        <div class="chip" data-collinear="true">
+          <svg viewBox="0 0 120 50" width="120" height="50">
+            <line x1="8" y1="16" x2="105" y2="16" stroke="#1e40af" stroke-width="2" marker-end="url(#arrBm)"/>
+            <line x1="8" y1="36" x2="70" y2="36" stroke="#1e40af" stroke-width="2" marker-end="url(#arrBm)"/>
+          </svg>
+        </div>
+        <!-- 3: просто вектор — locked -->
+        <div class="chip locked"><span class="vec"><i>a</i></span></div>
+        <!-- 4 C -->
+        <div class="chip" data-collinear="true"><span><i>c</i> ↑↓ <i>d</i></span></div>
+        <!-- 5 NC -->
+        <div class="chip" data-collinear="false">
+          <svg viewBox="0 0 120 50" width="120" height="50">
+            <line x1="15" y1="25" x2="110" y2="8" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrRm)"/>
+            <line x1="15" y1="25" x2="110" y2="42" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrRm)"/>
+          </svg>
+        </div>
+        <!-- 6: просто длина — locked -->
+        <div class="chip locked">|<span class="vec"><i>a</i></span>|</div>
+        <!-- 7 C -->
+        <div class="chip" data-collinear="true"><span>лежат на одной прямой</span></div>
+        <!-- 8 NC -->
+        <div class="chip" data-collinear="false">
+          <svg viewBox="0 0 120 50" width="120" height="50">
+            <line x1="8" y1="25" x2="78" y2="25" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrRm)"/>
+            <line x1="30" y1="42" x2="85" y2="5" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrRm)"/>
+          </svg>
+        </div>
+        <!-- 9 C -->
+        <div class="chip" data-collinear="true"><span><i>a</i> ↑↑ <i>b</i></span></div>
+        <!-- 10 NC -->
+        <div class="chip" data-collinear="false"><span>|<i>AB</i>| = |<i>CD</i>|, но не параллельны</span></div>
+      </div>
+    </div>
+    <div class="dropzones">
+      <div class="dropzone" data-collinear="true">
+        <div class="zone-label">Коллинеарные</div>
+        <div class="zone-items"></div>
+      </div>
+      <div class="dropzone" data-collinear="false">
+        <div class="zone-label">Не коллинеарные</div>
+        <div class="zone-items"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="check" id="checkSort">Проверить</button>
+      <button class="soft" id="resetSort">Сбросить</button>
+      <span id="sortFeedback" class="feedback"></span>
+    </div>
+  </div>
+  <div class="sub">Перетащи 8 сортируемых элементов. Два обозначения останутся на месте.</div>
+</section>
+
+<!-- 9: Проверь себя -->
+<section class="slide">
+  <h1>Проверь себя</h1>
+  <div class="content">
+    <div class="q-list">
+      <div class="q-block">
+        <div class="q-text"><b>1.</b> Какой вектор называется нулевым?</div>
+        <div class="q-row">
+          <button class="q-choice">Вектор с длиной 1</button>
+          <button class="q-choice" data-correct="1">Вектор, у которого начало и конец совпадают</button>
+          <button class="q-choice">Вектор, направленный вправо</button>
+          <button class="q-check">Проверить</button>
+        </div>
+        <div class="q-answer" hidden></div>
+      </div>
+      <div class="q-block">
+        <div class="q-text"><b>2.</b> Что такое модуль вектора?</div>
+        <div class="q-row">
+          <button class="q-choice">Направление вектора</button>
+          <button class="q-choice">Сумма координат</button>
+          <button class="q-choice" data-correct="1">Длина отрезка, изображающего вектор</button>
+          <button class="q-check">Проверить</button>
+        </div>
+        <div class="q-answer" hidden></div>
+      </div>
+      <div class="q-block">
+        <div class="q-text"><b>3.</b> Векторы <span class="vec">a</span> и <span class="vec">b</span> лежат на параллельных прямых и смотрят в одну сторону. Какие они?</div>
+        <div class="q-row">
+          <button class="q-choice">Противоположно направленные</button>
+          <button class="q-choice">Равные, но не коллинеарные</button>
+          <button class="q-choice" data-correct="1">Коллинеарные и сонаправленные</button>
+          <button class="q-check">Проверить</button>
+        </div>
+        <div class="q-answer" hidden></div>
+      </div>
+      <div class="q-block">
+        <div class="q-text"><b>4.</b> Чему равен модуль нулевого вектора?</div>
+        <div class="q-row">
+          <button class="q-choice" data-correct="1">0</button>
+          <button class="q-choice">1</button>
+          <button class="q-choice">Не определён</button>
+          <button class="q-check">Проверить</button>
+        </div>
+        <div class="q-answer" hidden></div>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Выбери вариант и нажми «Проверить»</div>
+</section>
+
+<!-- 10: Самостоятельная -->
+<section class="slide">
+  <h1>Самостоятельная работа</h1>
+  <div class="content">
+    <div class="task-list">
+      <div class="task-block">
+        <div class="task-text"><b>1.</b> Даны векторы <span class="vec">a</span> и <span class="vec">b</span> на параллельных прямых, оба направлены вправо. Введи слово, описывающее их отношение по направлению.</div>
+        <div class="task-row">
+          <input class="answer" data-answer="сонаправлены|сонаправленные" placeholder="?" style="width:230px">
+          <button class="check">Проверить</button>
+          <span class="feedback"></span>
+        </div>
+      </div>
+      <div class="task-block">
+        <div class="task-text"><b>2.</b> Вектор <span class="vec">a</span> лежит на прямой m. Вектор <span class="vec">b</span> — на параллельной ей прямой. Коллинеарны ли они? (да/нет)</div>
+        <div class="task-row">
+          <input class="answer" data-answer="да" placeholder="?" style="width:120px">
+          <button class="check">Проверить</button>
+          <span class="feedback"></span>
+        </div>
+      </div>
+      <div class="task-block">
+        <div class="task-text"><b>3.</b> Даны три вектора: <span class="vec">a</span> и <span class="vec">b</span> направлены вправо на параллельных прямых, <span class="vec">c</span> — влево на третьей параллельной прямой. Сколько векторов коллинеарны <span class="vec">a</span>?</div>
+        <div class="task-row">
+          <input class="answer" data-answer="2" placeholder="?" style="width:100px">
+          <button class="check">Проверить</button>
+          <span class="feedback"></span>
+        </div>
+      </div>
+      <div class="task-block">
+        <div class="task-text"><b>4.</b> Длина вектора <span class="vec">AB</span> равна 6 см. Чему равен |<span class="vec">BA</span>|? Введи число (см).</div>
+        <div class="task-row">
+          <input class="answer" data-answer="6|6 см|6см" placeholder="?" style="width:120px">
+          <button class="check">Проверить</button>
+          <span class="feedback"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Впиши ответ и нажми «Проверить»</div>
+</section>
+
+<!-- 11: Итоги -->
+<section class="slide">
+  <h1>Итоги урока</h1>
+  <div class="content">
+    <div class="grid2" style="flex:1">
+      <div class="sumcard">
+        <h3>Вектор</h3>
+        <p>Направленный отрезок. Обозначается <span class="vec">AB</span> или <span class="vec">a</span>. Имеет начало и конец.</p>
+      </div>
+      <div class="sumcard">
+        <h3>Модуль</h3>
+        <p>|<span class="vec">a</span>| — длина отрезка, изображающего вектор. Всегда ≥ 0.</p>
+      </div>
+      <div class="sumcard">
+        <h3>Коллинеарные</h3>
+        <p>Лежат на одной прямой или на параллельных прямых. Нулевой вектор коллинеарен любому.</p>
+      </div>
+      <div class="sumcard">
+        <h3>Сонаправленные / противоположно</h3>
+        <p>Коллинеарные векторы, смотрящие в одну (↑↑) или в разные (↑↓) стороны.</p>
+      </div>
+    </div>
+    <div class="note">🎯 На следующем уроке — сложение и вычитание векторов, умножение на число, а также координаты вектора.</div>
+  </div>
+  <div class="sub">Ключевые определения первого урока темы</div>
+</section>
+
+<!-- 12: ДЗ -->
+<section class="slide">
+  <h1>Домашнее задание</h1>
+  <div class="content">
+    <div class="hw">
+      <div class="hwtile">
+        <h3>1. Выучить определения</h3>
+        <p>Прочитать §76–77 учебника (Атанасян и др.), выписать в тетрадь определения:</p>
+        <ul>
+          <li>вектор;</li>
+          <li>длина (модуль) вектора;</li>
+          <li>нулевой вектор;</li>
+          <li>коллинеарные векторы;</li>
+          <li>сонаправленные и противоположно направленные.</li>
+        </ul>
+      </div>
+      <div class="hwtile">
+        <h3>2. Практическая задача</h3>
+        <p>Нарисуйте трапецию ABCD с основаниями AD и BC (AD — нижнее основание):</p>
+        <ol>
+          <li>Укажите векторы, сонаправленные с <span class="vec">AD</span>.</li>
+          <li>Укажите векторы, противоположно направленные <span class="vec">AB</span>.</li>
+          <li>Найдите |<span class="vec">BC</span>|, если BC = 4 см.</li>
+          <li>Назовите вектор, коллинеарный <span class="vec">AB</span>, но не лежащий на прямой AB.</li>
+        </ol>
+      </div>
+      <div class="hwtile">
+        <h3>3. Творческое</h3>
+        <p>Приведите по 2 примера из физики или повседневной жизни:</p>
+        <p>— сонаправленных векторов;</p>
+        <p>— противоположно направленных векторов.</p>
+        <p style="font-size:15px;color:#64748b;margin-top:6px">Подсказка: скорости, силы, движение транспорта.</p>
+      </div>
+      <div class="hwtile">
+        <h3>4. На оценку «5»</h3>
+        <p>Докажите, что если <span class="vec">a</span> ↑↑ <span class="vec">b</span> и <span class="vec">b</span> ↑↑ <span class="vec">c</span>, то <span class="vec">a</span> ↑↑ <span class="vec">c</span>.</p>
+        <p style="font-size:15px;color:#64748b;margin-top:6px">Опирайтесь на определение сонаправленности и свойства параллельных прямых.</p>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Записать в дневник и тетрадь</div>
+</section>
+
+<div class="toolbar">
+  <div class="motif"></div>
+  <button id="menuBtn">☰ Меню</button>
+  <button id="prevBtn" disabled>← Назад</button>
+  <div class="progress"><b id="progressBar" style="width:8.33%"></b></div>
+  <span class="count" id="counter">1 / 12</span>
+  <button id="nextBtn" class="primary">Далее →</button>
+</div>
+
+<div id="menuOverlay" class="menu-overlay">
+  <div class="menu-panel">
+    <div class="menu-header">
+      <h2>Содержание урока</h2>
+      <button id="closeMenu" class="menu-close" aria-label="Закрыть">✕</button>
+    </div>
+    <ul id="menuList" class="menu-list"></ul>
+  </div>
+</div>
+
+</main>
+
+<script>
+(function(){
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  const counter = document.getElementById('counter');
+  const progressBar = document.getElementById('progressBar');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const menuBtn = document.getElementById('menuBtn');
+  const menuOverlay = document.getElementById('menuOverlay');
+  const closeMenu = document.getElementById('closeMenu');
+  const menuList = document.getElementById('menuList');
+
+  slides.forEach((s, i) => {
+    const title = s.querySelector('h1')?.textContent.trim() || ('Слайд ' + (i+1));
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.className = 'menu-chip';
+    btn.innerHTML = '<span class="n">' + (i+1) + '</span><span class="ttl">' + title + '</span>';
+    if(i === 0) btn.classList.add('active');
+    btn.addEventListener('click', () => { show(i); closeMenuFn(); });
+    li.appendChild(btn);
+    menuList.appendChild(li);
+  });
+
+  function openMenuFn(){ menuOverlay.classList.add('open'); }
+  function closeMenuFn(){ menuOverlay.classList.remove('open'); }
+  menuBtn.addEventListener('click', openMenuFn);
+  closeMenu.addEventListener('click', closeMenuFn);
+  menuOverlay.addEventListener('click', e => { if(e.target === menuOverlay) closeMenuFn(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenuFn(); });
+
+  function show(n){
+    if(n < 0 || n >= total) return;
+    slides[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    counter.textContent = (current + 1) + ' / ' + total;
+    progressBar.style.width = ((current + 1) / total * 100) + '%';
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    menuList.querySelectorAll('.menu-chip').forEach((b, i) => {
+      b.classList.toggle('active', i === current);
+    });
+  }
+
+  prevBtn.addEventListener('click', () => show(current - 1));
+  nextBtn.addEventListener('click', () => show(current + 1));
+  document.addEventListener('keydown', e => {
+    if(menuOverlay.classList.contains('open')) return;
+    if(e.key === 'ArrowRight' || e.key === ' '){ e.preventDefault(); show(current + 1); }
+    if(e.key === 'ArrowLeft'){ e.preventDefault(); show(current - 1); }
+  });
+
+  document.querySelectorAll('.choice').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const box = btn.closest('.quizbox');
+      const feedback = btn.closest('.tile')?.querySelector('.feedback');
+      const good = btn.dataset.good === '1';
+      box.querySelectorAll('.choice').forEach(b => b.classList.remove('good','bad'));
+      btn.classList.add(good ? 'good' : 'bad');
+      if(feedback){
+        feedback.textContent = good ? '✓ Верно!' : '✗ Попробуй ещё раз';
+        feedback.className = 'feedback ' + (good ? 'good' : 'bad');
+        if(good){ box.querySelectorAll('.choice').forEach(b => b.disabled = true); }
+      }
+    });
+  });
+
+  document.querySelectorAll('.q-block').forEach(block => {
+    const choices = block.querySelectorAll('.q-choice');
+    const checkBtn = block.querySelector('.q-check');
+    const answerLine = block.querySelector('.q-answer');
+    choices.forEach(c => {
+      c.addEventListener('click', () => {
+        choices.forEach(x => x.classList.remove('selected','correct','wrong'));
+        c.classList.add('selected');
+        answerLine.hidden = true;
+      });
+    });
+    checkBtn.addEventListener('click', () => {
+      let correctText = '';
+      choices.forEach(c => {
+        if(c.dataset.correct === '1'){
+          correctText = c.textContent.trim();
+          c.classList.add('correct');
+          c.classList.remove('selected','wrong');
+        } else if(c.classList.contains('selected')){
+          c.classList.remove('selected');
+          c.classList.add('wrong');
+        }
+      });
+      answerLine.innerHTML = 'Ответ: <b>' + correctText + '</b>';
+      answerLine.hidden = false;
+    });
+  });
+
+  const norm = s => s.trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ');
+  document.querySelectorAll('.task-block .check').forEach(b => {
+    b.addEventListener('click', () => {
+      const inp = b.parentElement.querySelector('.answer');
+      const fb = b.parentElement.querySelector('.feedback');
+      const val = norm(inp.value);
+      const answers = (inp.dataset.answer || '').split('|').map(norm);
+      const good = answers.includes(val);
+      inp.classList.remove('good','bad');
+      inp.classList.add(good ? 'good' : 'bad');
+      if(fb){
+        fb.textContent = good ? '✓ Верно!' : '✗ Пока неверно. Попробуй ещё.';
+        fb.className = 'feedback ' + (good ? 'good' : 'bad');
+      }
+    });
+  });
+
+  // Сортировка: только .chip без .locked (8 шт). Два .chip.locked — эталоны, не перетаскиваются.
+  (function initSort(){
+    const pool = document.getElementById('poolItems');
+    const zones = document.querySelectorAll('.dropzone');
+    const checkBtn = document.getElementById('checkSort');
+    const resetBtn = document.getElementById('resetSort');
+    const sortFb = document.getElementById('sortFeedback');
+    if(!pool) return;
+    const allChips = document.querySelectorAll('.chip');
+    const sortableChips = Array.from(allChips).filter(c => !c.classList.contains('locked'));
+
+    allChips.forEach(chip => {
+      if(chip.classList.contains('locked')) return; // эталон — нельзя перетащить
+      chip.addEventListener('pointerdown', function(e){
+        if(e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        const rect = chip.getBoundingClientRect();
+        const offX = e.clientX - rect.left;
+        const offY = e.clientY - rect.top;
+        const ghost = chip.cloneNode(true);
+        ghost.style.position = 'fixed';
+        ghost.style.left = rect.left + 'px';
+        ghost.style.top = rect.top + 'px';
+        ghost.style.width = rect.width + 'px';
+        ghost.style.height = rect.height + 'px';
+        ghost.style.pointerEvents = 'none';
+        ghost.style.zIndex = '9999';
+        ghost.style.opacity = '0.9';
+        ghost.style.transform = 'rotate(2deg)';
+        ghost.style.boxShadow = '0 8px 20px rgba(0,0,0,0.25)';
+        ghost.style.margin = '0';
+        document.body.appendChild(ghost);
+        chip.classList.add('dragging');
+
+        function onMove(ev){
+          ghost.style.left = (ev.clientX - offX) + 'px';
+          ghost.style.top = (ev.clientY - offY) + 'px';
+          zones.forEach(z => z.classList.remove('hover'));
+          const el = document.elementFromPoint(ev.clientX, ev.clientY);
+          const z = el?.closest('.dropzone');
+          if(z) z.classList.add('hover');
+        }
+        function onUp(ev){
+          document.removeEventListener('pointermove', onMove);
+          document.removeEventListener('pointerup', onUp);
+          zones.forEach(z => z.classList.remove('hover'));
+          chip.classList.remove('dragging');
+          ghost.style.display = 'none';
+          const el = document.elementFromPoint(ev.clientX, ev.clientY);
+          ghost.style.display = '';
+          ghost.remove();
+          const target = el?.closest('.dropzone') || el?.closest('.sort-pool');
+          if(target){
+            const items = target.querySelector('.zone-items');
+            if(items) items.appendChild(chip);
+          }
+          chip.classList.remove('good','bad');
+          sortFb.textContent = '';
+          sortFb.className = 'feedback';
+        }
+        document.addEventListener('pointermove', onMove);
+        document.addEventListener('pointerup', onUp);
+      });
+    });
+
+    checkBtn.addEventListener('click', () => {
+      let correct = 0, placed = 0;
+      sortableChips.forEach(chip => {
+        const zone = chip.closest('.dropzone');
+        chip.classList.remove('good','bad');
+        if(!zone) return;
+        placed++;
+        const isCol = chip.dataset.collinear === 'true';
+        const zoneCol = zone.dataset.collinear === 'true';
+        if(isCol === zoneCol){ chip.classList.add('good'); correct++; }
+        else { chip.classList.add('bad'); }
+      });
+      const totalSortable = sortableChips.length;
+      if(placed < totalSortable){
+        sortFb.textContent = 'Размещено ' + placed + ' из ' + totalSortable + '. Перетащи все сортируемые элементы.';
+        sortFb.className = 'feedback bad';
+      } else if(correct === totalSortable){
+        sortFb.textContent = '✓ Отлично! Все ' + totalSortable + ' элементов в нужных группах.';
+        sortFb.className = 'feedback good';
+      } else {
+        sortFb.textContent = 'Правильно ' + correct + ' из ' + totalSortable + '. Исправь красные.';
+        sortFb.className = 'feedback bad';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      sortableChips.forEach(chip => {
+        chip.classList.remove('good','bad','dragging');
+        pool.appendChild(chip);
+      });
+      // два эталона уже в пуле, они никуда не делись
+      sortFb.textContent = '';
+      sortFb.className = 'feedback';
+    });
+  })();
+
+  function resize(){
+    const stage = document.getElementById('stage');
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'scale(' + scale + ')';
+    stage.style.left = ((window.innerWidth - 1280 * scale) / 2) + 'px';
+    stage.style.top = ((window.innerHeight - 720 * scale) / 2) + 'px';
+  }
+  window.addEventListener('resize', resize);
+  resize();
+})();
+</script>
+</body>
+</html>
