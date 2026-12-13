@@ -16,7 +16,6 @@ html,body{min-height:100%;font-family:'Segoe UI',system-ui,-apple-system,sans-se
   background:var(--bg);color:var(--ink);overflow-x:hidden}
 body{min-height:100vh;position:relative}
 
-/* ============ ФОН ============ */
 .bg-blobs{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none}
 .blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.45}
 .blob-1{width:600px;height:600px;background:#1e3a8a;top:-20%;left:-10%;animation:blob1 25s ease-in-out infinite}
@@ -42,14 +41,12 @@ body::before{content:'';position:fixed;inset:0;
 @keyframes rise{0%{transform:translateY(0) rotate(0);opacity:0}
   10%{opacity:1}90%{opacity:1}100%{transform:translateY(-130vh) rotate(360deg);opacity:0}}
 
-/* ============ ЭКРАНЫ ============ */
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;
   opacity:0;pointer-events:none;transform:translateY(24px) scale(.98);
   transition:opacity .45s ease, transform .45s cubic-bezier(.4,0,.2,1);
   z-index:1;overflow-y:auto;overflow-x:hidden}
 .screen.active{opacity:1;pointer-events:auto;transform:translateY(0) scale(1);z-index:2}
 
-/* ============ ЭКРАН 1: ПРЕДМЕТЫ ============ */
 .hero{position:relative;z-index:1;max-width:1200px;width:100%;margin:0 auto;
   padding:60px 24px 24px;text-align:center}
 .badge{display:inline-block;padding:8px 18px;border-radius:100px;
@@ -67,7 +64,6 @@ body::before{content:'';position:fixed;inset:0;
   max-width:560px;margin:0 auto;line-height:1.5;animation:fadeUp .7s ease .3s both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 
-/* ============ КАРТОЧКИ ПРЕДМЕТОВ ============ */
 .subject-cards{position:relative;z-index:1;display:grid;
   grid-template-columns:1fr 1fr;gap:24px;max-width:1100px;width:100%;
   margin:20px auto 32px;padding:0 24px}
@@ -96,11 +92,9 @@ body::before{content:'';position:fixed;inset:0;
   opacity:0;transition:opacity .3s}
 .subject-card:hover .card-spot{opacity:1}
 
-/* Фоновый контур (кривая для математики / сетка для информатики) */
 .card-shape{position:absolute;inset:0;pointer-events:none;z-index:0;
   width:100%;height:100%;color:rgba(var(--accent-rgb),.14)}
 
-/* Мини-элементы */
 .mini-elements{position:absolute;inset:0;pointer-events:none;z-index:2;
   overflow:hidden}
 .mini{position:absolute;font-family:'Times New Roman',serif;font-style:italic;
@@ -116,7 +110,6 @@ body::before{content:'';position:fixed;inset:0;
   50%{transform:translateY(-12px) rotate(calc(var(--rot,0deg) + 5deg))}
 }
 
-/* Заголовок карточки */
 .subject-title{position:relative;z-index:3;margin:0;padding:0 24px;
   font-size:clamp(30px,4.5vw,54px);font-weight:900;letter-spacing:-.02em;
   text-align:center;color:var(--accent);text-transform:uppercase;
@@ -132,7 +125,6 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;
   letter-spacing:.5px;border-top:1px solid rgba(255,255,255,.05)}
 @media(max-width:640px){footer{flex-direction:column;text-align:center;gap:6px}}
 
-/* ============ TOPBAR ============ */
 .topbar{display:flex;align-items:center;gap:16px;
   padding:24px 24px 8px;max-width:1100px;margin:0 auto;width:100%;
   flex-shrink:0;animation:fadeUp .5s ease both}
@@ -148,7 +140,6 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;
 .topbar-title{font-size:clamp(22px,3vw,30px);font-weight:800;
   letter-spacing:-.02em;line-height:1.1}
 
-/* ============ ЭКРАН 2: КЛАССЫ ============ */
 .class-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;
   max-width:1000px;width:100%;margin:24px auto;padding:0 24px;
   animation:fadeUp .6s ease .15s both}
@@ -184,7 +175,6 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;
   border:1px solid rgba(var(--accent-rgb),.3);
   color:var(--accent)}
 
-/* ============ ЭКРАН 3: КАРУСЕЛЬ ============ */
 .carousel-area{flex:1;display:flex;align-items:center;justify-content:center;
   gap:20px;padding:20px 16px;min-height:0;width:100%;
   max-width:1200px;margin:0 auto;position:relative}
@@ -280,14 +270,6 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;
 @keyframes pulseCell{from{background:rgba(var(--accent-rgb),.35)}
   to{background:rgba(var(--accent-rgb),.6)}}
 
-.binary-preview{display:flex;flex-direction:column;gap:4px;
-  font-family:'Consolas',monospace;font-size:15px;font-weight:700;
-  color:var(--accent);letter-spacing:3px}
-.binary-preview .br{display:flex;gap:6px}
-.binary-preview .bit{padding:2px 6px;border-radius:3px;
-  background:rgba(var(--accent-rgb),.1)}
-.binary-preview .bit.on{background:rgba(var(--accent-rgb),.35);color:#fff}
-
 .carousel-empty{position:absolute;inset:0;display:flex;
   flex-direction:column;align-items:center;justify-content:center;
   gap:12px;text-align:center;padding:32px;animation:fadeUp .5s ease both}
@@ -319,7 +301,6 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;
   .carousel-card h3{font-size:19px}
 }
 
-/* ============ TOAST ============ */
 .toast{position:fixed;bottom:28px;left:50%;
   transform:translateX(-50%) translateY(20px);
   background:rgba(15,23,42,.96);color:#e2e8f0;
@@ -357,7 +338,6 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;
   </header>
   <main class="subject-cards">
 
-   <!-- ИНФОРМАТИКА -->
     <button class="subject-card inf" data-subject="inf" aria-label="Открыть информатику">
       <div class="card-spot"></div>
       <svg class="card-shape" viewBox="0 0 400 500" preserveAspectRatio="none">
@@ -380,7 +360,7 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;
       </div>
       <h2 class="subject-title">Информатика</h2>
     </button>
-   <!-- МАТЕМАТИКА -->
+
     <button class="subject-card math" data-subject="math" aria-label="Открыть математику">
       <div class="card-spot"></div>
       <svg class="card-shape" viewBox="0 0 400 500" preserveAspectRatio="none">
@@ -450,9 +430,6 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;
 
 /* ============================================================
    ДАННЫЕ УРОКОВ
-   Классы пустые — 5 демо-уроков добавляются автоматически.
-   Где есть настоящий урок (10 матем, 8 инф) — он идёт первым,
-   остальные 4 слота занимают заглушки.
    ============================================================ */
 const LESSONS = {
   math: {
@@ -460,15 +437,15 @@ const LESSONS = {
     color: 'blue',
     classes: {
       '7':  [],
-      '8':  [ 
-	{
+      '8':  [
+        {
           title: 'Векторы',
           tag: 'Урок 1 · Геометрия',
-          desc: 'Векторы.Начало.',
+          desc: 'Векторы. Начало.',
           file: 'vectors.html',
           preview: 'derivative'
         }
-	],
+      ],
       '9':  [],
       '10': [
         {
@@ -478,14 +455,13 @@ const LESSONS = {
           file: 'derivative-intro.html',
           preview: 'derivative'
         },
-	{
+        {
           title: 'Геометрический и физический смысл производной',
           tag: 'Урок 2 · Алгебра',
           desc: 'Геометрический и физический смысл производных.',
           file: 'derivative-geometry.html',
           preview: 'derivative'
         }
-
       ],
       '11': []
     }
@@ -495,15 +471,14 @@ const LESSONS = {
     color: 'cyan',
     classes: {
       '7':  [
- 	{
+        {
           title: 'Информационный объём текста',
-          tag: 'Урок · Информационный объём текста',
+          tag: 'Урок 1 · Информатика',
           desc: 'Информационный объём текста.',
           file: 'text-volume.html',
           preview: 'logic'
         }
-
-	],
+      ],
       '8':  [
         {
           title: 'Алгебра логики',
@@ -515,24 +490,22 @@ const LESSONS = {
       ],
       '9':  [],
       '10': [
-	{
+        {
           title: 'Системы счисления',
-          tag: 'Урок 1 · Системы счисления',
+          tag: 'Урок 1 · Информатика',
           desc: 'Системы счисления. Действия в системах счисления.',
           file: 'C_sistem.html',
-          
+          preview: 'logic'
         }
-
-	],
+      ],
       '11': []
     }
   }
 };
 
 const CLASS_LIST = ['7', '8', '9', '10', '11'];
-const DEMO_COUNT = 5; // ровно 5 уроков в каждом классе
+const DEMO_COUNT = 5;
 
-/* Демо-урок-заглушка */
 function makeDemo(subject, index){
   return {
     title: 'Урок ' + index,
@@ -544,7 +517,6 @@ function makeDemo(subject, index){
   };
 }
 
-/* Дополняем список до ровно 5 уроков */
 function fillToFive(subject, realLessons){
   const result = [...realLessons];
   while(result.length < DEMO_COUNT){
@@ -553,7 +525,6 @@ function fillToFive(subject, realLessons){
   return result.slice(0, DEMO_COUNT);
 }
 
-/* ==================== СОСТОЯНИЕ ==================== */
 const state = { subject: null, class: null, lessonIndex: 0 };
 
 const screens = {
@@ -562,7 +533,6 @@ const screens = {
   lessons:  document.getElementById('screen-lessons')
 };
 
-/* ==================== НАВИГАЦИЯ ==================== */
 function showScreen(name){
   Object.entries(screens).forEach(([k, el]) => {
     el.classList.toggle('active', k === name);
@@ -574,7 +544,6 @@ document.querySelectorAll('[data-back]').forEach(btn => {
   btn.addEventListener('click', () => showScreen(btn.dataset.back));
 });
 
-/* ==================== КЛИК ПО ПРЕДМЕТУ ==================== */
 document.querySelectorAll('.subject-card').forEach(card => {
   card.addEventListener('click', () => {
     state.subject = card.dataset.subject;
@@ -585,7 +554,6 @@ document.querySelectorAll('.subject-card').forEach(card => {
   });
 });
 
-/* ==================== ЭКРАН КЛАССОВ ==================== */
 function buildClassesScreen(subject){
   const data = LESSONS[subject];
   const grid = document.getElementById('classGrid');
@@ -613,7 +581,6 @@ function buildClassesScreen(subject){
   });
 }
 
-/* ==================== ЭКРАН КАРУСЕЛИ ==================== */
 function openClass(subject, classNum){
   const data = LESSONS[subject];
   const lessons = fillToFive(subject, data.classes[classNum] || []);
@@ -630,7 +597,6 @@ function openClass(subject, classNum){
   showScreen('lessons');
 }
 
-/* ==================== КАРУСЕЛЬ ==================== */
 let carouselCards = [];
 
 function buildCarousel(subject, lessons){
@@ -739,7 +705,6 @@ function updateCarousel(){
   nextBtn.disabled = active === total - 1;
 }
 
-/* ==================== СВАЙП ==================== */
 let swiped = false;
 let pointerStart = null;
 const trackEl = document.getElementById('carouselTrack');
@@ -779,7 +744,6 @@ screens.lessons.querySelector('.carousel-arrow.next').addEventListener('click', 
   if(state.lessonIndex < lessons.length - 1){ state.lessonIndex++; updateCarousel(); }
 });
 
-/* ==================== КЛАВИАТУРА ==================== */
 document.addEventListener('keydown', e => {
   if(!screens.lessons.classList.contains('active')) return;
   const lessons = getCurrentLessons();
@@ -793,7 +757,6 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* ==================== ИКОНКИ / ПРЕВЬЮ ==================== */
 function renderIcon(type){
   if(type === 'derivative'){
     return '<svg viewBox="0 0 24 24"><path d="M3 20 Q12 4 21 20"/>' +
@@ -833,7 +796,6 @@ function renderPreview(type){
   return '<div style="font-size:48px;opacity:.4">📖</div>';
 }
 
-/* ==================== TOAST ==================== */
 function showToast(msg){
   document.querySelectorAll('.toast').forEach(t => t.remove());
   const t = document.createElement('div');
@@ -847,7 +809,6 @@ function showToast(msg){
   }, 3200);
 }
 
-/* ==================== УТИЛИТЫ ==================== */
 function pluralize(n, one, few, many){
   const m10 = n % 10, m100 = n % 100;
   if(m10 === 1 && m100 !== 11) return one;
@@ -855,7 +816,6 @@ function pluralize(n, one, few, many){
   return many;
 }
 
-/* ==================== ФОНОВЫЕ ЭФФЕКТЫ ==================== */
 document.addEventListener('mousemove', e => {
   document.documentElement.style.setProperty('--cx', e.clientX + 'px');
   document.documentElement.style.setProperty('--cy', e.clientY + 'px');
@@ -876,7 +836,6 @@ for(let i = 0; i < count; i++){
   floating.appendChild(s);
 }
 
-/* 3D-наклон + прожектор на карточках предметов */
 if(window.matchMedia('(hover: hover)').matches){
   document.querySelectorAll('.subject-card').forEach(card => {
     let rect = null, raf = null;
