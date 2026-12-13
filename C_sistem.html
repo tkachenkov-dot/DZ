@@ -813,17 +813,35 @@ document.addEventListener('keydown', e => {
   if(e.key === 'ArrowLeft' && cur > 0){ cur--; render(); }
 });
 
-function fit(){
-  const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
-  stage.style.transform = 'scale(' + s + ')';
-  stage.style.left = ((window.innerWidth - 1280 * s) / 2) + 'px';
-  stage.style.top  = ((window.innerHeight - 720 * s) / 2) + 'px';
+/* === АДАПТИВНЫЙ РАЗМЕР === */
+function fitStage(){
+  var stage = document.getElementById('stage');
+  if(!stage) return;
+  var w = (window.visualViewport && window.visualViewport.width) || window.innerWidth;
+  var h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+  var scale = Math.min(w / 1280, h / 720);
+  stage.style.transformOrigin = '0 0';
+  stage.style.transform = 'scale(' + scale + ')';
+  stage.style.left = ((w - 1280 * scale) / 2) + 'px';
+  stage.style.top  = ((h - 720 * scale) / 2) + 'px';
+  stage.style.position = 'absolute';
 }
-window.addEventListener('resize', fit);
-fit();
-render();
-
-})();
+function scheduleFit(){
+  fitStage();
+  setTimeout(fitStage, 100);
+  setTimeout(fitStage, 300);
+  setTimeout(fitStage, 600);
+}
+window.addEventListener('resize', scheduleFit);
+window.addEventListener('orientationchange', scheduleFit);
+if(screen.orientation && screen.orientation.addEventListener){
+  screen.orientation.addEventListener('change', scheduleFit);
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize', scheduleFit);
+}
+scheduleFit();
+/* === /АДАПТИВНЫЙ РАЗМЕР === */
 </script>
 <script src="lesson-fit.js" defer></script>
 
