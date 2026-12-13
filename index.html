@@ -357,30 +357,7 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;
   </header>
   <main class="subject-cards">
 
-    <!-- МАТЕМАТИКА -->
-    <button class="subject-card math" data-subject="math" aria-label="Открыть математику">
-      <div class="card-spot"></div>
-      <svg class="card-shape" viewBox="0 0 400 500" preserveAspectRatio="none">
-        <path d="M 30 430 Q 200 40 370 430" fill="none" stroke="currentColor" stroke-width="3"/>
-        <path d="M 200 40 V 470" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 8"/>
-        <path d="M 30 300 H 370" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 8"/>
-      </svg>
-      <div class="mini-elements">
-        <span class="mini" style="top:8%;left:8%;font-size:56px;--rot:-12deg;--dur:6s;--delay:.1s">∫</span>
-        <span class="mini" style="top:6%;right:10%;font-size:42px;--rot:12deg;--dur:7s;--delay:.4s">∑</span>
-        <span class="mini" style="top:20%;left:32%;font-size:22px;--rot:-4deg;--dur:8s;--delay:.7s">sin α</span>
-        <span class="mini" style="top:16%;right:30%;font-size:30px;--rot:8deg;--dur:6.5s;--delay:.2s">π</span>
-        <span class="mini" style="bottom:8%;left:10%;font-size:40px;--rot:8deg;--dur:7s;--delay:.5s">√x</span>
-        <span class="mini" style="bottom:6%;right:10%;font-size:52px;--rot:0deg;--dur:8s;--delay:.9s">∞</span>
-        <span class="mini" style="bottom:22%;left:36%;font-size:20px;--rot:-3deg;--dur:6s;--delay:.3s">Δx</span>
-        <span class="mini" style="bottom:22%;right:28%;font-size:22px;--rot:4deg;--dur:7.5s;--delay:.6s">dy/dx</span>
-        <span class="mini" style="top:40%;left:4%;font-size:32px;--rot:-8deg;--dur:6.8s;--delay:.8s">x²</span>
-        <span class="mini" style="bottom:40%;right:4%;font-size:28px;--rot:6deg;--dur:7.2s;--delay:.1s">f′(x)</span>
-      </div>
-      <h2 class="subject-title">Математика</h2>
-    </button>
-
-    <!-- ИНФОРМАТИКА -->
+   <!-- ИНФОРМАТИКА -->
     <button class="subject-card inf" data-subject="inf" aria-label="Открыть информатику">
       <div class="card-spot"></div>
       <svg class="card-shape" viewBox="0 0 400 500" preserveAspectRatio="none">
@@ -403,6 +380,29 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;
       </div>
       <h2 class="subject-title">Информатика</h2>
     </button>
+   <!-- МАТЕМАТИКА -->
+    <button class="subject-card math" data-subject="math" aria-label="Открыть математику">
+      <div class="card-spot"></div>
+      <svg class="card-shape" viewBox="0 0 400 500" preserveAspectRatio="none">
+        <path d="M 30 430 Q 200 40 370 430" fill="none" stroke="currentColor" stroke-width="3"/>
+        <path d="M 200 40 V 470" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 8"/>
+        <path d="M 30 300 H 370" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 8"/>
+      </svg>
+      <div class="mini-elements">
+        <span class="mini" style="top:8%;left:8%;font-size:56px;--rot:-12deg;--dur:6s;--delay:.1s">∫</span>
+        <span class="mini" style="top:6%;right:10%;font-size:42px;--rot:12deg;--dur:7s;--delay:.4s">∑</span>
+        <span class="mini" style="top:20%;left:32%;font-size:22px;--rot:-4deg;--dur:8s;--delay:.7s">sin α</span>
+        <span class="mini" style="top:16%;right:30%;font-size:30px;--rot:8deg;--dur:6.5s;--delay:.2s">π</span>
+        <span class="mini" style="bottom:8%;left:10%;font-size:40px;--rot:8deg;--dur:7s;--delay:.5s">√x</span>
+        <span class="mini" style="bottom:6%;right:10%;font-size:52px;--rot:0deg;--dur:8s;--delay:.9s">∞</span>
+        <span class="mini" style="bottom:22%;left:36%;font-size:20px;--rot:-3deg;--dur:6s;--delay:.3s">Δx</span>
+        <span class="mini" style="bottom:22%;right:28%;font-size:22px;--rot:4deg;--dur:7.5s;--delay:.6s">dy/dx</span>
+        <span class="mini" style="top:40%;left:4%;font-size:32px;--rot:-8deg;--dur:6.8s;--delay:.8s">x²</span>
+        <span class="mini" style="bottom:40%;right:4%;font-size:28px;--rot:6deg;--dur:7.2s;--delay:.1s">f′(x)</span>
+      </div>
+      <h2 class="subject-title">Математика</h2>
+    </button>
+
   </main>
   <footer>
     <span>© Интерактивные уроки</span>
@@ -520,7 +520,7 @@ const LESSONS = {
           tag: 'Урок 1 · Системы счисления',
           desc: 'Системы счисления. Действия в системах счисления.',
           file: 'C_sistem.html',
-          preview: 'logic'
+          
         }
 
 	],
