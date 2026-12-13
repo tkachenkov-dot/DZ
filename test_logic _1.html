@@ -1,888 +1,593 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Тест: Табличный процессор</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #e3f2fd;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            color: #333;
-        }
-
-        #app {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-            width: 90%;
-            max-width: 750px;
-            text-align: center;
-        }
-
-        h1, h2 {
-            color: #0d47a1;
-        }
-
-        h2 {
-            font-size: 1.2rem;
-            margin-bottom: 20px;
-        }
-
-        .btn {
-            display: block;
-            width: 100%;
-            padding: 15px;
-            margin: 10px 0;
-            background-color: #1976d2;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-
-        .btn:hover {
-            background-color: #1565c0;
-        }
-
-        .btn:disabled {
-            background-color: #b0bec5;
-            cursor: not-allowed;
-        }
-
-        .option-btn {
-            text-align: left;
-            background-color: #f5f5f5;
-            color: #333;
-            border: 2px solid #e0e0e0;
-        }
-
-        .option-btn:hover {
-            background-color: #e3f2fd;
-            border-color: #1976d2;
-        }
-
-        .option-btn:disabled {
-            opacity: 0.7;
-            background-color: #eeeeee;
-            color: #757575;
-        }
-
-        .checkbox-group {
-            text-align: left;
-            margin: 15px 0;
-            padding: 10px;
-            background: #fafafa;
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .checkbox-item {
-            display: flex;
-            align-items: center;
-            padding: 10px;
-            background: white;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background 0.2s;
-            font-size: 15px;
-        }
-
-        .checkbox-item:hover {
-            background-color: #e3f2fd;
-            border-color: #1976d2;
-        }
-
-        .checkbox-item input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            margin-right: 12px;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-
-        .checkbox-item.disabled-item {
-            opacity: 0.7;
-            background-color: #eeeeee;
-            cursor: not-allowed;
-        }
-
-        .number-input-group {
-            margin: 20px 0;
-        }
-
-        .number-input-group input {
-            width: 80%;
-            padding: 15px;
-            font-size: 18px;
-            text-align: center;
-            border: 2px solid #ccc;
-            border-radius: 8px;
-            margin-bottom: 15px;
-        }
-
-        /* Стили для имитации таблицы Excel */
-        .spreadsheet-table {
-            border-collapse: collapse;
-            margin: 15px auto 25px auto;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: white;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-
-        .spreadsheet-table th, .spreadsheet-table td {
-            border: 1px solid #d0d0d0;
-            padding: 10px 20px;
-            text-align: center;
-            min-width: 60px;
-            font-size: 16px;
-        }
-
-        .spreadsheet-table th {
-            background-color: #f0f0f0;
-            color: #555;
-            font-weight: normal;
-        }
-
-        .spreadsheet-table td {
-            color: #000;
-        }
-
-        .spreadsheet-table .active-cell {
-            background-color: #e3f2fd;
-            border: 2px solid #1976d2;
-            font-weight: bold;
-            position: relative;
-        }
-
-        .spreadsheet-table .active-cell::after {
-            content: '';
-            position: absolute;
-            bottom: -4px;
-            right: -4px;
-            width: 6px;
-            height: 6px;
-            background: #1976d2;
-        }
-
-        /* Стили для таблицы результатов */
-        .results-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            font-size: 16px;
-        }
-
-        .results-table th, .results-table td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: center;
-        }
-
-        .results-table th {
-            background-color: #f2f2f2;
-            color: #333;
-            font-weight: bold;
-        }
-
-        .text-success {
-            color: #2e7d32;
-            font-weight: bold;
-        }
-
-        .text-danger {
-            color: #c62828;
-            font-weight: bold;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        /* Стили для модального окна */
-        #modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.85);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-        }
-
-        #modal-content {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            text-align: center;
-            max-width: 400px;
-            width: 90%;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-        }
-
-        #password-input {
-            width: 80%;
-            padding: 10px;
-            margin: 15px 0;
-            font-size: 18px;
-            text-align: center;
-            border: 2px solid #ccc;
-            border-radius: 5px;
-        }
-
-        .error-msg {
-            color: red;
-            font-weight: bold;
-            display: none;
-            margin-bottom: 10px;
-        }
-
-        .progress {
-            margin-bottom: 20px;
-            font-weight: bold;
-            color: #555;
-        }
-    </style>
+<meta charset="UTF-8">
+<title>Тест: Логические операции</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .container {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    padding: 40px;
+    max-width: 720px;
+    width: 100%;
+  }
+  h1 { color: #333; margin-bottom: 20px; text-align: center; }
+  h2 { color: #555; margin-bottom: 15px; }
+  .subtitle { color: #777; text-align: center; margin-bottom: 25px; }
+  .variants {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+  }
+  .variant-btn {
+    padding: 25px;
+    font-size: 18px;
+    font-weight: bold;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .variant-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(102,126,234,0.4);
+  }
+  .progress {
+    background: #eee;
+    height: 8px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    height: 100%;
+    transition: width 0.3s;
+  }
+  .question-text {
+    font-size: 17px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #f8f9ff;
+    border-left: 4px solid #667eea;
+    border-radius: 6px;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    padding: 14px 18px;
+    background: #f5f5f5;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 15px;
+  }
+  .option:hover { background: #e8ecff; border-color: #667eea; }
+  .option.selected { background: #667eea; color: white; border-color: #764ba2; }
+  .option.disabled { cursor: not-allowed; opacity: 0.7; }
+  .input-row { display: flex; gap: 10px; align-items: center; margin: 15px 0; }
+  .input-row input {
+    padding: 10px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+    width: 80px;
+    text-align: center;
+  }
+  .input-row input:focus { outline: none; border-color: #667eea; }
+  .btn {
+    padding: 12px 28px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: transform 0.2s;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .radio-group { display: flex; flex-direction: column; gap: 10px; }
+  .radio-group label {
+    padding: 12px 18px;
+    background: #f5f5f5;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .radio-group label:hover { background: #e8ecff; }
+  .radio-group input[type="radio"] { margin-right: 10px; }
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .modal {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+  }
+  .modal h2 { color: #333; margin-bottom: 20px; }
+  .modal input {
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 18px;
+    width: 180px;
+    text-align: center;
+    margin: 15px 10px;
+  }
+  .modal input:focus { outline: none; border-color: #667eea; }
+  .result-summary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .result-summary .grade { font-size: 48px; font-weight: bold; }
+  .result-summary .percent { font-size: 24px; margin-top: 5px; }
+  .result-summary .score { font-size: 16px; margin-top: 5px; opacity: 0.9; }
+  .protocol {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 20px;
+  }
+  .protocol-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 15px;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+  }
+  .protocol-row:last-child { border-bottom: none; }
+  .protocol-row.header { background: #f5f5f5; font-weight: bold; }
+  .protocol-row.correct { background: #e8f8ef; }
+  .protocol-row.wrong { background: #fde8e8; }
+  .protocol-row .pts { font-weight: bold; }
+  .blocked { pointer-events: none; opacity: 0.6; }
+  .expr {
+    font-family: 'Courier New', monospace;
+    background: #f0f0f0;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+  }
+  .warning {
+    color: #c00;
+    font-size: 13px;
+    margin-top: 8px;
+    font-style: italic;
+  }
+  .hint { color: #777; font-size: 14px; margin-top: 10px; }
+</style>
 </head>
 <body>
-
-<div id="app">
-    <!-- Экран выбора варианта -->
-    <div id="variant-screen">
-        <h1>Выберите вариант теста</h1>
-        <p>После выбора изменить вариант будет невозможно.</p>
-        <button class="btn" onclick="startTest(0)">Вариант 1</button>
-        <button class="btn" onclick="startTest(1)">Вариант 2</button>
-        <button class="btn" onclick="startTest(2)">Вариант 3</button>
-        <button class="btn" onclick="startTest(3)">Вариант 4</button>
-    </div>
-
-    <!-- Экран прохождения теста -->
-    <div id="quiz-screen" class="hidden">
-        <div class="progress" id="progress-text">Вопрос 1 из 10</div>
-        <h2 id="question-text">Текст вопроса</h2>
-        <div id="table-container"></div>
-        <div id="options-container">
-            <!-- Контент будет добавляться через JS -->
-        </div>
-    </div>
-
-    <!-- Экран результатов -->
-    <div id="result-screen" class="hidden">
-        <h2>Тест завершен!</h2>
-        <p id="result-text" style="font-size: 20px;"></p>
-        <div id="detailed-results-container"></div>
-        <button class="btn" id="restart-btn" onclick="location.reload()" style="margin-top: 20px;">Пройти заново</button>
-    </div>
-</div>
-
-<!-- Модальное окно (скрыто по умолчанию) -->
-<div id="modal-overlay" class="hidden">
-    <div id="modal-content">
-        <h2>Тест завершен!</h2>
-        <p>Для просмотра результатов и завершения теста введите пароль преподавателя:</p>
-        <div class="error-msg" id="modal-error">Неверный пароль!</div>
-        <input type="password" id="password-input" placeholder="Введите пароль...">
-        <button class="btn" onclick="checkPassword()">Подтвердить</button>
-    </div>
-</div>
+<div class="container" id="app"></div>
 
 <script>
-    // База вопросов (4 варианта по 10 вопросов)
-    const quizData = [
-        // ВАРИАНТ 1
-        [
-            { 
-                type: 'multiple', 
-                q: "Отметьте все правильные адреса ячеек и диапазонов электронной таблицы.", 
-                opts: ["A125", "AB", "12A", "A5:B8", "AB7:CD16"], 
-                ans: [0, 3, 4] 
-            },
-            { 
-                type: 'multiple', 
-                q: "Отметьте все правильные формулы:", 
-                opts: ["=2*A3*B2", "=A3:(B2+5)", "=A1+B1/C3", "=5*A2B3+C4D6", "=2A1*B2+C4"], 
-                ans: [0, 2] 
-            },
-            { 
-                type: 'multiple', 
-                q: "Отметьте все формулы, которые НЕ изменятся при копировании из ячейки C6 в ячейку C8.", 
-                opts: ["=$A5+B$2", "=$A$5+$B$2", "=$A$5+B$2", "=A$5+B$2", "=A$5+$B2"], 
-                ans: [1, 2, 3] 
-            },
-            { 
-                type: 'multiple', 
-                q: "Отметьте все формулы, которые НЕ изменятся при копировании из ячейки C6 в ячейку D6.", 
-                opts: ["=$A5+$B2", "=$A$5+$B$2", "=$A$5+$B2", "=A$5+B$2", "=A$5+$B2"], 
-                ans: [0, 1, 2] 
-            },
-            { 
-                type: 'single', 
-                q: "Что является наименьшей структурной единицей электронной таблицы?", 
-                opts: ["Рабочая книга", "Столбец", "Ячейка", "Диапазон"], 
-                ans: 2 
-            },
-            { 
-                type: 'single', 
-                q: "Какая панель содержит кнопки изменения шрифта, цвета и выравнивания?", 
-                opts: ["Строка основного меню", "Панель стандартная", "Панель форматирования", "Строка состояния"], 
-                ans: 2 
-            },
-            { 
-                type: 'single', 
-                q: "Как называется расположение подряд идущих ячеек в строке, столбце или прямоугольной области?", 
-                opts: ["Диапазон", "Ссылка", "Формула", "Массив"], 
-                ans: 0 
-            },
-            { 
-                type: 'single', 
-                q: "Какой числовой формат отображает данные в виде '24,80 ₽'?", 
-                opts: ["Числовой", "Денежный", "Процентный", "Экспоненциальный"], 
-                ans: 1 
-            },
-            { 
-                type: 'number', 
-                q: "Что будет напечатано в ячейке <b>C1</b>?", 
-                tableHtml: `
-                    <table class="spreadsheet-table">
-                        <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
-                        <tr><th>1</th><td>3</td><td>2</td><td class="active-cell">=A1+B1</td></tr>
-                        <tr><th>2</th><td>10</td><td>5</td><td>=A2-B2</td></tr>
-                    </table>
-                `, 
-                ans: "5" 
-            },
-            { 
-                type: 'number', 
-                q: "Что будет напечатано в ячейке <b>C2</b>?", 
-                tableHtml: `
-                    <table class="spreadsheet-table">
-                        <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
-                        <tr><th>1</th><td>3</td><td>2</td><td>=A1+B1</td></tr>
-                        <tr><th>2</th><td>10</td><td>5</td><td class="active-cell">=A2-B2</td></tr>
-                    </table>
-                `, 
-                ans: "5" 
-            }
-        ],
-        // ВАРИАНТ 2
-        [
-            { 
-                type: 'multiple', 
-                q: "Отметьте все правильные адреса ячеек и диапазонов электронной таблицы.", 
-                opts: ["A125", "AB", "12A", "A5:B8", "AB7:CD16"], 
-                ans: [0, 3, 4] 
-            },
-            { 
-                type: 'multiple', 
-                q: "Отметьте все правильные формулы:", 
-                opts: ["=2*A3*B2", "=A3:(B2+5)", "=A1+B1/C3", "=5*A2B3+C4D6", "=2A1*B2+C4"], 
-                ans: [0, 2] 
-            },
-            { 
-                type: 'multiple', 
-                q: "Отметьте все формулы, которые НЕ изменятся при копировании из ячейки C6 в ячейку C8.", 
-                opts: ["=$A5+B$2", "=$A$5+$B$2", "=$A$5+B$2", "=A$5+B$2", "=A$5+$B2"], 
-                ans: [1, 2, 3] 
-            },
-            { 
-                type: 'multiple', 
-                q: "Отметьте все формулы, которые НЕ изменятся при копировании из ячейки C6 в ячейку D6.", 
-                opts: ["=$A5+$B2", "=$A$5+$B$2", "=$A$5+$B2", "=A$5+B$2", "=A$5+$B2"], 
-                ans: [0, 1, 2] 
-            },
-            { 
-                type: 'single', 
-                q: "Как называется устройство для вычислений, изображенное на слайде как 'Феликс'?", 
-                opts: ["Логарифмическая линейка", "Арифмометр", "Механическая счетная машина", "Счеты"], 
-                ans: 1 
-            },
-            { 
-                type: 'single', 
-                q: "С какого знака всегда начинается формула?", 
-                opts: ["+", "=", "#", "@"], 
-                ans: 1 
-            },
-            { 
-                type: 'single', 
-                q: "В чем суть принципа относительной адресации?", 
-                opts: ["Ссылка на ячейку не меняется при копировании", "Ссылка на ячейку меняется при копировании формулы", "Ссылка всегда указывает на конкретную ячейку", "Ссылка используется только в одной формуле"], 
-                ans: 1 
-            },
-            { 
-                type: 'single', 
-                q: "Какой числовой формат используется для отображения '2,48E+01'?", 
-                opts: ["Дробный", "Текстовый", "Экспоненциальный", "Общий"], 
-                ans: 2 
-            },
-            { 
-                type: 'number', 
-                q: "Что будет напечатано в ячейке <b>C1</b>?", 
-                tableHtml: `
-                    <table class="spreadsheet-table">
-                        <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
-                        <tr><th>1</th><td>4</td><td>3</td><td class="active-cell">=A1*B1</td></tr>
-                        <tr><th>2</th><td>8</td><td>2</td><td>=A2/B2</td></tr>
-                    </table>
-                `, 
-                ans: "12" 
-            },
-            { 
-                type: 'number', 
-                q: "Что будет напечатано в ячейке <b>C2</b>?", 
-                tableHtml: `
-                    <table class="spreadsheet-table">
-                        <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
-                        <tr><th>1</th><td>4</td><td>3</td><td>=A1*B1</td></tr>
-                        <tr><th>2</th><td>8</td><td>2</td><td class="active-cell">=A2/B2</td></tr>
-                    </table>
-                `, 
-                ans: "4" 
-            }
-        ],
-        // ВАРИАНТ 3
-        [
-            { 
-                type: 'multiple', 
-                q: "Отметьте все правильные адреса ячеек и диапазонов электронной таблицы.", 
-                opts: ["A125", "AB", "12A", "A5:B8", "AB7:CD16"], 
-                ans: [0, 3, 4] 
-            },
-            { 
-                type: 'multiple', 
-                q: "Отметьте все правильные формулы:", 
-                opts: ["=2*A3*B2", "=A3:(B2+5)", "=A1+B1/C3", "=5*A2B3+C4D6", "=2A1*B2+C4"], 
-                ans: [0, 2] 
-            },
-            { 
-                type: 'multiple', 
-                q: "Отметьте все формулы, которые НЕ изменятся при копировании из ячейки C6 в ячейку C8.", 
-                opts: ["=$A5+B$2", "=$A$5+$B$2", "=$A$5+B$2", "=A$5+B$2", "=A$5+$B2"], 
-                ans: [1, 2, 3] 
-            },
-            { 
-                type: 'multiple', 
-                q: "Отметьте все формулы, которые НЕ изменятся при копировании из ячейки C6 в ячейку D6.", 
-                opts: ["=$A5+$B2", "=$A$5+$B$2", "=$A$5+$B2", "=A$5+B$2", "=A$5+$B2"], 
-                ans: [0, 1, 2] 
-            },
-            { 
-                type: 'single', 
-                q: "Какой прибор для вычислений выглядел как линейка со шкалами и использовался до компьютеров?", 
-                opts: ["Арифмометр", "Логарифмическая линейка", "Счеты", "Калькулятор"], 
-                ans: 1 
-            },
-            { 
-                type: 'single', 
-                q: "Как называется элемент в нижней части окна, позволяющий переключаться между листами?", 
-                opts: ["Строка ввода", "Ярлычок листа", "Поле имени", "Строка состояния"], 
-                ans: 1 
-            },
-            { 
-                type: 'single', 
-                q: "Что используется для разделения целой и дробной части вещественного числа в русской локализации?", 
-                opts: ["Точка", "Запятая", "Пробел", "Двоеточие"], 
-                ans: 1 
-            },
-            { 
-                type: 'single', 
-                q: "Какой числовой формат отображает '24.01.1900'?", 
-                opts: ["Время", "Дата", "Текстовый", "Общий"], 
-                ans: 1 
-            },
-            { 
-                type: 'number', 
-                q: "Что будет напечатано в ячейке <b>C1</b>?", 
-                tableHtml: `
-                    <table class="spreadsheet-table">
-                        <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
-                        <tr><th>1</th><td>7</td><td>2</td><td class="active-cell">=A1^B1</td></tr>
-                        <tr><th>2</th><td>9</td><td>3</td><td>=A2+B2*2</td></tr>
-                    </table>
-                `, 
-                ans: "49" 
-            },
-            { 
-                type: 'number', 
-                q: "Что будет напечатано в ячейке <b>C2</b>?", 
-                tableHtml: `
-                    <table class="spreadsheet-table">
-                        <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
-                        <tr><th>1</th><td>7</td><td>2</td><td>=A1^B1</td></tr>
-                        <tr><th>2</th><td>9</td><td>3</td><td class="active-cell">=A2+B2*2</td></tr>
-                    </table>
-                `, 
-                ans: "15" 
-            }
-        ],
-        // ВАРИАНТ 4
-        [
-            { 
-                type: 'multiple', 
-                q: "Отметьте все правильные адреса ячеек и диапазонов электронной таблицы.", 
-                opts: ["A125", "AB", "12A", "A5:B8", "AB7:CD16"], 
-                ans: [0, 3, 4] 
-            },
-            { 
-                type: 'multiple', 
-                q: "Отметьте все правильные формулы:", 
-                opts: ["=2*A3*B2", "=A3:(B2+5)", "=A1+B1/C3", "=5*A2B3+C4D6", "=2A1*B2+C4"], 
-                ans: [0, 2] 
-            },
-            { 
-                type: 'multiple', 
-                q: "Отметьте все формулы, которые НЕ изменятся при копировании из ячейки C6 в ячейку C8.", 
-                opts: ["=$A5+B$2", "=$A$5+$B$2", "=$A$5+B$2", "=A$5+B$2", "=A$5+$B2"], 
-                ans: [1, 2, 3] 
-            },
-            { 
-                type: 'multiple', 
-                q: "Отметьте все формулы, которые НЕ изменятся при копировании из ячейки C6 в ячейку D6.", 
-                opts: ["=$A5+$B2", "=$A$5+$B$2", "=$A$5+$B2", "=A$5+B$2", "=A$5+$B2"], 
-                ans: [0, 1, 2] 
-            },
-            { 
-                type: 'single', 
-                q: "Какое устройство для вычислений представлено на слайде под названием 'CELLATRON'?", 
-                opts: ["Механическая счетная машина", "Счетная машина", "Логарифмическая линейка", "Бухгалтерские счеты"], 
-                ans: 1 
-            },
-            { 
-                type: 'single', 
-                q: "Какая кнопка на панели инструментов вызывает мастер функций?", 
-                opts: ["Σ", "fx", "=", "%"], 
-                ans: 1 
-            },
-            { 
-                type: 'single', 
-                q: "Как называется прямоугольная область выделенных ячеек?", 
-                opts: ["Одна активная ячейка", "Расположенные подряд ячейки в строке, столбце или прямоугольной области", "Все ячейки листа", "Ячейки другого листа"], 
-                ans: 1 
-            },
-            { 
-                type: 'single', 
-                q: "Что означает знак '^' в формуле?", 
-                opts: ["Умножение", "Деление", "Возведение в степень", "Сложение"], 
-                ans: 2 
-            },
-            { 
-                type: 'number', 
-                q: "Что будет напечатано в ячейке <b>C1</b>?", 
-                tableHtml: `
-                    <table class="spreadsheet-table">
-                        <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
-                        <tr><th>1</th><td>6</td><td>4</td><td class="active-cell">=A1*2-B1</td></tr>
-                        <tr><th>2</th><td>15</td><td>5</td><td>=A2/B2+2</td></tr>
-                    </table>
-                `, 
-                ans: "8" 
-            },
-            { 
-                type: 'number', 
-                q: "Что будет напечатано в ячейке <b>C2</b>?", 
-                tableHtml: `
-                    <table class="spreadsheet-table">
-                        <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
-                        <tr><th>1</th><td>6</td><td>4</td><td>=A1*2-B1</td></tr>
-                        <tr><th>2</th><td>15</td><td>5</td><td class="active-cell">=A2/B2+2</td></tr>
-                    </table>
-                `, 
-                ans: "5" 
-            }
-        ]
-    ];
+// ===== ТЕОРИЯ (одинакова для всех вариантов) =====
+const theoryQuestions = [
+  {
+    q: "Как называется логическая операция, результат которой истинен тогда и только тогда, когда оба операнда истинны?",
+    options: ["Конъюнкция (логическое И)", "Дизъюнкция (логическое ИЛИ)", "Отрицание (инверсия)", "Импликация"],
+    correct: 0, points: 1
+  },
+  {
+    q: "Как называется логическая операция, результат которой ложен тогда и только тогда, когда оба операнда ложны?",
+    options: ["Конъюнкция", "Дизъюнкция", "Отрицание", "Строгая дизъюнкция"],
+    correct: 1, points: 1
+  },
+  {
+    q: "Укажите правильный порядок приоритета логических операций (от высшего к низшему):",
+    options: [
+      "Отрицание → Конъюнкция → Дизъюнкция",
+      "Конъюнкция → Отрицание → Дизъюнкция",
+      "Дизъюнкция → Конъюнкция → Отрицание",
+      "Отрицание → Дизъюнкция → Конъюнкция"
+    ],
+    correct: 0, points: 1
+  },
+  {
+    q: "Что такое отрицание (инверсия) высказывания A?",
+    options: [
+      "Операция, возвращающая значение, противоположное A",
+      "Операция, эквивалентная A ∧ A",
+      "Операция, эквивалентная A ∨ A",
+      "Операция, всегда возвращающая 1"
+    ],
+    correct: 0, points: 1
+  },
+  {
+    q: "Какое значение принимает выражение ¬(A ∧ B) при A = 1, B = 1?",
+    options: ["0", "1", "Не определено", "Зависит от порядка вычисления"],
+    correct: 0, points: 1
+  }
+];
 
-    let currentVariant = null;
-    let currentQuestionIndex = 0;
-    let score = 0;
-    let detailedResults = []; // Массив для хранения результатов по каждому вопросу
+// ===== ВАРИАНТЫ =====
+// Блок 3: задание 1 — 2 переменные, 5 действий; задание 2 — 3 переменные, 4 действия
+// Блок 4: задание 1 — 2 переменные, 5 действий; задание 2 — 3 переменные, 4 действия
+const variants = {
+  1: {
+    tables: [
+      { expr: "A ∧ (¬A ∨ B)", trueCount: 1, falseCount: 3, askTrue: true, points: 2 },
+      { expr: "(A ∨ B) ∧ ¬C", trueCount: 3, falseCount: 5, askTrue: false, points: 2 }
+    ],
+    values: [
+      { expr: "¬A ∨ ¬(A ∧ ¬B)", a: 1, b: 0, answer: 0, points: 2 },
+      { expr: "(A ∨ B) ∧ (C ∨ ¬A)", a: 1, b: 0, c: 1, answer: 1, points: 2 }
+    ],
+    tautology: [
+      { expr: "¬(A ∨ ¬(A ∧ ¬B))", answer: "противоречие", points: 2 },
+      { expr: "(A ∨ B) ∧ (¬A ∨ C)", answer: "ни то ни другое", points: 2 }
+    ]
+  },
+  2: {
+    tables: [
+      { expr: "¬A ∨ (A ∧ B)", trueCount: 3, falseCount: 1, askTrue: false, points: 2 },
+      { expr: "A ∧ (B ∨ ¬C)", trueCount: 3, falseCount: 5, askTrue: true, points: 2 }
+    ],
+    values: [
+      { expr: "¬(¬A ∨ (A ∧ ¬B))", a: 1, b: 1, answer: 1, points: 2 },
+      { expr: "(A ∧ B) ∨ (¬B ∧ C)", a: 1, b: 1, c: 0, answer: 1, points: 2 }
+    ],
+    tautology: [
+      { expr: "¬(¬A ∨ (A ∧ ¬B))", answer: "ни то ни другое", points: 2 },
+      { expr: "A ∨ ¬A ∨ (B ∧ C)", answer: "тавтология", points: 2 }
+    ]
+  },
+  3: {
+    tables: [
+      { expr: "(A ∨ B) ∧ ¬A", trueCount: 1, falseCount: 3, askTrue: true, points: 2 },
+      { expr: "(A ∧ B) ∨ ¬C", trueCount: 5, falseCount: 3, askTrue: false, points: 2 }
+    ],
+    values: [
+      { expr: "¬(A ∧ B) ∧ ¬(¬A ∨ B)", a: 1, b: 0, answer: 1, points: 2 },
+      { expr: "(A ∨ ¬B) ∧ (C ∨ A)", a: 1, b: 0, c: 0, answer: 1, points: 2 }
+    ],
+    tautology: [
+      { expr: "¬(A ∧ B) ∧ ¬(¬A ∨ B)", answer: "ни то ни другое", points: 2 },
+      { expr: "(A ∧ ¬A) ∧ (B ∨ C)", answer: "противоречие", points: 2 }
+    ]
+  },
+  4: {
+    tables: [
+      { expr: "A ∧ (A ∨ B)", trueCount: 2, falseCount: 2, askTrue: false, points: 2 },
+      { expr: "¬(A ∨ B) ∧ C", trueCount: 1, falseCount: 7, askTrue: true, points: 2 }
+    ],
+    values: [
+      { expr: "¬(A ∧ (¬A ∨ ¬B))", a: 1, b: 0, answer: 0, points: 2 },
+      { expr: "(A ∨ B) ∧ (¬C ∨ A)", a: 1, b: 0, c: 0, answer: 1, points: 2 }
+    ],
+    tautology: [
+      { expr: "¬(A ∧ (¬A ∨ ¬B))", answer: "ни то ни другое", points: 2 },
+      { expr: "(A ∨ ¬A) ∨ (B ∧ C)", answer: "тавтология", points: 2 }
+    ]
+  }
+};
 
-    // Получение элементов DOM
-    const variantScreen = document.getElementById('variant-screen');
-    const quizScreen = document.getElementById('quiz-screen');
-    const resultScreen = document.getElementById('result-screen');
-    const questionText = document.getElementById('question-text');
-    const tableContainer = document.getElementById('table-container');
-    const optionsContainer = document.getElementById('options-container');
-    const progressText = document.getElementById('progress-text');
-    const modalOverlay = document.getElementById('modal-overlay');
-    const passwordInput = document.getElementById('password-input');
-    const modalError = document.getElementById('modal-error');
-    const detailedResultsContainer = document.getElementById('detailed-results-container');
+// ===== СОСТОЯНИЕ =====
+let state = {
+  variant: null,
+  currentQuestion: 0,
+  answers: [],
+  locked: false,
+  finished: false,
+  resultData: null
+};
 
-    // Начало теста
-    function startTest(variantIndex) {
-        currentVariant = variantIndex;
-        currentQuestionIndex = 0;
-        score = 0;
-        detailedResults = []; // Сброс предыдущих результатов
-        
-        variantScreen.classList.add('hidden');
-        quizScreen.classList.remove('hidden');
-        
-        loadQuestion();
-    }
+const app = document.getElementById('app');
 
-    // Загрузка вопроса
-    function loadQuestion() {
-        const questions = quizData[currentVariant];
-        const currentQ = questions[currentQuestionIndex];
-        
-        progressText.textContent = `Вопрос ${currentQuestionIndex + 1} из ${questions.length}`;
-        questionText.innerHTML = currentQ.q;
-        optionsContainer.innerHTML = '';
-        tableContainer.innerHTML = '';
+// ===== ПОСТРОЕНИЕ ВОПРОСОВ =====
+function buildQuestions() {
+  const v = variants[state.variant];
+  const questions = [];
 
-        // Если есть HTML таблицы, выводим её
-        if (currentQ.tableHtml) {
-            tableContainer.innerHTML = currentQ.tableHtml;
-        }
-
-        if (currentQ.type === 'single') {
-            currentQ.opts.forEach((option, index) => {
-                const btn = document.createElement('button');
-                btn.className = 'btn option-btn';
-                btn.textContent = option;
-                btn.onclick = () => submitSingle(index);
-                optionsContainer.appendChild(btn);
-            });
-        } 
-        else if (currentQ.type === 'multiple') {
-            const group = document.createElement('div');
-            group.className = 'checkbox-group';
-            group.id = 'checkbox-group';
-            
-            currentQ.opts.forEach((option, index) => {
-                const label = document.createElement('label');
-                label.className = 'checkbox-item';
-                
-                const cb = document.createElement('input');
-                cb.type = 'checkbox';
-                cb.value = index;
-                cb.className = 'checkbox-option';
-                
-                label.appendChild(cb);
-                label.appendChild(document.createTextNode(option));
-                group.appendChild(label);
-            });
-            optionsContainer.appendChild(group);
-
-            const submitBtn = document.createElement('button');
-            submitBtn.className = 'btn';
-            submitBtn.textContent = 'Ответить';
-            submitBtn.onclick = submitMultiple;
-            optionsContainer.appendChild(submitBtn);
-        } 
-        else if (currentQ.type === 'number') {
-            const inputGroup = document.createElement('div');
-            inputGroup.className = 'number-input-group';
-            
-            const input = document.createElement('input');
-            input.type = 'number';
-            input.id = 'number-answer';
-            input.placeholder = 'Введите число...';
-            input.step = 'any';
-            
-            inputGroup.appendChild(input);
-            optionsContainer.appendChild(inputGroup);
-
-            const submitBtn = document.createElement('button');
-            submitBtn.className = 'btn';
-            submitBtn.textContent = 'Ответить';
-            submitBtn.onclick = submitNumber;
-            optionsContainer.appendChild(submitBtn);
-
-            // Обработка Enter для поля ввода
-            input.addEventListener('keypress', function (e) {
-                if (e.key === 'Enter') {
-                    submitNumber();
-                }
-            });
-        }
-    }
-
-    // Обработка одиночного выбора
-    function submitSingle(selectedIndex) {
-        const allOptions = optionsContainer.querySelectorAll('.option-btn');
-        allOptions.forEach(btn => btn.disabled = true);
-
-        const currentQ = quizData[currentVariant][currentQuestionIndex];
-        const isCorrect = (selectedIndex === currentQ.ans);
-        
-        if (isCorrect) score++;
-        
-        // Сохраняем результат
-        detailedResults.push({
-            qNum: currentQuestionIndex + 1,
-            isCorrect: isCorrect,
-            points: isCorrect ? 1 : 0
-        });
-
-        goToNextQuestion();
-    }
-
-    // Обработка множественного выбора
-    function submitMultiple() {
-        const checkboxes = document.querySelectorAll('.checkbox-option');
-        const selected = [];
-        
-        checkboxes.forEach(cb => {
-            cb.disabled = true;
-            cb.parentElement.classList.add('disabled-item');
-            if (cb.checked) {
-                selected.push(parseInt(cb.value));
-            }
-        });
-
-        document.querySelector('#options-container .btn').disabled = true;
-
-        const currentQ = quizData[currentVariant][currentQuestionIndex];
-        const correctAns = [...currentQ.ans].sort((a, b) => a - b);
-        const userAns = [...selected].sort((a, b) => a - b);
-
-        const isCorrect = (JSON.stringify(correctAns) === JSON.stringify(userAns));
-        if (isCorrect) score++;
-
-        // Сохраняем результат
-        detailedResults.push({
-            qNum: currentQuestionIndex + 1,
-            isCorrect: isCorrect,
-            points: isCorrect ? 1 : 0
-        });
-
-        goToNextQuestion();
-    }
-
-    // Обработка ввода числа
-    function submitNumber() {
-        const input = document.getElementById('number-answer');
-        const submitBtn = document.querySelector('#options-container .btn');
-        
-        if (input.value.trim() === '') {
-            alert('Пожалуйста, введите число!');
-            return;
-        }
-
-        input.disabled = true;
-        submitBtn.disabled = true;
-
-        const currentQ = quizData[currentVariant][currentQuestionIndex];
-        const userAns = parseFloat(input.value.replace(',', '.'));
-        const correctAns = parseFloat(currentQ.ans);
-
-        const isCorrect = (userAns === correctAns);
-        if (isCorrect) score++;
-
-        // Сохраняем результат
-        detailedResults.push({
-            qNum: currentQuestionIndex + 1,
-            isCorrect: isCorrect,
-            points: isCorrect ? 1 : 0
-        });
-
-        goToNextQuestion();
-    }
-
-    // Переход к следующему вопросу с задержкой
-    function goToNextQuestion() {
-        setTimeout(() => {
-            currentQuestionIndex++;
-            if (currentQuestionIndex < quizData[currentVariant].length) {
-                loadQuestion();
-            } else {
-                showResults();
-            }
-        }, 800);
-    }
-
-    // Показ результатов и вызов модального окна с паролем
-    function showResults() {
-        quizScreen.classList.add('hidden');
-        resultScreen.classList.remove('hidden');
-        
-        const totalQuestions = quizData[currentVariant].length;
-        const grade = Math.round((score / totalQuestions) * 5);
-        
-        document.getElementById('result-text').innerHTML = `Вы ответили правильно на <b>${score}</b> из <b>${totalQuestions}</b> вопросов.<br><br>Ваша оценка: <b>${grade}</b>`;
-        
-        // Генерация таблицы результатов
-        let tableHTML = `
-            <table class="results-table">
-                <thead>
-                    <tr>
-                        <th>Вопрос</th>
-                        <th>Результат</th>
-                        <th>Баллы</th>
-                    </tr>
-                </thead>
-                <tbody>
-        `;
-        
-        detailedResults.forEach(res => {
-            const statusText = res.isCorrect ? "Верно" : "Неверно";
-            const statusClass = res.isCorrect ? "text-success" : "text-danger";
-            tableHTML += `
-                <tr>
-                    <td>${res.qNum}</td>
-                    <td class="${statusClass}">${statusText}</td>
-                    <td>${res.points}</td>
-                </tr>
-            `;
-        });
-        
-        tableHTML += `
-                    <tr style="background-color: #e3f2fd; font-weight: bold;">
-                        <td colspan="2">ИТОГО:</td>
-                        <td>${score}</td>
-                    </tr>
-                </tbody>
-            </table>
-        `;
-        
-        detailedResultsContainer.innerHTML = tableHTML;
-
-        // Сразу после вывода результата показываем модальное окно
-        passwordInput.value = '';
-        modalError.style.display = 'none';
-        modalOverlay.classList.remove('hidden');
-        passwordInput.focus();
-    }
-
-    // Проверка пароля
-    function checkPassword() {
-        const password = passwordInput.value.trim();
-        
-        if (password === "321") {
-            modalOverlay.classList.add('hidden');
-        } else {
-            modalError.style.display = 'block';
-            passwordInput.value = '';
-            passwordInput.focus();
-        }
-    }
-
-    // Обработка нажатия Enter в поле пароля
-    passwordInput.addEventListener('keypress', function (e) {
-        if (e.key === 'Enter') {
-            checkPassword();
-        }
+  theoryQuestions.forEach((q, i) => {
+    questions.push({
+      type: 'theory',
+      title: `Блок 1. Теория. Вопрос ${i+1}/5`,
+      text: q.q,
+      options: q.options,
+      correct: q.correct,
+      points: q.points,
+      label: `Теория #${i+1}`
     });
-</script>
+  });
 
+  v.tables.forEach((t, i) => {
+    const askWord = t.askTrue ? "истинно" : "ложно";
+    const correctAnswer = t.askTrue ? t.trueCount : t.falseCount;
+    questions.push({
+      type: 'table',
+      title: `Блок 2. Таблицы истинности. Задача ${i+1}/2`,
+      text: `Для выражения <span class="expr">${t.expr}</span> определите: при скольких наборах значений переменных выражение ${askWord}?`,
+      correct: correctAnswer,
+      points: t.points,
+      label: `Таблица #${i+1}`
+    });
+  });
+
+  v.values.forEach((val, i) => {
+    questions.push({
+      type: 'value',
+      title: `Блок 3. Значение выражения. Задача ${i+1}/2`,
+      text: `Вычислите значение выражения <span class="expr">${val.expr}</span> при A = ${val.a}, B = ${val.b}${val.c !== undefined ? ', C = ' + val.c : ''}`,
+      correct: val.answer,
+      points: val.points,
+      label: `Значение #${i+1}`
+    });
+  });
+
+  v.tautology.forEach((t, i) => {
+    questions.push({
+      type: 'tautology',
+      title: `Блок 4. Тавтология / противоречие. Задача ${i+1}/2`,
+      text: `Определите, чем является выражение <span class="expr">${t.expr}</span>:`,
+      correct: t.answer,
+      points: t.points,
+      label: `Тавтология #${i+1}`
+    });
+  });
+
+  return questions;
+}
+
+let questions = [];
+
+// ===== РЕНДЕР ЭКРАНОВ =====
+function renderStart() {
+  app.innerHTML = `
+    <h1>Тест по логическим операциям</h1>
+    <p class="subtitle">Конъюнкция, дизъюнкция, отрицание, скобки</p>
+    <p style="text-align:center; color:#555; margin-bottom:15px;">Выберите вариант теста. После выбора изменить вариант <b>нельзя</b>.</p>
+    <div class="variants">
+      <button class="variant-btn" onclick="selectVariant(1)">Вариант 1</button>
+      <button class="variant-btn" onclick="selectVariant(2)">Вариант 2</button>
+      <button class="variant-btn" onclick="selectVariant(3)">Вариант 3</button>
+      <button class="variant-btn" onclick="selectVariant(4)">Вариант 4</button>
+    </div>
+  `;
+}
+
+function selectVariant(n) {
+  state.variant = n;
+  questions = buildQuestions();
+  state.currentQuestion = 0;
+  state.answers = new Array(questions.length).fill(null);
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (state.currentQuestion >= questions.length) {
+    finishTest();
+    return;
+  }
+  const q = questions[state.currentQuestion];
+  const progress = ((state.currentQuestion) / questions.length) * 100;
+  const isAnswered = state.answers[state.currentQuestion] !== null;
+
+  let body = '';
+  if (q.type === 'theory') {
+    body = `<div class="options">` +
+      q.options.map((opt, i) => `
+        <div class="option ${isAnswered && state.answers[state.currentQuestion] === i ? 'selected' : ''} ${isAnswered ? 'disabled' : ''}"
+             onclick="${isAnswered ? '' : `answerTheory(${i})`}">
+          ${opt}
+        </div>
+      `).join('') + `</div>`;
+  } else if (q.type === 'table') {
+    const val = isAnswered ? state.answers[state.currentQuestion] : '';
+    body = `
+      <div class="input-row">
+        <label>Ответ (целое число):</label>
+        <input type="number" id="numInput" value="${val}" ${isAnswered ? 'disabled' : ''} min="0" max="8">
+      </div>
+      ${!isAnswered ? `<button class="btn" onclick="answerNumber()">Подтвердить ответ</button>` : ''}
+    `;
+  } else if (q.type === 'value') {
+    body = `<div class="radio-group">` +
+      [0, 1].map(v => `
+        <label>
+          <input type="radio" name="val" value="${v}" ${isAnswered && state.answers[state.currentQuestion] === v ? 'checked' : ''} ${isAnswered ? 'disabled' : ''} onchange="answerValue(${v})">
+          <span>${v}</span>
+        </label>
+      `).join('') + `</div>`;
+  } else if (q.type === 'tautology') {
+    const opts = ["тавтология", "противоречие", "ни то ни другое"];
+    body = `<div class="radio-group">` +
+      opts.map(o => `
+        <label>
+          <input type="radio" name="taut" value="${o}" ${isAnswered && state.answers[state.currentQuestion] === o ? 'checked' : ''} ${isAnswered ? 'disabled' : ''} onchange="answerTautology('${o}')">
+          <span>${o.charAt(0).toUpperCase() + o.slice(1)}</span>
+        </label>
+      `).join('') + `</div>`;
+  }
+
+  app.innerHTML = `
+    <h2>${q.title}</h2>
+    <div class="progress"><div class="progress-bar" style="width:${progress}%"></div></div>
+    <div class="question-text">${q.text}</div>
+    ${body}
+    ${isAnswered ? `<p class="warning">✓ Ответ зафиксирован. Изменить его нельзя.</p>` : ''}
+    <p style="text-align:center; color:#888; margin-top:15px; font-size:13px;">
+      Вопрос ${state.currentQuestion + 1} из ${questions.length} | Вариант ${state.variant}
+    </p>
+  `;
+}
+
+function answerTheory(i) {
+  state.answers[state.currentQuestion] = i;
+  state.locked = true;
+  setTimeout(() => { state.currentQuestion++; state.locked = false; renderQuestion(); }, 400);
+}
+
+function answerNumber() {
+  const input = document.getElementById('numInput');
+  const val = parseInt(input.value);
+  if (isNaN(val)) { alert('Введите целое число'); return; }
+  state.answers[state.currentQuestion] = val;
+  state.locked = true;
+  setTimeout(() => { state.currentQuestion++; state.locked = false; renderQuestion(); }, 400);
+}
+
+function answerValue(v) {
+  state.answers[state.currentQuestion] = v;
+  state.locked = true;
+  setTimeout(() => { state.currentQuestion++; state.locked = false; renderQuestion(); }, 400);
+}
+
+function answerTautology(v) {
+  state.answers[state.currentQuestion] = v;
+  state.locked = true;
+  setTimeout(() => { state.currentQuestion++; state.locked = false; renderQuestion(); }, 400);
+}
+
+// ===== ЗАВЕРШЕНИЕ ТЕСТА =====
+function finishTest() {
+  state.finished = true;
+  let totalPoints = 0;
+  let maxPoints = 0;
+  const protocol = [];
+
+  questions.forEach((q, i) => {
+    maxPoints += q.points;
+    const userAns = state.answers[i];
+    let isCorrect = false;
+    let userDisplay = '—';
+    let correctDisplay = '';
+
+    if (q.type === 'theory') {
+      userDisplay = userAns !== null ? q.options[userAns] : '—';
+      correctDisplay = q.options[q.correct];
+      isCorrect = userAns === q.correct;
+    } else {
+      userDisplay = userAns !== null ? userAns : '—';
+      correctDisplay = q.correct;
+      isCorrect = userAns === q.correct;
+    }
+
+    const earned = isCorrect ? q.points : 0;
+    totalPoints += earned;
+    protocol.push({
+      label: q.label,
+      userAnswer: userDisplay,
+      correctAnswer: correctDisplay,
+      points: earned,
+      maxPoints: q.points,
+      isCorrect: isCorrect
+    });
+  });
+
+  const percent = Math.round((totalPoints / maxPoints) * 100);
+  let grade;
+  if (percent >= 85) grade = 5;
+  else if (percent >= 70) grade = 4;
+  else if (percent >= 50) grade = 3;
+  else grade = 2;
+
+  state.resultData = { grade, percent, totalPoints, maxPoints, protocol };
+
+  // Сначала показываем модальное окно с паролем
+  showPasswordModal();
+  // Основной экран блокируется и показывает заглушку
+  app.classList.add('blocked');
+  app.innerHTML = `<h1 style="text-align:center;">Тест завершён</h1>
+    <p style="text-align:center; color:#555;">Введите пароль в открывшемся окне, чтобы просмотреть результаты.</p>`;
+}
+
+function showPasswordModal() {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'pwdOverlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <h2>🔒 Доступ к результатам</h2>
+      <p style="color:#555; margin-bottom:10px;">Для просмотра результатов введите пароль:</p>
+      <input type="password" id="pwdInput" placeholder="•••" autofocus>
+      <br>
+      <button class="btn" onclick="checkPassword()">Подтвердить</button>
+      <p class="hint">Окно закроется только после ввода верного пароля</p>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  setTimeout(() => document.getElementById('pwdInput').focus(), 100);
+}
+
+function checkPassword() {
+  const pwd = document.getElementById('pwdInput').value;
+  if (pwd === '321') {
+    // Закрываем модальное окно
+    const overlay = document.getElementById('pwdOverlay');
+    if (overlay) overlay.remove();
+    // Разблокируем основной экран и показываем результат
+    app.classList.remove('blocked');
+    showResult();
+  } else {
+    alert('Неверный пароль');
+    document.getElementById('pwdInput').value = '';
+    document.getElementById('pwdInput').focus();
+  }
+}
+
+function showResult() {
+  const { grade, percent, totalPoints, maxPoints, protocol } = state.resultData;
+  app.innerHTML = `
+    <h1 style="text-align:center;">Результаты теста</h1>
+    <div class="result-summary">
+      <div class="grade">Оценка: ${grade}</div>
+      <div class="percent">${percent}%</div>
+      <div class="score">${totalPoints} из ${maxPoints} баллов | Вариант ${state.variant}</div>
+    </div>
+    <h3 style="margin-bottom:10px; color:#333;">Протокол выполнения:</h3>
+    <div class="protocol">
+      <div class="protocol-row header">
+        <span>Задание</span>
+        <span>Ответ</span>
+        <span>Баллы</span>
+      </div>
+      ${protocol.map(p => `
+        <div class="protocol-row ${p.isCorrect ? 'correct' : 'wrong'}">
+          <span>${p.label}</span>
+          <span>${p.userAnswer} ${p.isCorrect ? '✓' : '✗ (верно: '+p.correctAnswer+')'}</span>
+          <span class="pts">${p.points}/${p.maxPoints}</span>
+        </div>
+      `).join('')}
+    </div>
+    <p style="text-align:center; color:#555; margin-top:25px;">Тест завершён. Можете закрыть страницу.</p>
+  `;
+}
+
+// ===== СТАРТ =====
+renderStart();
+</script>
 </body>
 </html>
