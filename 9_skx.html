@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width,initial-scale=1,maximum-scale=1" name="viewport">
+<title>Геометрия · Окружность и её теоремы</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#0876b2;--navy:#173d60;--cyan:#24b8dd;--bg:#f4f8f9;--light:#e4f4fa;--line:#c2dce9;--green:#148250;--red:#cb3e43;--ink:#263c4c;--orange:#e8871e}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#152b3a;color:var(--ink);font-family:Arial,'DejaVu Sans',sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid #f5b746;outline-offset:2px}
+[hidden]{display:none!important}
+#stage{position:absolute;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);overflow:hidden}
+.slide{position:absolute;inset:0;padding:36px 55px 96px 57px;display:none;border-left:15px solid #aeb8c0}
+.slide.active{display:flex;flex-direction:column}
+.slide h1{font-size:36px;line-height:1.08;letter-spacing:.1px;margin:0 0 12px;color:var(--navy);border-bottom:4px solid var(--cyan);padding:0 0 13px;flex-shrink:0}
+.content{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0;overflow:hidden}
+
+/* ---------- toolbar ---------- */
+.toolbar{position:absolute;bottom:0;left:0;right:0;height:57px;display:flex;align-items:center;gap:10px;background:#aeb8c0;padding:5px 25px 5px 17px;z-index:10}
+.motif{width:150px;height:37px;flex-shrink:0;background:repeating-linear-gradient(90deg,#00a6d2 0 18px,#59c7e6 18px 31px);border:4px solid #59c7e6}
+.progress{height:7px;border-radius:10px;background:#d6dfe5;flex:1;overflow:hidden}
+.progress b{display:block;height:100%;background:var(--blue);transition:width .2s}
+.toolbar button{border:0;background:white;color:var(--navy);border-radius:7px;padding:9px 15px;font-weight:700;font-size:18px;min-height:43px}
+.toolbar button.primary{background:var(--blue);color:white}
+.toolbar button:disabled{opacity:.35;cursor:default}
+.toolbar .count{color:#233d51;font-size:19px;font-weight:700;min-width:80px;text-align:center}
+
+/* ---------- welcome ---------- */
+.welcome{display:flex;align-items:center;justify-content:center;gap:30px;padding:40px 55px;background:linear-gradient(135deg,#0876b2,#174967);border-radius:18px;height:100%;color:white}
+.welcome h2{font-size:48px;color:white;line-height:1.16;margin:0}
+.welcome p{font-size:26px;margin-top:26px;line-height:1.35;max-width:900px}
+.tag{font-size:20px;letter-spacing:3px;font-weight:bold;color:#b2edff;margin-bottom:22px}
+
+/* ---------- definition slides ---------- */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:26px;height:100%;align-items:stretch}
+.defcard{background:#fff;border:2px solid var(--line);border-radius:18px;padding:26px 28px;display:flex;flex-direction:column;gap:16px;justify-content:center}
+.defcard .term{font-size:34px;font-weight:bold;color:var(--navy);line-height:1.1}
+.defcard p{font-size:22px;line-height:1.42;margin:0}
+.defcard .note{font-size:18px;color:#517388;line-height:1.35}
+.figure{background:#fff;border:2px solid var(--line);border-radius:18px;padding:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.figure svg{width:100%;height:100%;display:block}
+
+.fig{opacity:0;transition:opacity .45s ease}
+.fig.on{opacity:1}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-block;border:2px solid #9cc7db;background:var(--light);color:var(--navy);padding:11px 20px;border-radius:9px;font-size:18px;font-weight:700;min-height:48px;transition:.15s}
+.btn.primary{border-color:var(--blue);background:var(--blue);color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.good{border-color:var(--green);background:#e9f8ee;color:var(--green)}
+
+/* ---------- theorem ---------- */
+.formula{font-size:32px;font-weight:bold;color:var(--navy);background:#e3f2fa;border-radius:10px;padding:12px 16px;text-align:center;letter-spacing:1px}
+.formula.small{font-size:26px}
+
+/* ---------- chat (examples) ---------- */
+.grid2c{display:grid;grid-template-columns:1fr 1fr;gap:20px;height:100%;min-height:0}
+.chat{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}
+.chathead{align-self:flex-start;font-size:16px;font-weight:bold;color:#fff;background:var(--blue);border-radius:8px;padding:5px 13px;flex-shrink:0}
+.chatmain{flex:1;display:grid;grid-template-columns:1fr 215px;gap:12px;min-height:0}
+.chatleft{display:flex;flex-direction:column;gap:9px;min-height:0}
+.chatcond{font-size:16px;font-weight:bold;color:var(--navy);background:#eef7fc;border-radius:8px;padding:8px 11px;line-height:1.32;flex-shrink:0}
+.chatbody{flex:1;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.chatfig{background:#f6fbfd;border:1px solid #d5e8f1;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.chatfig svg{width:100%;height:100%;display:block}
+.pair{opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+.pair.on{opacity:1;transform:none}
+.q{font-size:15px;color:#517388;font-style:italic;line-height:1.25}
+.a{font-size:16px;color:var(--navy);font-weight:bold;padding-left:18px;position:relative;line-height:1.28}
+.a::before{content:'→';position:absolute;left:0;color:var(--cyan);font-style:normal}
+
+/* ---------- tasks ---------- */
+.tasks{display:flex;flex-direction:column;gap:9px}
+.task{background:#fff;border:2px solid var(--line);border-radius:14px;padding:11px 15px;display:flex;flex-direction:column;gap:8px}
+.trow{display:flex;align-items:center;gap:13px}
+.badge{width:38px;height:38px;border-radius:9px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:bold;flex-shrink:0}
+.tcond{flex:1;font-size:18px;line-height:1.28;color:var(--navy)}
+.tcond b{color:#0b5f8c}
+.answer{width:104px;height:46px;border:3px solid #92b4ca;border-radius:9px;background:#fff;text-align:center;color:var(--navy);font-weight:700;font-size:22px;padding:3px;flex-shrink:0;cursor:pointer;caret-color:transparent}
+.answer.focused{border-color:var(--orange);box-shadow:0 0 0 4px rgba(232,135,30,.18)}
+.answer.good{border-color:var(--green);background:#e9f8ee}
+.answer.bad{border-color:var(--red);background:#fff1f1}
+.answer:disabled{opacity:1;-webkit-text-fill-color:var(--navy);cursor:default}
+.answer::placeholder{color:#7b9aab;font-weight:400}
+.mark{width:28px;text-align:center;font-size:24px;font-weight:bold;flex-shrink:0}
+.mark.good{color:var(--green)}
+.mark.bad{color:var(--red)}
+.sol{background:#e3f2fa;border-left:5px solid var(--blue);border-radius:8px;padding:9px 14px;font-size:17px;line-height:1.45;color:var(--navy)}
+
+/* ---------- on-screen keypad ---------- */
+.keypad{position:absolute;z-index:70;background:#fff;border:3px solid var(--blue);border-radius:14px;padding:10px;
+  display:grid;grid-template-columns:repeat(3,62px);gap:8px;box-shadow:0 16px 38px rgba(9,40,60,.38)}
+.keypad button{border:2px solid #cfe3ef;background:#f2f9fd;color:var(--navy);font-size:23px;font-weight:bold;border-radius:10px;height:50px;padding:0;line-height:1}
+.keypad button:hover{background:#dceff9}
+.keypad .kp-done{grid-column:1/-1;background:var(--blue);border-color:var(--blue);color:#fff;font-size:19px;height:46px}
+
+/* ---------- modal (решение задачи) ---------- */
+.modal{position:absolute;inset:0;background:rgba(10,30,45,.62);display:none;align-items:center;justify-content:center;z-index:60;padding:34px}
+.modal.on{display:flex}
+.modalbox{background:#fff;border-radius:18px;padding:20px 24px;width:980px;max-height:620px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.42)}
+.mhead{display:flex;align-items:center;justify-content:space-between}
+.mtitle{font-size:24px;font-weight:bold;color:var(--navy)}
+.mclose{border:0;background:#eef4f8;color:var(--navy);border-radius:9px;width:46px;height:46px;font-size:22px;font-weight:bold;line-height:1}
+.mcond{font-size:19px;font-weight:bold;color:var(--navy);background:#eef7fc;border-radius:10px;padding:10px 15px;line-height:1.34}
+.mbody{display:grid;grid-template-columns:430px 1fr;gap:20px;align-items:center;min-height:0}
+.mfig{background:#f6fbfd;border:2px solid var(--line);border-radius:14px;height:320px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.mfig svg{width:100%;height:100%;display:block}
+.msol{font-size:19px;line-height:1.6;color:var(--navy);background:#e3f2fa;border-left:6px solid var(--blue);border-radius:10px;padding:14px 18px}
+</style>
+</head>
+<body>
+<main id="stage">
+
+<!-- ============ 1. WELCOME ============ -->
+<section class="slide active" aria-label="Добро пожаловать">
+  <h1>Добро пожаловать!</h1>
+  <div class="content">
+    <div class="welcome">
+      <div>
+        <div class="tag">НОВЫЙ УРОК</div>
+        <h2>Окружность.<br>Секущие, касательные<br>и хорды.</h2>
+        <p>Приготовьте тетрадь и ручку. Сегодня мы откроем три красивые теоремы о пропорциях в окружности.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. ОКРУЖНОСТЬ ============ -->
+<section class="slide" aria-label="Окружность">
+  <h1>Окружность</h1>
+  <div class="content">
+    <div class="split">
+      <div class="defcard">
+        <div class="term">Окружность</div>
+        <p>Окружность — это множество всех точек плоскости, которые находятся на одинаковом расстоянии от данной точки.</p>
+        <p>Эта точка называется <b style="color:var(--blue)">центром</b> окружности и обычно обозначается буквой <b>O</b>.</p>
+        <div class="note">Расстояние от центра до любой точки окружности одно и то же — оно называется радиусом.</div>
+      </div>
+      <div class="figure">
+        <svg viewBox="0 0 440 340">
+          <circle class="fig" cx="220" cy="170" r="110" fill="none" stroke="#0876b2" stroke-width="4"/>
+          <circle class="fig" cx="220" cy="170" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <text class="fig" x="196" y="164" font-size="24" font-weight="bold" fill="#173d60">O</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. РАДИУС ============ -->
+<section class="slide" aria-label="Радиус">
+  <h1>Радиус</h1>
+  <div class="content">
+    <div class="split">
+      <div class="defcard">
+        <div class="term">Радиус</div>
+        <p><b style="color:var(--blue)">Радиус</b> — это отрезок, который соединяет центр окружности с любой точкой на самой окружности.</p>
+        <p>Обычно радиус обозначают буквой <b>R</b> или <b>r</b>.</p>
+        <div class="note">Все радиусы одной окружности равны друг другу.</div>
+      </div>
+      <div class="figure">
+        <svg viewBox="0 0 440 340">
+          <circle class="fig" cx="220" cy="170" r="110" fill="none" stroke="#0876b2" stroke-width="4"/>
+          <circle class="fig" cx="220" cy="170" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <text class="fig" x="196" y="164" font-size="24" font-weight="bold" fill="#173d60">O</text>
+          <line class="fig" x1="220" y1="170" x2="290.7" y2="85.7" stroke="#e8871e" stroke-width="6" stroke-linecap="round"/>
+          <circle class="fig" cx="290.7" cy="85.7" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <text class="fig" x="300" y="80" font-size="24" font-weight="bold" fill="#173d60">A</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. ДИАМЕТР ============ -->
+<section class="slide" aria-label="Диаметр">
+  <h1>Диаметр</h1>
+  <div class="content">
+    <div class="split">
+      <div class="defcard">
+        <div class="term">Диаметр</div>
+        <p><b style="color:var(--blue)">Диаметр</b> — это отрезок, который соединяет две точки окружности и проходит через её центр.</p>
+        <p>Диаметр равен двум радиусам: <b>D = 2R</b>.</p>
+        <div class="note">Диаметр — самая длинная хорда окружности.</div>
+      </div>
+      <div class="figure">
+        <svg viewBox="0 0 440 340">
+          <circle class="fig" cx="220" cy="170" r="110" fill="none" stroke="#0876b2" stroke-width="4"/>
+          <line class="fig" x1="124.7" y1="225" x2="315.3" y2="115" stroke="#e8871e" stroke-width="6" stroke-linecap="round"/>
+          <circle class="fig" cx="220" cy="170" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="315.3" cy="115" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="124.7" cy="225" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <text class="fig" x="322" y="110" font-size="24" font-weight="bold" fill="#173d60">A</text>
+          <text class="fig" x="96" y="234" font-size="24" font-weight="bold" fill="#173d60">B</text>
+          <text class="fig" x="202" y="202" font-size="24" font-weight="bold" fill="#173d60">O</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. ХОРДА ============ -->
+<section class="slide" aria-label="Хорда">
+  <h1>Хорда</h1>
+  <div class="content">
+    <div class="split">
+      <div class="defcard">
+        <div class="term">Хорда</div>
+        <p><b style="color:var(--blue)">Хорда</b> — это отрезок, который соединяет две любые точки окружности.</p>
+        <p>Хорда не обязана проходить через центр.</p>
+        <div class="note">Диаметр — это частный случай хорды, проходящий через центр окружности.</div>
+      </div>
+      <div class="figure">
+        <svg viewBox="0 0 440 340">
+          <circle class="fig" cx="220" cy="170" r="110" fill="none" stroke="#0876b2" stroke-width="4"/>
+          <line class="fig" x1="116.6" y1="132.4" x2="323.4" y2="132.4" stroke="#e8871e" stroke-width="6" stroke-linecap="round"/>
+          <circle class="fig" cx="116.6" cy="132.4" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="323.4" cy="132.4" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="220" cy="170" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <text class="fig" x="90" y="128" font-size="24" font-weight="bold" fill="#173d60">A</text>
+          <text class="fig" x="330" y="128" font-size="24" font-weight="bold" fill="#173d60">B</text>
+          <text class="fig" x="196" y="200" font-size="24" font-weight="bold" fill="#173d60">O</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. СЕКУЩАЯ ============ -->
+<section class="slide" aria-label="Секущая">
+  <h1>Секущая и её внешняя часть</h1>
+  <div class="content">
+    <div class="split">
+      <div class="defcard">
+        <div class="term">Секущая</div>
+        <p><b style="color:var(--blue)">Секущая</b> — это прямая, которая пересекает окружность в двух точках.</p>
+        <p><b style="color:var(--orange)">Внешняя часть секущей</b> — отрезок от точки вне окружности до ближайшей точки пересечения с окружностью.</p>
+        <div class="note">На рисунке: PA — внешняя часть, AB — хорда, PB — вся секущая.</div>
+      </div>
+      <div class="figure">
+        <svg viewBox="0 0 440 340">
+          <circle class="fig" cx="220" cy="170" r="110" fill="none" stroke="#0876b2" stroke-width="4"/>
+          <line class="fig" x1="50" y1="260" x2="321.5" y2="212.1" stroke="#0876b2" stroke-width="5" stroke-linecap="round"/>
+          <line class="fig" x1="50" y1="260" x2="138.9" y2="244.3" stroke="#e8871e" stroke-width="9" stroke-linecap="round" opacity=".55"/>
+          <circle class="fig" cx="50" cy="260" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="138.9" cy="244.3" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="321.5" cy="212.1" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <text class="fig" x="32" y="284" font-size="24" font-weight="bold" fill="#173d60">P</text>
+          <text class="fig" x="112" y="238" font-size="24" font-weight="bold" fill="#173d60">A</text>
+          <text class="fig" x="330" y="206" font-size="24" font-weight="bold" fill="#173d60">B</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. КАСАТЕЛЬНАЯ ============ -->
+<section class="slide" aria-label="Касательная">
+  <h1>Касательная</h1>
+  <div class="content">
+    <div class="split">
+      <div class="defcard">
+        <div class="term">Касательная</div>
+        <p><b style="color:var(--blue)">Касательная</b> — это прямая, у которой с окружностью ровно одна общая точка.</p>
+        <p>Эта точка называется <b>точкой касания</b>.</p>
+        <p>Касательная перпендикулярна радиусу, проведённому в точку касания.</p>
+        <div class="note">На рисунке: PT — касательная, T — точка касания, OT — радиус, OT ⟂ PT.</div>
+      </div>
+      <div class="figure">
+        <svg viewBox="0 0 440 340">
+          <circle class="fig" cx="220" cy="160" r="105" fill="none" stroke="#0876b2" stroke-width="4"/>
+          <!-- касательная продлена в обе стороны -->
+          <line class="fig" x1="20" y1="317" x2="380" y2="229" stroke="#e8871e" stroke-width="6" stroke-linecap="round"/>
+          <line class="fig" x1="220" y1="160" x2="245" y2="262" stroke="#7b9aab" stroke-width="3" stroke-dasharray="8 6"/>
+          <path class="fig" d="M241.9 249.4 L254.5 246.3 L257.6 258.9" fill="none" stroke="#7b9aab" stroke-width="2.5"/>
+          <circle class="fig" cx="220" cy="160" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="90" cy="300" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="245" cy="262" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <text class="fig" x="196" y="152" font-size="24" font-weight="bold" fill="#173d60">O</text>
+          <text class="fig" x="64" y="324" font-size="24" font-weight="bold" fill="#173d60">P</text>
+          <text class="fig" x="252" y="292" font-size="24" font-weight="bold" fill="#173d60">T</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. ТЕОРЕМА 1 ============ -->
+<section class="slide" aria-label="Теорема о двух секущих">
+  <h1>Теорема о двух секущих</h1>
+  <div class="content">
+    <div class="split">
+      <div class="defcard">
+        <div class="term">Теорема о двух секущих</div>
+        <p>Если из точки вне окружности проведены две секущие, то произведение длины одной секущей на длину её внешней части равно произведению длины другой секущей на длину её внешней части.</p>
+        <div class="formula">PA · PB = PC · PD</div>
+        <div class="note">Здесь PA и PC — внешние части секущих, PB и PD — целые секущие.</div>
+      </div>
+      <div class="figure">
+        <svg viewBox="0 0 440 340">
+          <circle class="fig" cx="220" cy="170" r="110" fill="none" stroke="#0876b2" stroke-width="4"/>
+          <!-- секущая 1, продлена в обе стороны -->
+          <line class="fig" x1="23.9" y1="279.2" x2="232.8" y2="30.3" stroke="#0876b2" stroke-width="5" stroke-linecap="round"/>
+          <!-- секущая 2, продлена в обе стороны -->
+          <line class="fig" x1="20.2" y1="262.8" x2="352.2" y2="216.1" stroke="#0876b2" stroke-width="5" stroke-linecap="round"/>
+          <!-- внешние части -->
+          <line class="fig" x1="40" y1="260" x2="110.2" y2="176.3" stroke="#e8871e" stroke-width="8" stroke-linecap="round"/>
+          <line class="fig" x1="40" y1="260" x2="140.4" y2="245.9" stroke="#e8871e" stroke-width="8" stroke-linecap="round"/>
+          <circle class="fig" cx="40" cy="260" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="110.2" cy="176.3" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="207.1" cy="60.9" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="140.4" cy="245.9" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="317.5" cy="221" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <text class="fig" x="20" y="284" font-size="23" font-weight="bold" fill="#173d60">P</text>
+          <text class="fig" x="80" y="168" font-size="23" font-weight="bold" fill="#173d60">A</text>
+          <text class="fig" x="214" y="54" font-size="23" font-weight="bold" fill="#173d60">B</text>
+          <text class="fig" x="146" y="274" font-size="23" font-weight="bold" fill="#173d60">C</text>
+          <text class="fig" x="326" y="216" font-size="23" font-weight="bold" fill="#173d60">D</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. РАЗБОР 1 ============ -->
+<section class="slide" aria-label="Разбор задач по теореме о двух секущих">
+  <h1>Теорема о двух секущих · разбор</h1>
+  <div class="content">
+    <div class="grid2c">
+      <div class="chat">
+        <div class="chathead">Задача 1 · базовый уровень</div>
+        <div class="chatmain">
+          <div class="chatleft">
+            <div class="chatcond">Через точку P вне окружности проведены две секущие PAB и PCD. Известно, что PA = 2, PB = 8, PC = 4. Найдите PD.</div>
+            <div class="chatbody">
+              <div class="pair"><div class="q">— Какая теорема нам поможет?</div><div class="a">PA · PB = PC · PD</div></div>
+              <div class="pair"><div class="q">— Подставим известные числа.</div><div class="a">2 · 8 = 4 · PD</div></div>
+              <div class="pair"><div class="q">— Чему равно левое произведение?</div><div class="a">2 · 8 = 16</div></div>
+              <div class="pair"><div class="q">— Значит, 4 · PD = 16. Найдите PD.</div><div class="a">PD = 16 : 4 = 4</div></div>
+              <div class="pair"><div class="q">— Запишем ответ.</div><div class="a">Ответ: PD = 4</div></div>
+            </div>
+          </div>
+          <div class="chatfig" data-fig="secants:2,8,4,4" data-w="215" data-h="380"></div>
+        </div>
+        <button class="btn chat-btn">Показать решение</button>
+      </div>
+      <div class="chat">
+        <div class="chathead">Задача 2 · повышенный уровень</div>
+        <div class="chatmain">
+          <div class="chatleft">
+            <div class="chatcond">Через точку P вне окружности проведены две секущие PAB и PCD. Известно, что PA = 3, AB = 5, PC = 2. Найдите хорду CD.</div>
+            <div class="chatbody">
+              <div class="pair"><div class="q">— Чему равна вся секущая PB?</div><div class="a">PB = PA + AB = 3 + 5 = 8</div></div>
+              <div class="pair"><div class="q">— Применим теорему о двух секущих.</div><div class="a">PA · PB = PC · PD</div></div>
+              <div class="pair"><div class="q">— Подставим числа.</div><div class="a">3 · 8 = 2 · PD</div></div>
+              <div class="pair"><div class="q">— Найдите PD.</div><div class="a">24 = 2 · PD → PD = 12</div></div>
+              <div class="pair"><div class="q">— Нам нужна хорда CD. Как её найти?</div><div class="a">CD = PD − PC = 12 − 2 = 10</div></div>
+              <div class="pair"><div class="q">— Запишем ответ.</div><div class="a">Ответ: CD = 10</div></div>
+            </div>
+          </div>
+          <div class="chatfig" data-fig="secants:3,8,2,12" data-w="215" data-h="380"></div>
+        </div>
+        <button class="btn chat-btn">Показать решение</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. ПРАКТИКА 1 ============ -->
+<section class="slide" aria-label="Практика по теореме о двух секущих">
+  <h1>Теорема о двух секущих · практика</h1>
+  <div class="content">
+    <div class="tasks">
+      <div class="task" data-ans="9" data-title="Задача 1" data-fig="secants:3,12,4,9">
+        <div class="trow">
+          <span class="badge">1</span>
+          <div class="tcond">Из точки P вне окружности проведены две секущие PAB и PCD, причём PA = 3, AB = 9, PC = 4. <b>Найдите длину секущей PD.</b></div>
+          <input class="answer" inputmode="numeric" placeholder="?" readonly>
+          <button class="btn check">Проверить</button>
+          <span class="mark"></span>
+        </div>
+        <div class="sol" hidden>PB = PA + AB = 3 + 9 = 12<br>PA · PB = PC · PD → 3 · 12 = 4 · PD → 36 = 4 · PD → PD = 9</div>
+      </div>
+      <div class="task" data-ans="16" data-title="Задача 2" data-fig="secants:4,9,2,18">
+        <div class="trow">
+          <span class="badge">2</span>
+          <div class="tcond">Через точку P вне окружности проведены две секущие PAB и PCD. Известно, что PA = 4, AB = 5, PC = 2. <b>Найдите хорду CD.</b></div>
+          <input class="answer" inputmode="numeric" placeholder="?" readonly>
+          <button class="btn check">Проверить</button>
+          <span class="mark"></span>
+        </div>
+        <div class="sol" hidden>PB = PA + AB = 4 + 5 = 9<br>4 · 9 = 36 = 2 · PD → PD = 18<br>CD = PD − PC = 18 − 2 = 16</div>
+      </div>
+      <div class="task" data-ans="3" data-title="Задача 3" data-fig="secants:3,8,3,8">
+        <div class="trow">
+          <span class="badge">3</span>
+          <div class="tcond">Из точки P проведены две секущие PAB и PCD. Известно, что PA = x, PB = x + 5, PC = 3, PD = 8. <b>Найдите внешнюю часть первой секущей PA.</b></div>
+          <input class="answer" inputmode="numeric" placeholder="?" readonly>
+          <button class="btn check">Проверить</button>
+          <span class="mark"></span>
+        </div>
+        <div class="sol" hidden>x(x + 5) = 3 · 8 → x² + 5x − 24 = 0 → (x + 8)(x − 3) = 0<br>x &gt; 0, значит x = 3. Ответ: PA = 3</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11. ТЕОРЕМА 2 ============ -->
+<section class="slide" aria-label="Теорема о касательной и секущей">
+  <h1>Теорема о касательной и секущей</h1>
+  <div class="content">
+    <div class="split">
+      <div class="defcard">
+        <div class="term">Касательная и секущая</div>
+        <p>Если из точки вне окружности проведены касательная и секущая, то квадрат длины касательной равен произведению длины секущей на длину её внешней части.</p>
+        <div class="formula">PT² = PA · PB</div>
+        <div class="note">Здесь PT — касательная, PA — внешняя часть секущей, PB — вся секущая.</div>
+      </div>
+      <div class="figure">
+        <svg viewBox="0 0 440 340">
+          <circle class="fig" cx="220" cy="170" r="110" fill="none" stroke="#0876b2" stroke-width="4"/>
+          <line class="fig" x1="60" y1="290" x2="116.5" y2="132.9" stroke="#e8871e" stroke-width="6" stroke-linecap="round"/>
+          <line class="fig" x1="60" y1="290" x2="329.5" y2="181.8" stroke="#0876b2" stroke-width="5" stroke-linecap="round"/>
+          <circle class="fig" cx="60" cy="290" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="116.5" cy="132.9" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="149.2" cy="254.2" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="329.5" cy="181.8" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <text class="fig" x="40" y="314" font-size="23" font-weight="bold" fill="#173d60">P</text>
+          <text class="fig" x="92" y="126" font-size="23" font-weight="bold" fill="#173d60">T</text>
+          <text class="fig" x="128" y="244" font-size="23" font-weight="bold" fill="#173d60">A</text>
+          <text class="fig" x="338" y="176" font-size="23" font-weight="bold" fill="#173d60">B</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12. РАЗБОР 2 ============ -->
+<section class="slide" aria-label="Разбор задач по теореме о касательной и секущей">
+  <h1>Касательная и секущая · разбор</h1>
+  <div class="content">
+    <div class="grid2c">
+      <div class="chat">
+        <div class="chathead">Задача 1 · базовый уровень</div>
+        <div class="chatmain">
+          <div class="chatleft">
+            <div class="chatcond">Из точки P вне окружности проведены касательная PT и секущая PAB. Известно, что PA = 2, AB = 6. Найдите длину касательной PT.</div>
+            <div class="chatbody">
+              <div class="pair"><div class="q">— Какая теорема связывает эти отрезки?</div><div class="a">PT² = PA · PB</div></div>
+              <div class="pair"><div class="q">— Чему равна вся секущая PB?</div><div class="a">PB = PA + AB = 2 + 6 = 8</div></div>
+              <div class="pair"><div class="q">— Подставим в формулу.</div><div class="a">PT² = 2 · 8 = 16</div></div>
+              <div class="pair"><div class="q">— Найдите PT.</div><div class="a">PT = √16 = 4</div></div>
+              <div class="pair"><div class="q">— Запишем ответ.</div><div class="a">Ответ: PT = 4</div></div>
+            </div>
+          </div>
+          <div class="chatfig" data-fig="tangent:4,2,8" data-w="215" data-h="380"></div>
+        </div>
+        <button class="btn chat-btn">Показать решение</button>
+      </div>
+      <div class="chat">
+        <div class="chathead">Задача 2 · повышенный уровень</div>
+        <div class="chatmain">
+          <div class="chatleft">
+            <div class="chatcond">Из точки P вне окружности проведены касательная PT = 6 и секущая PAB, внешняя часть которой PA = 4. Найдите хорду AB.</div>
+            <div class="chatbody">
+              <div class="pair"><div class="q">— Запишем теорему.</div><div class="a">PT² = PA · PB</div></div>
+              <div class="pair"><div class="q">— Подставим известные числа.</div><div class="a">6² = 4 · PB → 36 = 4 · PB</div></div>
+              <div class="pair"><div class="q">— Найдите PB.</div><div class="a">PB = 36 : 4 = 9</div></div>
+              <div class="pair"><div class="q">— А как найти хорду AB?</div><div class="a">AB = PB − PA = 9 − 4 = 5</div></div>
+              <div class="pair"><div class="q">— Запишем ответ.</div><div class="a">Ответ: AB = 5</div></div>
+            </div>
+          </div>
+          <div class="chatfig" data-fig="tangent:6,4,9" data-w="215" data-h="380"></div>
+        </div>
+        <button class="btn chat-btn">Показать решение</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 13. ПРАКТИКА 2 ============ -->
+<section class="slide" aria-label="Практика по теореме о касательной и секущей">
+  <h1>Касательная и секущая · практика</h1>
+  <div class="content">
+    <div class="tasks">
+      <div class="task" data-ans="4" data-title="Задача 1" data-fig="tangent:4,2,8">
+        <div class="trow">
+          <span class="badge">1</span>
+          <div class="tcond">Из точки P вне окружности проведены касательная PT и секущая PAB. Известно, что PA = 2, AB = 6. <b>Найдите длину касательной PT.</b></div>
+          <input class="answer" inputmode="numeric" placeholder="?" readonly>
+          <button class="btn check">Проверить</button>
+          <span class="mark"></span>
+        </div>
+        <div class="sol" hidden>PB = PA + AB = 2 + 6 = 8<br>PT² = PA · PB = 2 · 8 = 16 → PT = 4</div>
+      </div>
+      <div class="task" data-ans="5" data-title="Задача 2" data-fig="tangent:6,4,9">
+        <div class="trow">
+          <span class="badge">2</span>
+          <div class="tcond">Из точки P проведены касательная PT = 6 и секущая PAB, внешняя часть которой PA = 4. <b>Найдите хорду AB.</b></div>
+          <input class="answer" inputmode="numeric" placeholder="?" readonly>
+          <button class="btn check">Проверить</button>
+          <span class="mark"></span>
+        </div>
+        <div class="sol" hidden>36 = 4 · PB → PB = 9<br>AB = PB − PA = 9 − 4 = 5</div>
+      </div>
+      <div class="task" data-ans="3" data-title="Задача 3" data-fig="tangent:6,3,12">
+        <div class="trow">
+          <span class="badge">3</span>
+          <div class="tcond">Из точки P проведены касательная PT = 6 и секущая PAB, причём PA = x, PB = x + 9. <b>Найдите внешнюю часть секущей PA.</b></div>
+          <input class="answer" inputmode="numeric" placeholder="?" readonly>
+          <button class="btn check">Проверить</button>
+          <span class="mark"></span>
+        </div>
+        <div class="sol" hidden>PT² = PA · PB → x(x + 9) = 36 → x² + 9x − 36 = 0<br>(x + 12)(x − 3) = 0, x &gt; 0 → x = 3. Ответ: PA = 3</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 14. ТЕОРЕМА 3 ============ -->
+<section class="slide" aria-label="Теорема о пересекающихся хордах">
+  <h1>Теорема о пересекающихся хордах</h1>
+  <div class="content">
+    <div class="split">
+      <div class="defcard">
+        <div class="term">Пересекающиеся хорды</div>
+        <p>Если две хорды окружности пересекаются, то произведение отрезков одной хорды равно произведению отрезков другой хорды.</p>
+        <div class="formula">AM · MB = CM · MD</div>
+        <div class="note">Здесь M — точка пересечения хорд AB и CD.</div>
+      </div>
+      <div class="figure">
+        <svg viewBox="0 0 440 340">
+          <circle class="fig" cx="220" cy="170" r="110" fill="none" stroke="#0876b2" stroke-width="4"/>
+          <line class="fig" x1="116.6" y1="132.4" x2="328.3" y2="189.1" stroke="#0876b2" stroke-width="5" stroke-linecap="round"/>
+          <line class="fig" x1="182.4" y1="66.6" x2="182.4" y2="273.4" stroke="#e8871e" stroke-width="5" stroke-linecap="round"/>
+          <circle class="fig" cx="116.6" cy="132.4" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="328.3" cy="189.1" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="182.4" cy="66.6" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="182.4" cy="273.4" r="6" fill="#173d60" stroke="#fff" stroke-width="2"/>
+          <circle class="fig" cx="182.4" cy="150" r="7" fill="#cb3e43" stroke="#fff" stroke-width="2"/>
+          <text class="fig" x="92" y="126" font-size="23" font-weight="bold" fill="#173d60">A</text>
+          <text class="fig" x="336" y="184" font-size="23" font-weight="bold" fill="#173d60">B</text>
+          <text class="fig" x="164" y="58" font-size="23" font-weight="bold" fill="#173d60">C</text>
+          <text class="fig" x="164" y="294" font-size="23" font-weight="bold" fill="#173d60">D</text>
+          <text class="fig" x="152" y="156" font-size="23" font-weight="bold" fill="#cb3e43">M</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 15. РАЗБОР 3 ============ -->
+<section class="slide" aria-label="Разбор задач по теореме о пересекающихся хордах">
+  <h1>Пересекающиеся хорды · разбор</h1>
+  <div class="content">
+    <div class="grid2c">
+      <div class="chat">
+        <div class="chathead">Задача 1 · базовый уровень</div>
+        <div class="chatmain">
+          <div class="chatleft">
+            <div class="chatcond">Хорды AB и CD окружности пересекаются в точке M. Известно, что AM = 2, MB = 6, CM = 3. Найдите отрезок MD.</div>
+            <div class="chatbody">
+              <div class="pair"><div class="q">— Какая теорема здесь работает?</div><div class="a">AM · MB = CM · MD</div></div>
+              <div class="pair"><div class="q">— Подставим известные числа.</div><div class="a">2 · 6 = 3 · MD</div></div>
+              <div class="pair"><div class="q">— Чему равно левое произведение?</div><div class="a">2 · 6 = 12</div></div>
+              <div class="pair"><div class="q">— Найдите MD.</div><div class="a">MD = 12 : 3 = 4</div></div>
+              <div class="pair"><div class="q">— Запишем ответ.</div><div class="a">Ответ: MD = 4</div></div>
+            </div>
+          </div>
+          <div class="chatfig" data-fig="chords:2,6,3,4" data-w="215" data-h="380"></div>
+        </div>
+        <button class="btn chat-btn">Показать решение</button>
+      </div>
+      <div class="chat">
+        <div class="chathead">Задача 2 · повышенный уровень</div>
+        <div class="chatmain">
+          <div class="chatleft">
+            <div class="chatcond">Хорды AB и CD окружности пересекаются в точке M. Известно, что AM = 4, MB = 9, а вся хорда CD = 12. Найдите отрезки CM и MD.</div>
+            <div class="chatbody">
+              <div class="pair"><div class="q">— Чему равно произведение отрезков первой хорды?</div><div class="a">AM · MB = 4 · 9 = 36</div></div>
+              <div class="pair"><div class="q">— Что известно про вторую хорду?</div><div class="a">CM · MD = 36 и CM + MD = 12</div></div>
+              <div class="pair"><div class="q">— Обозначим CM = x. Чему равен MD?</div><div class="a">MD = 12 − x</div></div>
+              <div class="pair"><div class="q">— Составим уравнение.</div><div class="a">x(12 − x) = 36 → x² − 12x + 36 = 0</div></div>
+              <div class="pair"><div class="q">— Решим уравнение.</div><div class="a">(x − 6)² = 0 → x = 6</div></div>
+              <div class="pair"><div class="q">— Запишем ответ.</div><div class="a">Ответ: CM = MD = 6</div></div>
+            </div>
+          </div>
+          <div class="chatfig" data-fig="chords:4,9,6,6" data-w="215" data-h="380"></div>
+        </div>
+        <button class="btn chat-btn">Показать решение</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 16. ПРАКТИКА 3 ============ -->
+<section class="slide" aria-label="Практика по теореме о пересекающихся хордах">
+  <h1>Пересекающиеся хорды · практика</h1>
+  <div class="content">
+    <div class="tasks">
+      <div class="task" data-ans="4" data-title="Задача 1" data-fig="chords:2,6,3,4">
+        <div class="trow">
+          <span class="badge">1</span>
+          <div class="tcond">Хорды AB и CD окружности пересекаются в точке M. Известно, что AM = 2, MB = 6, CM = 3. <b>Найдите отрезок MD.</b></div>
+          <input class="answer" inputmode="numeric" placeholder="?" readonly>
+          <button class="btn check">Проверить</button>
+          <span class="mark"></span>
+        </div>
+        <div class="sol" hidden>AM · MB = CM · MD → 2 · 6 = 3 · MD<br>12 = 3 · MD → MD = 4</div>
+      </div>
+      <div class="task" data-ans="6" data-title="Задача 2" data-fig="chords:3,8,4,6">
+        <div class="trow">
+          <span class="badge">2</span>
+          <div class="tcond">Две хорды AB и CD пересекаются в точке M, причём AM = 3, MB = 8, CM = 4. <b>Найдите отрезок MD.</b></div>
+          <input class="answer" inputmode="numeric" placeholder="?" readonly>
+          <button class="btn check">Проверить</button>
+          <span class="mark"></span>
+        </div>
+        <div class="sol" hidden>AM · MB = CM · MD → 3 · 8 = 4 · MD<br>24 = 4 · MD → MD = 6</div>
+      </div>
+      <div class="task" data-ans="3" data-title="Задача 3" data-fig="chords:3,4,2,6">
+        <div class="trow">
+          <span class="badge">3</span>
+          <div class="tcond">Хорды AB и CD пересекаются в точке M, причём AM = x, MB = x + 1, CM = 2, MD = 6. <b>Найдите отрезок AM.</b></div>
+          <input class="answer" inputmode="numeric" placeholder="?" readonly>
+          <button class="btn check">Проверить</button>
+          <span class="mark"></span>
+        </div>
+        <div class="sol" hidden>x(x + 1) = 2 · 6 → x² + x − 12 = 0 → (x + 4)(x − 3) = 0<br>x &gt; 0 → x = 3. Ответ: AM = 3</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 17. ИТОГИ ============ -->
+<section class="slide" aria-label="Итоги">
+  <h1>Подведём итоги</h1>
+  <div class="content">
+    <div class="split">
+      <div class="defcard">
+        <div class="term">Три формулы урока</div>
+        <div class="formula small">PA · PB = PC · PD</div>
+        <div class="note" style="font-size:17px">Теорема о двух секущих</div>
+        <div class="formula small" style="margin-top:6px">PT² = PA · PB</div>
+        <div class="note" style="font-size:17px">Теорема о касательной и секущей</div>
+        <div class="formula small" style="margin-top:6px">AM · MB = CM · MD</div>
+        <div class="note" style="font-size:17px">Теорема о пересекающихся хордах</div>
+      </div>
+      <div class="defcard">
+        <div class="term">Домашнее задание</div>
+        <p style="font-size:20px">1. Из точки P проведены секущие PAB и PCD: PA = 5, AB = 7, PC = 4. Найдите PD и CD.</p>
+        <p style="font-size:20px">2. Из точки P проведены касательная PT = 8 и секущая PAB, где PA = 4. Найдите PB и AB.</p>
+        <p style="font-size:20px">3. Хорды AB и CD пересекаются в точке M: AM = 6, MB = 4, CD = 10. Найдите CM и MD.</p>
+        <div class="note">Подсказка: во всех задачах сначала запишите нужную формулу, а потом подставляйте числа.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ МОДАЛЬНОЕ ОКНО РЕШЕНИЯ ============ -->
+<div class="modal" id="modal">
+  <div class="modalbox">
+    <div class="mhead">
+      <div class="mtitle" id="mtitle">Задача</div>
+      <button class="mclose" id="mclose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="mcond" id="mcond"></div>
+    <div class="mbody">
+      <div class="mfig" id="mfig"></div>
+      <div class="msol" id="msol"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ЭКРАННАЯ КЛАВИАТУРА ============ -->
+<div class="keypad" id="keypad" hidden>
+  <button data-k="1">1</button>
+  <button data-k="2">2</button>
+  <button data-k="3">3</button>
+  <button data-k="4">4</button>
+  <button data-k="5">5</button>
+  <button data-k="6">6</button>
+  <button data-k="7">7</button>
+  <button data-k="8">8</button>
+  <button data-k="9">9</button>
+  <button data-k="clr">C</button>
+  <button data-k="0">0</button>
+  <button data-k="del">⌫</button>
+  <button data-k="done" class="kp-done">Готово</button>
+</div>
+
+<!-- ============ TOOLBAR ============ -->
+<div class="toolbar">
+  <div class="motif"></div>
+  <div class="progress"><b id="bar"></b></div>
+  <button id="prev">◀ Назад</button>
+  <button id="next" class="primary">Далее ▶</button>
+  <span class="count" id="count">1 / 17</span>
+</div>
+
+</main>
+
+<script>
+(function(){
+  'use strict';
+  var stage = document.getElementById('stage');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var cur = 0;
+
+  /* ================= масштабирование сцены ================= */
+  function fit(){
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'scale(' + s + ')';
+    stage.style.left = ((window.innerWidth - 1280 * s) / 2) + 'px';
+    stage.style.top  = ((window.innerHeight - 720 * s) / 2) + 'px';
+  }
+  window.addEventListener('resize', fit);
+
+  /* ================= навигация ================= */
+  function render(){
+    slides.forEach(function(s, i){ s.classList.toggle('active', i === cur); });
+    document.getElementById('bar').style.width = ((cur + 1) / slides.length * 100) + '%';
+    document.getElementById('count').textContent = (cur + 1) + ' / ' + slides.length;
+    document.getElementById('prev').disabled = (cur === 0);
+    document.getElementById('next').disabled = (cur === slides.length - 1);
+
+    /* рисунок появляется после текста */
+    var s = slides[cur];
+    var figs = Array.prototype.slice.call(s.querySelectorAll('.fig'));
+    figs.forEach(function(f){ f.classList.remove('on'); });
+    figs.forEach(function(f, i){
+      setTimeout(function(){
+        if (s.classList.contains('active')) f.classList.add('on');
+      }, 500 + i * 240);
+    });
+  }
+
+  document.getElementById('prev').addEventListener('click', function(){
+    if (cur > 0) { cur--; render(); }
+  });
+  document.getElementById('next').addEventListener('click', function(){
+    if (cur < slides.length - 1) { cur++; render(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if (activeInput) return;                       /* клавиатура ввода активна */
+    if (document.getElementById('modal').classList.contains('on')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      if (cur < slides.length - 1) { cur++; render(); e.preventDefault(); }
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      if (cur > 0) { cur--; render(); e.preventDefault(); }
+    }
+  });
+
+  /* ================= диалоги-решения ================= */
+  document.querySelectorAll('.chat-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var chat = btn.closest('.chat');
+      var pairs = Array.prototype.slice.call(chat.querySelectorAll('.pair'));
+      pairs.forEach(function(p, i){
+        setTimeout(function(){ p.classList.add('on'); }, i * 220);
+      });
+      setTimeout(function(){
+        btn.disabled = true;
+        btn.textContent = 'Все шаги показаны';
+      }, pairs.length * 220 + 120);
+    });
+  });
+
+  /* ================= ГЕОМЕТРИЯ ДЛЯ РИСУНКОВ РЕШЕНИЙ ================= */
+  function d2r(d){ return d * Math.PI / 180; }
+  function mul(u, k){ return {x: u.x * k, y: u.y * k}; }
+  function sub(a, b){ return {x: a.x - b.x, y: a.y - b.y}; }
+  function dot(a, b){ return a.x * b.x + a.y * b.y; }
+  function nrm(v){
+    var l = Math.hypot(v.x, v.y) || 1;
+    return {x: v.x / l, y: v.y / l};
+  }
+  function perp(u){ return {x: -u.y, y: u.x}; }
+  function neg(u){ return {x: -u.x, y: -u.y}; }
+  function dir(d){ return {x: Math.cos(d2r(d)), y: Math.sin(d2r(d))}; }
+
+  function circle3(a, b, c){
+    var d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
+    if (Math.abs(d) < 1e-9) return null;
+    var ux = ((a.x*a.x + a.y*a.y) * (b.y - c.y) +
+              (b.x*b.x + b.y*b.y) * (c.y - a.y) +
+              (c.x*c.x + c.y*c.y) * (a.y - b.y)) / d;
+    var uy = ((a.x*a.x + a.y*a.y) * (c.x - b.x) +
+              (b.x*b.x + b.y*b.y) * (a.x - c.x) +
+              (c.x*c.x + c.y*c.y) * (b.x - a.x)) / d;
+    return {x: ux, y: uy, r: Math.hypot(a.x - ux, a.y - uy)};
+  }
+
+  /* --- две секущие (секущие продлены в обе стороны) --- */
+  function buildSecants(a, b, c, d){
+    var P = {x: 0, y: 0};
+    var u1 = dir(-26), u2 = dir(20);
+    var A = mul(u1, a), B = mul(u1, b), C = mul(u2, c), D = mul(u2, d);
+    var O = circle3(A, B, C);
+    if (!O) return null;
+    var p1 = perp(u1), p2 = perp(u2);
+    if (dot(p1, sub(C, A)) > 0) p1 = neg(p1);
+    if (dot(p2, sub(A, C)) > 0) p2 = neg(p2);
+    return {
+      circle: O,
+      lines: [
+        {a: mul(u1, -0.16 * b), b: mul(u1, 1.22 * b), color: '#0876b2', w: 5},
+        {a: mul(u2, -0.16 * d), b: mul(u2, 1.22 * d), color: '#0876b2', w: 5}
+      ],
+      dots: [P, A, B, C, D],
+      labels: [
+        {p: P, t: 'P', dir: nrm(sub(P, O))},
+        {p: A, t: 'A', dir: p1},
+        {p: B, t: 'B', dir: p1},
+        {p: C, t: 'C', dir: p2},
+        {p: D, t: 'D', dir: p2}
+      ]
+    };
+  }
+
+  /* --- касательная и секущая (обе продлены) --- */
+  function buildTangent(t, a, b){
+    var P = {x: 0, y: 0};
+    var uT = dir(-52), uS = dir(14);
+    var T = mul(uT, t), A = mul(uS, a), B = mul(uS, b);
+    var O = circle3(T, A, B);
+    if (!O) return null;
+    var pT = perp(uT), pS = perp(uS);
+    if (dot(pT, sub(A, T)) > 0) pT = neg(pT);
+    if (dot(pS, sub(T, A)) > 0) pS = neg(pS);
+    return {
+      circle: O,
+      lines: [
+        {a: mul(uT, -0.38 * t), b: mul(uT, 1.45 * t), color: '#e8871e', w: 5},
+        {a: mul(uS, -0.16 * b), b: mul(uS, 1.22 * b), color: '#0876b2', w: 5}
+      ],
+      dots: [P, T, A, B],
+      labels: [
+        {p: P, t: 'P', dir: nrm(sub(P, O))},
+        {p: T, t: 'T', dir: nrm(sub(T, O))},
+        {p: A, t: 'A', dir: pS},
+        {p: B, t: 'B', dir: pS}
+      ]
+    };
+  }
+
+  /* --- пересекающиеся хорды --- */
+  function buildChords(am, mb, cm, md){
+    var M = {x: 0, y: 0};
+    var u1 = dir(10), u2 = dir(105);
+    var A = mul(u1, -am), B = mul(u1, mb), C = mul(u2, -cm), D = mul(u2, md);
+    var O = circle3(A, B, C);
+    if (!O) return null;
+    return {
+      circle: O,
+      lines: [
+        {a: A, b: B, color: '#0876b2', w: 5},
+        {a: C, b: D, color: '#e8871e', w: 5}
+      ],
+      dots: [A, B, C, D, M],
+      labels: [
+        {p: A, t: 'A', dir: nrm(sub(A, O))},
+        {p: B, t: 'B', dir: nrm(sub(B, O))},
+        {p: C, t: 'C', dir: nrm(sub(C, O))},
+        {p: D, t: 'D', dir: nrm(sub(D, O))},
+        {p: M, t: 'M', dir: {x: 0.54, y: 0.84}}
+      ]
+    };
+  }
+
+  function renderFig(spec, W, H){
+    if (!spec) return '';
+    var pad = 26, xs = [], ys = [];
+    xs.push(spec.circle.x - spec.circle.r, spec.circle.x + spec.circle.r);
+    ys.push(spec.circle.y - spec.circle.r, spec.circle.y + spec.circle.r);
+    spec.lines.forEach(function(l){ xs.push(l.a.x, l.b.x); ys.push(l.a.y, l.b.y); });
+    spec.dots.forEach(function(p){ xs.push(p.x); ys.push(p.y); });
+
+    var minX = Math.min.apply(null, xs) - pad, maxX = Math.max.apply(null, xs) + pad;
+    var minY = Math.min.apply(null, ys) - pad, maxY = Math.max.apply(null, ys) + pad;
+    var w = maxX - minX, h = maxY - minY;
+    var sc = Math.min(W / w, H / h);
+    var tx = (W - w * sc) / 2 - minX * sc;
+    var ty = (H - h * sc) / 2 - minY * sc;
+
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">';
+    s += '<g transform="translate(' + tx.toFixed(2) + ',' + ty.toFixed(2) + ') scale(' + sc.toFixed(4) + ')">';
+    s += '<circle cx="' + spec.circle.x.toFixed(2) + '" cy="' + spec.circle.y.toFixed(2) +
+         '" r="' + spec.circle.r.toFixed(2) + '" fill="none" stroke="#0876b2" stroke-width="' +
+         (3.6 / sc).toFixed(3) + '"/>';
+    spec.lines.forEach(function(l){
+      s += '<line x1="' + l.a.x.toFixed(2) + '" y1="' + l.a.y.toFixed(2) +
+           '" x2="' + l.b.x.toFixed(2) + '" y2="' + l.b.y.toFixed(2) +
+           '" stroke="' + l.color + '" stroke-width="' + (l.w / sc).toFixed(3) +
+           '" stroke-linecap="round"/>';
+    });
+    spec.dots.forEach(function(p){
+      s += '<circle cx="' + p.x.toFixed(2) + '" cy="' + p.y.toFixed(2) + '" r="' + (5 / sc).toFixed(3) +
+           '" fill="#173d60" stroke="#fff" stroke-width="' + (1.6 / sc).toFixed(3) + '"/>';
+    });
+    var placed = [];
+    spec.labels.forEach(function(l){
+      var u = nrm(l.dir), step = 20 / sc;
+      var lx = l.p.x + u.x * step, ly = l.p.y + u.y * step, guard = 0;
+      while (placed.some(function(q){ return Math.hypot(q.x - lx, q.y - ly) < step * 1.05; }) && guard < 3){
+        lx += u.x * step; ly += u.y * step; guard++;
+      }
+      placed.push({x: lx, y: ly});
+      s += '<text x="' + lx.toFixed(2) + '" y="' + ly.toFixed(2) + '" font-size="' + (17 / sc).toFixed(3) +
+           '" font-weight="bold" fill="#173d60" text-anchor="middle" dy=".35em">' + l.t + '</text>';
+    });
+    s += '</g></svg>';
+    return s;
+  }
+
+  function figFromSpec(specStr, W, H){
+    if (!specStr) return '';
+    var p = specStr.split(':');
+    var type = p[0];
+    var v = p[1].split(',').map(Number);
+    var built = null;
+    if (type === 'secants')      built = buildSecants(v[0], v[1], v[2], v[3]);
+    else if (type === 'tangent') built = buildTangent(v[0], v[1], v[2]);
+    else                         built = buildChords(v[0], v[1], v[2], v[3]);
+    return renderFig(built, W, H);
+  }
+
+  /* строим рисунки в карточках-разборах */
+  document.querySelectorAll('.chatfig[data-fig]').forEach(function(el){
+    el.innerHTML = figFromSpec(el.getAttribute('data-fig'),
+      parseFloat(el.getAttribute('data-w') || 215),
+      parseFloat(el.getAttribute('data-h') || 380));
+  });
+
+  /* ================= ЭКРАННАЯ КЛАВИАТУРА ================= */
+  var keypad = document.getElementById('keypad');
+  var activeInput = null;
+
+  function placeKeypad(inp){
+    keypad.hidden = false;
+    var sr = stage.getBoundingClientRect();
+    var ir = inp.getBoundingClientRect();
+    var k = sr.width / 1280;
+    var x = (ir.left - sr.left) / k;
+    var y = (ir.top - sr.top) / k;
+    var w = ir.width / k;
+    var h = ir.height / k;
+    var kw = keypad.offsetWidth, kh = keypad.offsetHeight;
+    var left = Math.min(Math.max(6, x + w - kw), 1280 - kw - 6);
+    var top = y + h + 10;
+    if (top + kh > 720 - 62) top = Math.max(6, y - kh - 10);
+    keypad.style.left = left + 'px';
+    keypad.style.top  = top + 'px';
+  }
+
+  function openKeypad(inp){
+    activeInput = inp;
+    inp.classList.add('focused');
+    placeKeypad(inp);
+  }
+
+  function closeKeypad(){
+    keypad.hidden = true;
+    if (activeInput) activeInput.classList.remove('focused');
+    activeInput = null;
+  }
+
+  document.querySelectorAll('.answer').forEach(function(inp){
+    inp.addEventListener('focus', function(){ openKeypad(inp); });
+    inp.addEventListener('mousedown', function(e){
+      if (!inp.disabled) { e.preventDefault(); inp.focus(); }
+    });
+  });
+
+  keypad.addEventListener('click', function(e){
+    var b = e.target.closest('button');
+    if (!b || !activeInput) return;
+    var k = b.getAttribute('data-k');
+    if (k === 'done') { var i = activeInput; closeKeypad(); i.blur(); return; }
+    if (k === 'del')  { activeInput.value = activeInput.value.slice(0, -1); return; }
+    if (k === 'clr')  { activeInput.value = ''; return; }
+    if (activeInput.value.length < 4) activeInput.value += k;
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (!activeInput) return;
+    if (/^[0-9]$/.test(e.key)) {
+      if (activeInput.value.length < 4) activeInput.value += e.key;
+      e.preventDefault();
+    } else if (e.key === 'Backspace') {
+      activeInput.value = activeInput.value.slice(0, -1);
+      e.preventDefault();
+    } else if (e.key === 'Enter') {
+      var t = activeInput.closest('.task');
+      if (t) { var c = t.querySelector('.check'); if (c && !c.disabled) c.click(); }
+      e.preventDefault();
+    } else if (e.key === 'Escape') {
+      closeKeypad();
+    }
+  });
+
+  stage.addEventListener('mousedown', function(e){
+    if (activeInput && !e.target.classList.contains('answer') && !e.target.closest('.keypad')){
+      closeKeypad();
+    }
+  });
+
+  /* ================= ПРОВЕРКА ЗАДАЧ + МОДАЛЬНОЕ РЕШЕНИЕ ================= */
+  var modal = document.getElementById('modal');
+  var mtitle = document.getElementById('mtitle');
+  var mcond  = document.getElementById('mcond');
+  var mfig   = document.getElementById('mfig');
+  var msol   = document.getElementById('msol');
+
+  function openModal(task){
+    mtitle.textContent = task.getAttribute('data-title') || 'Задача';
+    mcond.innerHTML = task.querySelector('.tcond').innerHTML;
+    msol.innerHTML  = task.querySelector('.sol').innerHTML;
+    mfig.innerHTML  = figFromSpec(task.getAttribute('data-fig'), 430, 320);
+    modal.classList.add('on');
+  }
+  function closeModal(){ modal.classList.remove('on'); }
+
+  document.getElementById('mclose').addEventListener('click', closeModal);
+  modal.addEventListener('click', function(e){ if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && modal.classList.contains('on')) closeModal();
+  });
+
+  document.querySelectorAll('.task').forEach(function(task){
+    var inp   = task.querySelector('.answer');
+    var chk   = task.querySelector('.check');
+    var mark  = task.querySelector('.mark');
+    var right = parseFloat(task.getAttribute('data-ans'));
+    var checked = false;
+
+    function check(){
+      var raw = inp.value.trim().replace(',', '.');
+      if (raw === '') { inp.focus(); return; }
+      var val = parseFloat(raw);
+      var ok = (!isNaN(val)) && Math.abs(val - right) < 0.001;
+
+      inp.disabled = true;
+      inp.classList.remove('focused');
+      inp.classList.add(ok ? 'good' : 'bad');
+      mark.textContent = ok ? '✓' : '✗';
+      mark.classList.add(ok ? 'good' : 'bad');
+
+      if (activeInput === inp) closeKeypad();
+
+      checked = true;
+      chk.textContent = 'Посмотреть решение';
+      chk.classList.remove('primary');
+      chk.classList.add('good');
+    }
+
+    chk.addEventListener('click', function(){
+      if (!checked) { check(); }
+      else { openModal(task); chk.disabled = true; }
+    });
+
+    inp.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' && !checked) { check(); }
+    });
+  });
+
+  /* ================= старт ================= */
+  fit();
+  render();
+})();
+</script>
+</body>
+</html>

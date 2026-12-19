@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Алгебра · Введение в производную · 10 класс</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --blue:#1e40af;--blue2:#3b82f6;--blue3:#60a5fa;--navy:#0f172a;
+  --bg:#f0f4ff;--light:#dbeafe;--line:#bfdbfe;--ink:#1e293b;
+  --green:#15803d;--red:#b91c1c;
+}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0f172a;color:var(--ink);font-family:Arial,'DejaVu Sans',sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid #fbbf24;outline-offset:2px}
+
+#stage{position:absolute;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);overflow:hidden}
+.slide{position:absolute;inset:0;padding:32px 55px 104px 57px;display:none;border-left:15px solid #93c5fd}
+.slide.active{display:block}
+.slide h1{font-size:36px;line-height:1.08;letter-spacing:.1px;margin:0 0 10px;color:var(--navy);border-bottom:4px solid var(--blue3);padding:0 0 12px}
+.content{height:500px;display:flex;flex-direction:column;gap:14px}
+.sub{position:absolute;left:57px;right:55px;bottom:65px;color:#64748b;font-size:18px;font-weight:600}
+
+.toolbar{position:absolute;bottom:0;left:0;right:0;height:57px;display:flex;align-items:center;gap:10px;background:#93c5fd;padding:5px 20px 5px 17px;z-index:10}
+.motif{width:130px;height:37px;flex-shrink:0;background:repeating-linear-gradient(90deg,#1e40af 0 18px,#3b82f6 18px 31px);border:4px solid #3b82f6;border-radius:4px}
+.progress{height:7px;border-radius:10px;background:#dbeafe;flex:1;overflow:hidden;min-width:60px}
+.progress b{display:block;height:100%;background:var(--blue);transition:width .2s}
+.toolbar button{border:0;background:white;color:var(--navy);border-radius:7px;padding:9px 15px;font-weight:700;font-size:18px;min-height:43px}
+.toolbar button.primary{background:var(--blue);color:white}
+.toolbar button:disabled{opacity:.35;cursor:default}
+.toolbar .count{color:var(--navy);font-size:18px;font-weight:700;min-width:64px;text-align:center}
+.nav-group{display:flex;gap:6px;flex-shrink:0}
+#formulasBtn{font-family:'Times New Roman',serif;font-style:italic;font-size:22px;padding:6px 16px}
+
+h2{margin:0;font-size:28px;color:var(--navy);line-height:1.16}
+h3{margin:0;font-size:24px;line-height:1.15;color:var(--blue)}
+p{margin:6px 0;line-height:1.35;font-size:21px}
+
+.welcome{display:flex;align-items:center;justify-content:space-between;padding:42px 55px;background:linear-gradient(135deg,#1e40af,#0f172a);border-radius:18px;min-height:445px;color:white;gap:20px}
+.welcome h2{font-size:42px;color:white;line-height:1.2}
+.welcome p{font-size:24px;margin-top:22px;line-height:1.35}
+.tag{font-size:19px;letter-spacing:3px;font-weight:bold;color:#bfdbfe;margin-bottom:22px}
+
+.hero-img-wrapper {
+  width: 360px;
+  height: 360px;
+  flex-shrink: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.4), inset 0 0 0 4px rgba(255,255,255,0.15);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero-img-wrapper svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.grid2,.grid3{display:grid;gap:14px}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+.tile{background:white;border:2px solid var(--line);border-radius:15px;padding:16px;display:flex;flex-direction:column;gap:10px;justify-content:center;min-width:0}
+.tile.center{text-align:center;align-items:center}
+
+.defbox{background:var(--light);border-left:6px solid var(--blue);border-radius:10px;padding:14px 18px;font-size:21px;line-height:1.5}
+.defbox strong{color:var(--blue)}
+
+.note{background:#dbeafe;border-left:5px solid var(--blue3);border-radius:8px;padding:10px 16px;font-size:19px;line-height:1.35;color:var(--navy)}
+.info{display:flex;align-items:center;gap:18px;background:var(--light);border-radius:14px;padding:16px 20px}
+.info .big{font-size:44px;flex-shrink:0}
+
+.math{font-family:'Times New Roman','DejaVu Serif',serif;font-size:1.08em;color:var(--navy);line-height:1.5}
+.math i{font-style:italic}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;line-height:1.15}
+.frac .num{border-bottom:1.5px solid currentColor;padding:1px 8px}
+.frac .den{padding:1px 8px}
+.prime{vertical-align:super;font-size:0.7em}
+.limit{display:inline-flex;flex-direction:column;align-items:center;font-size:1em;vertical-align:middle;margin-right:4px}
+.limit .lim{font-size:1em;line-height:1}
+.limit .cond{font-size:0.6em;line-height:1;margin-top:1px}
+
+.svg-frame{
+  flex:1 1 auto;
+  min-height:0;
+  min-width:0;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.svg-frame > svg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+}
+
+.formula-display{
+  flex:1 1 auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:0;
+  text-align:center;
+}
+
+.check{background:var(--blue);color:white;border:0;border-radius:7px;padding:5px 14px;font-size:15px;font-weight:700;min-height:32px;cursor:pointer}
+.check:hover{background:#1e3a8a}
+.soft{background:var(--light);color:var(--navy);border:2px solid var(--blue3);border-radius:7px;padding:5px 14px;font-size:15px;font-weight:700;min-height:32px;cursor:pointer}
+.soft:hover{background:var(--line)}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+
+.quizbox{display:flex;flex-direction:column;gap:8px}
+.choice{background:white;border:2px solid var(--line);border-radius:10px;padding:10px 14px;text-align:left;color:var(--navy);font-size:17px;font-weight:600;transition:all .15s;min-height:44px}
+.choice:hover{border-color:var(--blue3);background:#eff6ff}
+.choice.good{border-color:var(--green);background:#dcfce7;color:var(--green)}
+.choice.bad{border-color:var(--red);background:#fee2e2;color:var(--red)}
+.feedback{font-size:17px;font-weight:700;min-height:22px}
+.feedback.good{color:var(--green)}
+.feedback.bad{color:var(--red)}
+
+.q-list{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.q-block{background:white;border:2px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.q-text{font-size:16px;font-weight:700;color:var(--navy);line-height:1.3}
+.q-text b{color:var(--blue)}
+.q-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.q-choice{background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:6px 12px;font-size:15px;color:var(--navy);font-weight:600;min-height:32px;cursor:pointer}
+.q-choice:hover{border-color:var(--blue3);background:#eff6ff}
+.q-choice.selected{border-color:var(--blue);background:var(--light)}
+.q-choice.correct{border-color:var(--green);background:#dcfce7;color:var(--green)}
+.q-choice.wrong{border-color:var(--red);background:#fee2e2;color:var(--red)}
+.q-check{background:var(--blue);color:white;border:0;border-radius:8px;padding:6px 14px;font-size:15px;font-weight:700;min-height:32px;margin-left:auto;cursor:pointer}
+.q-check:hover{background:#1e3a8a}
+.q-answer{font-size:15px;color:var(--navy);padding:2px 0;line-height:1.3}
+.q-answer b{color:var(--green)}
+.q-answer[hidden]{display:none}
+
+.task-list{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.task-block{background:white;border:2px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.task-text{font-size:16px;font-weight:700;color:var(--navy);line-height:1.3}
+.task-text b{color:var(--blue)}
+.task-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.answer{width:150px;height:32px;border:2px solid var(--line);border-radius:7px;background:#fff;text-align:center;color:var(--navy);font-weight:700;font-size:16px;padding:2px}
+.answer.good{border-color:var(--green);background:#dcfce7}
+.answer.bad{border-color:var(--red);background:#fee2e2}
+.answer::placeholder{color:#94a3b8;font-weight:400}
+.task-row .feedback{font-size:15px}
+
+.sort-pool{background:white;border:2px solid var(--line);border-radius:14px;padding:12px 16px;flex-shrink:0}
+.sort-pool .zone-label{font-size:14px;color:#64748b;margin-bottom:8px;font-weight:600}
+.zone-items{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;align-content:flex-start}
+.dropzones{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0}
+.dropzone{background:white;border:2px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;transition:all .15s}
+.dropzone.hover{border-color:var(--blue);background:#eff6ff;box-shadow:0 0 0 4px #dbeafe}
+.dropzone .zone-label{font-size:16px;color:var(--blue);font-weight:700;flex-shrink:0}
+.dropzone[data-group="phys"] .zone-label{color:#b91c1c}
+.chip{background:var(--light);border:2px solid var(--blue3);border-radius:10px;padding:6px 12px;font-size:16px;font-weight:600;color:var(--navy);cursor:grab;user-select:none;touch-action:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;box-shadow:0 1px 3px rgba(0,0,0,0.08);transition:transform .1s}
+.chip:hover{transform:translateY(-1px);box-shadow:0 3px 6px rgba(0,0,0,0.12)}
+.chip:active{cursor:grabbing}
+.chip.dragging{opacity:0.3}
+.chip.good{border-color:var(--green);background:#dcfce7}
+.chip.bad{border-color:var(--red);background:#fee2e2}
+.chip i{font-style:italic;font-family:'Times New Roman',serif;font-size:18px;font-weight:700}
+.chip.locked{cursor:not-allowed;background:#e0e7ff;border-color:#a5b4fc;color:#3730a3}
+.chip.locked:hover{transform:none;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+
+.deriv-table{display:grid;grid-template-columns:1fr 1.2fr;gap:0;background:white;border:2px solid var(--line);border-radius:12px;overflow:hidden;font-size:17px}
+.deriv-table>div{padding:6px 12px;border-bottom:1px solid var(--line)}
+.deriv-table>div:nth-child(odd){border-right:1px solid var(--line);background:#eff6ff;font-weight:700;text-align:center;font-family:'Times New Roman',serif;font-size:18px}
+.deriv-table>div:nth-child(even){text-align:center;color:var(--blue);font-weight:700;font-family:'Times New Roman',serif;font-size:18px}
+.deriv-table>div:nth-last-child(1),.deriv-table>div:nth-last-child(2){border-bottom:0}
+
+.sumcard{background:white;border:2px solid var(--line);border-radius:12px;padding:16px 18px}
+.sumcard h3{margin-bottom:6px;font-size:22px}
+.sumcard p{font-size:18px;line-height:1.4;margin:3px 0}
+
+.hw{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0}
+.hwtile{background:white;border:2px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-start}
+.hwtile h3{color:var(--blue);margin-bottom:8px;font-size:19px}
+.hwtile p{font-size:16px;line-height:1.45;margin:3px 0}
+.hwtile ul,.hwtile ol{margin:4px 0;padding-left:20px;font-size:16px;line-height:1.5}
+
+.menu-overlay{position:absolute;inset:0;background:rgba(15,23,42,0.82);display:none;z-index:100;align-items:center;justify-content:center}
+.menu-overlay.open{display:flex}
+.menu-panel{background:white;border-radius:18px;padding:22px 24px;width:min(680px,88vw,82vh);height:min(680px,88vw,82vh);box-shadow:0 24px 70px rgba(0,0,0,0.45);display:flex;flex-direction:column;gap:14px}
+.menu-header{display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.menu-header h2{margin:0;font-size:26px;color:var(--navy)}
+.menu-close{background:var(--light);border:0;border-radius:8px;width:38px;height:38px;font-size:22px;color:var(--navy);font-weight:700;cursor:pointer}
+.menu-close:hover{background:var(--line)}
+.menu-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;overflow-y:auto;flex:1}
+.menu-list li{margin:0;display:contents}
+.menu-chip{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px 14px;font-size:15px;color:var(--navy);font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;max-width:100%;transition:all .12s;cursor:pointer}
+.menu-chip:hover{background:var(--light);border-color:var(--blue3);transform:translateY(-1px)}
+.menu-chip.active{background:var(--blue);color:white;border-color:var(--blue)}
+.menu-chip .n{display:inline-grid;place-items:center;background:var(--blue3);color:white;border-radius:50%;width:24px;height:24px;font-size:13px;font-weight:bold;flex-shrink:0}
+.menu-chip.active .n{background:white;color:var(--blue)}
+.menu-chip .ttl{overflow:hidden;text-overflow:ellipsis}
+
+.ftable{font-size:17px;line-height:1.5;padding-right:8px}
+.ftable h3{margin:14px 0 8px;font-size:19px;color:var(--blue);border-bottom:2px solid var(--line);padding-bottom:4px;font-family:'Times New Roman',serif;font-weight:700}
+.ftable h3:first-child{margin-top:0}
+.ftable-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:5px 0;border-bottom:1px dashed #e0e7ff}
+.ftable-row span:first-child{text-align:right;color:var(--navy);font-family:'Times New Roman',serif;font-size:19px;font-weight:600}
+.ftable-row span:last-child{text-align:left;color:var(--blue);font-family:'Times New Roman',serif;font-size:19px;font-weight:700}
+
+.keyboard-panel {
+  position: absolute;
+  bottom: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  display: none;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  z-index: 50;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+.keyboard-panel.open { display: grid; }
+.keyboard-panel button {
+  width: 50px;
+  height: 50px;
+  border-radius: 8px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--navy);
+  font-family: 'Times New Roman', serif;
+}
+.keyboard-panel button:active { background: var(--light); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="arrB" markerWidth="22" markerHeight="16" refX="21" refY="8" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 22 8, 0 16" fill="#1e40af"/></marker>
+    <marker id="arrG" markerWidth="22" markerHeight="16" refX="21" refY="8" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 22 8, 0 16" fill="#15803d"/></marker>
+    <marker id="arrR" markerWidth="22" markerHeight="16" refX="21" refY="8" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 22 8, 0 16" fill="#b91c1c"/></marker>
+    <marker id="arrW" markerWidth="20" markerHeight="15" refX="19" refY="7.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 20 7.5, 0 15" fill="#ffffff"/></marker>
+    <marker id="arrO" markerWidth="20" markerHeight="15" refX="19" refY="7.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 20 7.5, 0 15" fill="#fbbf24"/></marker>
+  </defs>
+</svg>
+
+<main id="stage">
+
+<!-- 1 -->
+<section class="slide active">
+  <h1>Добро пожаловать!</h1>
+  <div class="content">
+    <div class="welcome">
+      <div>
+        <div class="tag">НОВАЯ ТЕМА · АЛГЕБРА 10 КЛАСС</div>
+        <h2>Введение<br/>в производную.</h2>
+        <p>Приготовьте тетрадь и ручку: сегодня — новая идея,<br/>на которой держится вся высшая математика.</p>
+      </div>
+      
+      <!-- Картинка с точной касательной -->
+      <div class="hero-img-wrapper">
+        <svg viewBox="0 0 400 400">
+          <defs>
+            <!-- Сетка -->
+            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#d0d0d0" stroke-width="1.2"/>
+            </pattern>
+            <!-- Стрелки для осей -->
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#000"/>
+            </marker>
+          </defs>
+          
+          <!-- Фон и сетка -->
+          <rect width="400" height="400" fill="#fff"/>
+          <rect width="400" height="400" fill="url(#grid)"/>
+          
+          <!-- Оси -->
+          <!-- X ось -->
+          <line x1="40" y1="320" x2="380" y2="320" stroke="#000" stroke-width="2.5" marker-end="url(#arrow)"/>
+          <!-- Y ось -->
+          <line x1="80" y1="360" x2="80" y2="40" stroke="#000" stroke-width="2.5" marker-end="url(#arrow)"/>
+          
+          <!-- Подписи осей -->
+          <text x="385" y="345" font-size="26" font-family="Times New Roman, serif" font-style="italic" fill="#000">x</text>
+          <text x="55" y="40" font-size="26" font-family="Times New Roman, serif" font-style="italic" fill="#000">y</text>
+          <text x="45" y="345" font-size="24" font-family="Times New Roman, serif" font-style="italic" fill="#000">O</text>
+          
+          <!-- Красная кривая (парабола) -->
+          <path d="M 70 260 Q 200 260 350 80" stroke="#d93838" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          
+          <!-- Синяя касательная (математически точно касается в точке (205, 215)) -->
+          <line x1="65" y1="305" x2="345" y2="125" stroke="#1e3a8a" stroke-width="3.5" stroke-linecap="round"/>
+          
+          <!-- Угол альфа -->
+          <path d="M 110 320 A 30 30 0 0 1 110 276" stroke="#000" stroke-width="1.8" fill="none"/>
+          <text x="120" y="310" font-size="24" font-family="Times New Roman, serif" font-style="italic" fill="#000">α</text>
+        </svg>
+      </div>
+      
+    </div>
+  </div>
+  <div class="sub">Алгебра · 10 класс · Урок 1</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h1>Проверяем себя</h1>
+  <div class="content">
+    <div class="grid3">
+      <div class="tile">
+        <h3>Средняя скорость</h3>
+        <p>Как найти среднюю скорость движения?</p>
+        <div class="choices quizbox">
+          <button class="choice" data-good="1">Путь, делённый на время</button>
+          <button class="choice" data-good="0">Время, делённое на путь</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+      <div class="tile">
+        <h3>Приращение</h3>
+        <p>Что означает запись Δ<i>x</i>?</p>
+        <div class="choices quizbox">
+          <button class="choice" data-good="0">Модуль <i>x</i></button>
+          <button class="choice" data-good="1">Изменение (приращение) <i>x</i></button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+      <div class="tile">
+        <h3>Мгновенная скорость</h3>
+        <p>Как понимать «мгновенная скорость»?</p>
+        <div class="choices quizbox">
+          <button class="choice" data-good="0">Скорость в среднем за час</button>
+          <button class="choice" data-good="1">Скорость в конкретный момент времени</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+    </div>
+    <div class="note">💡 Производная рождается из двух идей: <b>касательной к графику</b> и <b>мгновенной скорости</b>. Сегодня разберёмся, как они связаны.</div>
+  </div>
+  <div class="sub">Актуализация знаний · подумай и выбери ответ</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h1>Приращение аргумента и функции</h1>
+  <div class="content">
+    <div class="defbox">
+      Если аргумент меняется от <i class="math">x₀</i> до <i class="math">x₀ + Δx</i>, то <strong>приращение аргумента</strong>: <span class="math">Δ<i>x</i> = <i>x</i> − <i>x₀</i></span>.<br/>
+      <strong>Приращение функции</strong>: <span class="math">Δ<i>y</i> = <i>f</i>(<i>x₀</i> + Δ<i>x</i>) − <i>f</i>(<i>x₀</i>)</span>.
+    </div>
+    <div class="svg-frame">
+      <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet">
+        <line x1="60" y1="250" x2="560" y2="250" stroke="#0f172a" stroke-width="2" marker-end="url(#arrB)"/>
+        <line x1="60" y1="250" x2="60" y2="40" stroke="#0f172a" stroke-width="2" marker-end="url(#arrB)"/>
+        <text x="555" y="272" font-size="20" fill="#0f172a" font-style="italic">x</text>
+        <text x="35" y="55" font-size="20" fill="#0f172a" font-style="italic">y</text>
+        <path d="M80,240 Q250,60 540,150" stroke="#1e40af" stroke-width="3" fill="none"/>
+        <text x="540" y="140" font-size="18" fill="#1e40af" font-style="italic">y = f(x)</text>
+        <circle cx="180" cy="215" r="6" fill="#15803d"/>
+        <line x1="180" y1="215" x2="180" y2="250" stroke="#15803d" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="168" y="272" font-size="18" fill="#15803d" font-style="italic">x₀</text>
+        <text x="155" y="205" font-size="18" fill="#15803d" font-style="italic">A</text>
+        <circle cx="330" cy="130" r="6" fill="#b91c1c"/>
+        <line x1="330" y1="130" x2="330" y2="250" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="290" y="272" font-size="18" fill="#b91c1c" font-style="italic">x₀+Δx</text>
+        <text x="340" y="125" font-size="18" fill="#b91c1c" font-style="italic">B</text>
+        <line x1="180" y1="265" x2="330" y2="265" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrR)"/>
+        <line x1="330" y1="265" x2="180" y2="265" stroke="#b91c1c" stroke-width="2"/>
+        <text x="240" y="287" font-size="18" fill="#b91c1c" font-weight="bold">Δx</text>
+        <line x1="345" y1="215" x2="345" y2="130" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrR)"/>
+        <line x1="345" y1="130" x2="345" y2="215" stroke="#b91c1c" stroke-width="2"/>
+        <text x="355" y="180" font-size="18" fill="#b91c1c" font-weight="bold">Δy</text>
+        <line x1="180" y1="215" x2="330" y2="215" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3"/>
+      </svg>
+    </div>
+    <div class="note">📌 Приращения Δ<i>x</i> и Δ<i>y</i> — это «шаги» по осям, которые показывают, как изменились аргумент и функция.</div>
+  </div>
+  <div class="sub">Что означают Δ<i>x</i> и Δ<i>y</i></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h1>Определение производной</h1>
+  <div class="content">
+    <div class="defbox">
+      <strong>Производной</strong> функции <span class="math"><i>f</i></span> в точке <span class="math"><i>x</i></span> называется <b>предел отношения приращения функции к приращению аргумента</b>, когда приращение аргумента стремится к нулю:
+    </div>
+    <div class="formula-display">
+      <div>
+        <div class="math" style="font-size:40px;font-weight:700;line-height:1.7">
+          <span style="font-style:italic">f</span><span class="prime">′</span>(<span style="font-style:italic">x</span>)&nbsp;=&nbsp;
+          <span class="limit" style="vertical-align:middle">
+            <span class="lim" style="font-style:italic">lim</span>
+            <span class="cond">Δ<i>x</i> → 0</span>
+          </span>
+          <span class="frac" style="font-size:1em;vertical-align:middle">
+            <span class="num">Δ<i>y</i></span>
+            <span class="den">Δ<i>x</i></span>
+          </span>
+        </div>
+        <div class="math" style="font-size:26px;margin-top:22px;color:#64748b">
+          =&nbsp;
+          <span class="limit" style="vertical-align:middle">
+            <span class="lim" style="font-style:italic">lim</span>
+            <span class="cond">Δ<i>x</i> → 0</span>
+          </span>
+          <span class="frac" style="font-size:1em;vertical-align:middle">
+            <span class="num"><i>f</i>(<i>x</i>+Δ<i>x</i>) − <i>f</i>(<i>x</i>)</span>
+            <span class="den">Δ<i>x</i></span>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="note">🔑 Обозначения производной: <span class="math"><i>f</i>′(<i>x</i>)</span>, <span class="math"><i>y</i>′</span>, <span class="math">d<i>y</i>/d<i>x</i></span>. Читается: «<i>эф штрих от икс</i>».</div>
+  </div>
+  <div class="sub">Главная формула урока</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h1>Геометрический смысл производной</h1>
+  <div class="content">
+    <div class="defbox">
+      Производная в точке <span class="math"><i>x₀</i></span> равна <b>угловому коэффициенту касательной</b> к графику в этой точке, то есть <b>тангенсу угла наклона</b> касательной.
+    </div>
+    <div class="grid2" style="flex:1;min-height:0;align-items:stretch">
+      <div class="svg-frame">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
+          <line x1="60" y1="260" x2="380" y2="260" stroke="#0f172a" stroke-width="2" marker-end="url(#arrB)"/>
+          <line x1="60" y1="260" x2="60" y2="40" stroke="#0f172a" stroke-width="2" marker-end="url(#arrB)"/>
+          <text x="370" y="285" font-size="18" font-style="italic" fill="#0f172a">x</text>
+          <text x="35" y="55" font-size="18" font-style="italic" fill="#0f172a">y</text>
+          <text x="35" y="265" font-size="18" font-style="italic" fill="#0f172a">O</text>
+          <path d="M 80 230 Q 180 190 320 90" stroke="#b91c1c" stroke-width="3" fill="none"/>
+          <line x1="80" y1="260" x2="300" y2="110" stroke="#1e40af" stroke-width="3" marker-end="url(#arrB)"/>
+          <path d="M 130 260 Q 140 240 165 240" stroke="#0f172a" stroke-width="2" fill="none"/>
+          <text x="160" y="255" font-size="20" font-style="italic" fill="#0f172a">α</text>
+        </svg>
+      </div>
+      <div class="tile" style="justify-content:center">
+        <h3 style="text-align:center">Формула</h3>
+        <div class="math" style="font-size:32px;text-align:center;font-weight:700;line-height:1.4">
+          <span style="font-style:italic">f</span><span class="prime">′</span>(<span style="font-style:italic">x₀</span>) = tg&nbsp;α = <span style="font-style:italic">k</span>
+        </div>
+        <p style="font-size:17px;text-align:center;color:#64748b;margin-top:4px">где <i>k</i> — угловой коэффициент касательной</p>
+        <div class="note" style="font-size:16px;margin-top:6px">Чем больше |<i>f</i>′(<i>x₀</i>)|, тем «круче» график.</div>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Производная = тангенс угла наклона касательной</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h1>Физический смысл производной</h1>
+  <div class="content">
+    <div class="defbox">
+      Если <span class="math"><i>s</i>(<i>t</i>)</span> — закон движения, то <b>производная координаты по времени</b> — это <b>мгновенная скорость</b>:
+      <div style="text-align:center;margin-top:6px"><span class="math" style="font-size:24px;font-weight:700"><i>v</i>(<i>t</i>) = <i>s</i>′(<i>t</i>)</span></div>
+    </div>
+    <div class="grid2" style="flex:1;min-height:0;align-items:stretch">
+      <div class="svg-frame">
+        <svg viewBox="0 0 500 300" preserveAspectRatio="xMidYMid meet">
+          <line x1="60" y1="260" x2="470" y2="260" stroke="#0f172a" stroke-width="2" marker-end="url(#arrB)"/>
+          <line x1="60" y1="260" x2="60" y2="40" stroke="#0f172a" stroke-width="2" marker-end="url(#arrB)"/>
+          <text x="460" y="285" font-size="18" font-style="italic" fill="#0f172a">X</text>
+          <text x="35" y="55" font-size="18" font-style="italic" fill="#0f172a">Y</text>
+          <path d="M 100 220 Q 200 200 360 60" stroke="#0f172a" stroke-width="2.5" fill="none"/>
+          <text x="365" y="55" font-size="18" font-style="italic" fill="#0f172a">y = f(x)</text>
+          <line x1="80" y1="240" x2="350" y2="80" stroke="#0f172a" stroke-width="2.5" marker-end="url(#arrB)"/>
+          <text x="355" y="75" font-size="18" font-style="italic" fill="#0f172a">y = kx+b</text>
+          <circle cx="220" cy="140" r="5" fill="#0f172a"/>
+          <text x="230" y="130" font-size="18" font-style="italic" fill="#0f172a">A</text>
+          <line x1="220" y1="140" x2="220" y2="260" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="215" y="285" font-size="18" font-style="italic" fill="#0f172a">x₀</text>
+          <text x="225" y="255" font-size="18" font-style="italic" fill="#0f172a">N</text>
+          <circle cx="110" cy="225" r="5" fill="#0f172a"/>
+          <text x="90" y="220" font-size="18" font-style="italic" fill="#0f172a">M</text>
+          <path d="M 140 225 Q 150 215 165 218" stroke="#0f172a" stroke-width="2" fill="none"/>
+          <text x="145" y="240" font-size="20" font-style="italic" fill="#0f172a">α</text>
+        </svg>
+      </div>
+      <div class="tile" style="justify-content:center">
+        <h3 style="text-align:center">Примеры</h3>
+        <div class="math" style="font-size:22px;line-height:1.7">
+          <div>• <i>s</i>(<i>t</i>) = 5<i>t</i>&nbsp;&nbsp;→&nbsp;&nbsp;<i>v</i> = 5</div>
+          <div>• <i>s</i>(<i>t</i>) = <i>t</i>²&nbsp;&nbsp;→&nbsp;&nbsp;<i>v</i> = 2<i>t</i></div>
+          <div>• <i>s</i>(<i>t</i>) = <i>t</i>³&nbsp;&nbsp;→&nbsp;&nbsp;<i>v</i> = 3<i>t</i>²</div>
+        </div>
+        <div class="note" style="font-size:16px;margin-top:4px">Наклон касательной к <i>s</i>(<i>t</i>) в точке = мгновенная скорость в этот момент.</div>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Производная — это мгновенная скорость</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h1>Пример вывода и таблица производных</h1>
+  <div class="content">
+    <div class="grid2" style="flex:1;min-height:0;align-items:stretch">
+      <div class="tile" style="justify-content:flex-start;gap:6px">
+        <h3>Выведем (<i>x</i>²)′</h3>
+        <div class="math" style="font-size:20px;line-height:1.6">
+          <div>1)&nbsp; Δ<i>y</i> = (<i>x</i>+Δ<i>x</i>)² − <i>x</i>²</div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <i>x</i>² + 2<i>x</i>Δ<i>x</i> + (Δ<i>x</i>)² − <i>x</i>²</div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 2<i>x</i>Δ<i>x</i> + (Δ<i>x</i>)²</div>
+          <div style="margin-top:6px">2)&nbsp; Δ<i>y</i>/Δ<i>x</i> = 2<i>x</i> + Δ<i>x</i></div>
+          <div style="margin-top:6px">3)&nbsp; при Δ<i>x</i> → 0: Δ<i>y</i>/Δ<i>x</i> → 2<i>x</i></div>
+        </div>
+        <div style="text-align:center;margin-top:8px">
+          <span class="math" style="font-size:26px;font-weight:700;color:var(--blue)">(<i>x</i>²)′ = 2<i>x</i></span>
+        </div>
+      </div>
+      <div class="tile" style="justify-content:flex-start;gap:6px;padding:12px 14px">
+        <h3 style="text-align:center">Основные формулы</h3>
+        <div class="deriv-table">
+          <div>(C)′</div><div>0</div>
+          <div>(x)′</div><div>1</div>
+          <div>(x<sup>n</sup>)′</div><div>n·x<sup>n−1</sup></div>
+          <div>(√x)′</div><div>1/(2√x)</div>
+          <div>(1/x)′</div><div>−1/x²</div>
+          <div>(sin x)′</div><div>cos x</div>
+          <div>(cos x)′</div><div>−sin x</div>
+          <div>(e<sup>x</sup>)′</div><div>e<sup>x</sup></div>
+        </div>
+        <div class="note" style="font-size:14px;margin-top:6px">💡 Нажмите <b>f′(x)</b> внизу — откроется полная таблица.</div>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Как из определения получаются формулы</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h1>Сортировка: геометрический или физический смысл?</h1>
+  <div class="content">
+    <div class="sort-pool" id="pool">
+      <div class="zone-label">Перетащи подходящие элементы в нужную группу ↓</div>
+      <div class="zone-items" id="poolItems">
+        <div class="chip" data-group="geo"><span>Угловой коэффициент касательной</span></div>
+        <div class="chip" data-group="phys"><span>Скорость прямолинейного движения</span></div>
+        <div class="chip" data-group="geo"><span>tg α наклона касательной</span></div>
+        <div class="chip" data-group="phys"><span>Мгновенная скорость тела</span></div>
+        <div class="chip" data-group="none"><span class="math" style="font-size:18px"><i>f</i>′(<i>x</i>)</span></div>
+        <div class="chip" data-group="geo"><span>Касательная к графику в точке</span></div>
+        <div class="chip" data-group="phys"><span>Производная координаты по времени</span></div>
+        <div class="chip" data-group="none">
+          <span class="math" style="font-size:18px">
+            <span class="frac" style="font-size:1em">
+              <span class="num">Δ<i>y</i></span>
+              <span class="den">Δ<i>x</i></span>
+            </span>
+          </span>
+        </div>
+        <div class="chip" data-group="geo"><span>Наклон графика функции в точке</span></div>
+        <div class="chip" data-group="phys"><span>Скорость изменения координаты</span></div>
+      </div>
+    </div>
+    <div class="dropzones">
+      <div class="dropzone" data-group="geo">
+        <div class="zone-label">Геометрический смысл</div>
+        <div class="zone-items"></div>
+      </div>
+      <div class="dropzone" data-group="phys">
+        <div class="zone-label">Физический смысл</div>
+        <div class="zone-items"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="check" id="checkSort">Проверить</button>
+      <button class="soft" id="resetSort">Сбросить</button>
+      <span id="sortFeedback" class="feedback"></span>
+    </div>
+  </div>
+  <div class="sub">Перетащи 8 сортируемых элементов. Обозначения f′(x) и Δy/Δx лучше оставить.</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h1>Проверь себя</h1>
+  <div class="content">
+    <div class="q-list">
+      <div class="q-block">
+        <div class="q-text"><b>1.</b> Что такое производная функции в точке?</div>
+        <div class="q-row">
+          <button class="q-choice">Приращение функции</button>
+          <button class="q-choice" data-correct="1">Предел отношения Δ<i>y</i>/Δ<i>x</i> при Δ<i>x</i> → 0</button>
+          <button class="q-choice">Само значение функции</button>
+          <button class="q-check">Проверить</button>
+        </div>
+        <div class="q-answer" hidden></div>
+      </div>
+      <div class="q-block">
+        <div class="q-text"><b>2.</b> Чему равна производная функции <i>f</i>(<i>x</i>) = <i>x</i>²?</div>
+        <div class="q-row">
+          <button class="q-choice"><i>x</i></button>
+          <button class="q-choice" data-correct="1">2<i>x</i></button>
+          <button class="q-choice">2</button>
+          <button class="q-check">Проверить</button>
+        </div>
+        <div class="q-answer" hidden></div>
+      </div>
+      <div class="q-block">
+        <div class="q-text"><b>3.</b> Чему равна производная постоянной <i>C</i>?</div>
+        <div class="q-row">
+          <button class="q-choice" data-correct="1">0</button>
+          <button class="q-choice">1</button>
+          <button class="q-choice"><i>C</i></button>
+          <button class="q-check">Проверить</button>
+        </div>
+        <div class="q-answer" hidden></div>
+      </div>
+      <div class="q-block">
+        <div class="q-text"><b>4.</b> В чём геометрический смысл производной в точке?</div>
+        <div class="q-row">
+          <button class="q-choice">Длина отрезка</button>
+          <button class="q-choice">Скорость</button>
+          <button class="q-choice" data-correct="1">Угловой коэффициент касательной</button>
+          <button class="q-check">Проверить</button>
+        </div>
+        <div class="q-answer" hidden></div>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Выбери вариант и нажми «Проверить»</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <h1>Самостоятельная работа</h1>
+  <div class="content">
+    <div class="task-list">
+      <div class="task-block">
+        <div class="task-text"><b>1.</b> Найди производную: <i>f</i>(<i>x</i>) = <i>x</i>² − 3<i>x</i>.</div>
+        <div class="task-row">
+          <input class="answer" data-answer="2x-3|2x - 3" placeholder="f′(x) = ?" style="width:200px">
+          <button class="check">Проверить</button>
+          <span class="feedback"></span>
+        </div>
+      </div>
+      <div class="task-block">
+        <div class="task-text"><b>2.</b> Найди производную: <i>f</i>(<i>x</i>) = 5.</div>
+        <div class="task-row">
+          <input class="answer" data-answer="0" placeholder="f′(x) = ?" style="width:130px">
+          <button class="check">Проверить</button>
+          <span class="feedback"></span>
+        </div>
+      </div>
+      <div class="task-block">
+        <div class="task-text"><b>3.</b> Найди производную: <i>f</i>(<i>x</i>) = 4<i>x</i> + 7.</div>
+        <div class="task-row">
+          <input class="answer" data-answer="4" placeholder="f′(x) = ?" style="width:130px">
+          <button class="check">Проверить</button>
+          <span class="feedback"></span>
+        </div>
+      </div>
+      <div class="task-block">
+        <div class="task-text"><b>4.</b> Найди <i>f</i>′(<i>x₀</i>), если <i>f</i>(<i>x</i>) = <i>x</i>² и <i>x₀</i> = 3.</div>
+        <div class="task-row">
+          <input class="answer" data-answer="6" placeholder="?" style="width:120px">
+          <button class="check">Проверить</button>
+          <span class="feedback"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Впиши ответ и нажми «Проверить»</div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <h1>Практикум: вычисляем производные</h1>
+  <div class="content">
+    <div class="task-list">
+      <div class="task-block">
+        <div class="task-text"><b>1.</b> <i>f</i>(<i>x</i>) = <i>x</i>² + 3<i>x</i>. Найди <i>f</i>′(<i>x</i>).</div>
+        <div class="task-row">
+          <input class="answer" data-answer="2x+3|3+2x" placeholder="f′(x) = ?" style="width:180px">
+          <button class="check">Проверить</button>
+          <span class="feedback"></span>
+        </div>
+      </div>
+      <div class="task-block">
+        <div class="task-text"><b>2.</b> <i>f</i>(<i>x</i>) = 4<i>x</i>³. Найди <i>f</i>′(<i>x</i>).</div>
+        <div class="task-row">
+          <input class="answer" data-answer="12x²|12x^2|12*x^2|12x2" placeholder="f′(x) = ?" style="width:180px">
+          <button class="check">Проверить</button>
+          <span class="feedback"></span>
+        </div>
+      </div>
+      <div class="task-block">
+        <div class="task-text"><b>3.</b> <i>f</i>(<i>x</i>) = <i>x</i>². Найди <i>f</i>′(2).</div>
+        <div class="task-row">
+          <input class="answer" data-answer="4" placeholder="?" style="width:120px">
+          <button class="check">Проверить</button>
+          <span class="feedback"></span>
+        </div>
+      </div>
+      <div class="task-block">
+        <div class="task-text"><b>4.</b> <i>f</i>(<i>x</i>) = sin <i>x</i>. Найди <i>f</i>′(<i>x</i>).</div>
+        <div class="task-row">
+          <input class="answer" data-answer="cosx|cos(x)|cos x" placeholder="f′(x) = ?" style="width:180px">
+          <button class="check">Проверить</button>
+          <span class="feedback"></span>
+        </div>
+      </div>
+      <div class="task-block">
+        <div class="task-text"><b>5.</b> <i>s</i>(<i>t</i>) = <i>t</i>² + 2<i>t</i>. Найди <i>v</i>(3) — скорость в момент t = 3.</div>
+        <div class="task-row">
+          <input class="answer" data-answer="8" placeholder="?" style="width:120px">
+          <button class="check">Проверить</button>
+          <span class="feedback"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Впиши ответ — принимаются разные записи</div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <h1>Итоги урока</h1>
+  <div class="content">
+    <div class="grid2" style="flex:1;min-height:0">
+      <div class="sumcard">
+        <h3>Определение</h3>
+        <p><i class="math">f′(<i>x</i>) = lim<sub style="font-size:0.7em">Δx→0</sub> Δy/Δx</i> — предел отношения приращений.</p>
+      </div>
+      <div class="sumcard">
+        <h3>Обозначения</h3>
+        <p><i class="math">f′(<i>x</i>)</i>, <i class="math"><i>y</i>′</i>, <i class="math">dy/dx</i>. Читается «<i>эф штрих</i>».</p>
+      </div>
+      <div class="sumcard">
+        <h3>Геометрический смысл</h3>
+        <p><i class="math">f′(<i>x₀</i>) = tg α = <i>k</i></i> — тангенс угла наклона касательной.</p>
+      </div>
+      <div class="sumcard">
+        <h3>Физический смысл</h3>
+        <p><i class="math"><i>v</i>(<i>t</i>) = <i>s</i>′(<i>t</i>)</i> — производная координаты по времени есть мгновенная скорость.</p>
+      </div>
+    </div>
+    <div class="note">🎯 На следующем уроке — правила дифференцирования: производная суммы, произведения, частного, сложной функции.</div>
+  </div>
+  <div class="sub">Главное из первого урока темы</div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <h1>Домашнее задание</h1>
+  <div class="content">
+    <div class="hw">
+      <div class="hwtile">
+        <h3>1. Выучить определения</h3>
+        <p>Прочитать §44–45 учебника (Алимов и др. или Колмогоров и др.):</p>
+        <ul>
+          <li>приращение аргумента и функции;</li>
+          <li>определение производной;</li>
+          <li>геометрический и физический смысл;</li>
+          <li>таблицу простейших производных.</li>
+        </ul>
+      </div>
+      <div class="hwtile">
+        <h3>2. Вычислить по определению</h3>
+        <p>Пользуясь определением (через предел), найдите производную:</p>
+        <ol>
+          <li><i>f</i>(<i>x</i>) = 3<i>x</i>;</li>
+          <li><i>f</i>(<i>x</i>) = <i>x</i>² + 1;</li>
+          <li><i>f</i>(<i>x</i>) = <i>x</i>³.</li>
+        </ol>
+      </div>
+      <div class="hwtile">
+        <h3>3. Задачи по графикам</h3>
+        <p>По графику <i>s</i>(<i>t</i>) прямолинейного движения:</p>
+        <ul>
+          <li>найдите среднюю скорость на [0; 2];</li>
+          <li>определите, в какой момент скорость максимальна;</li>
+          <li>укажите точку, где скорость равна нулю.</li>
+        </ul>
+      </div>
+      <div class="hwtile">
+        <h3>4. На оценку «5»</h3>
+        <p>Докажите по определению, что (<i>x</i>³)′ = 3<i>x</i>².</p>
+        <p style="font-size:15px;color:#64748b;margin-top:6px">Используйте формулу куба суммы: (<i>a</i>+<i>b</i>)³ = <i>a</i>³ + 3<i>a</i>²<i>b</i> + 3<i>ab</i>² + <i>b</i>³.</p>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Записать в дневник и тетрадь</div>
+</section>
+
+<div class="toolbar">
+  <div class="motif"></div>
+  <button id="menuBtn">☰ Меню</button>
+  <div class="nav-group">
+    <button id="prevBtn" disabled>← Назад</button>
+    <button id="nextBtn" class="primary">Далее →</button>
+  </div>
+  <div class="progress"><b id="progressBar" style="width:7.69%"></b></div>
+  <span class="count" id="counter">1 / 13</span>
+  <button id="formulasBtn" class="primary" title="Таблица производных">f′(x)</button>
+</div>
+
+<div id="menuOverlay" class="menu-overlay">
+  <div class="menu-panel">
+    <div class="menu-header">
+      <h2>Содержание урока</h2>
+      <button id="closeMenu" class="menu-close" aria-label="Закрыть">✕</button>
+    </div>
+    <ul id="menuList" class="menu-list"></ul>
+  </div>
+</div>
+
+<div id="formulasOverlay" class="menu-overlay">
+  <div class="menu-panel" style="width:min(720px,92vw,86vh)">
+    <div class="menu-header">
+      <h2>Таблица производных</h2>
+      <button id="closeFormulas" class="menu-close" aria-label="Закрыть">✕</button>
+    </div>
+    <div style="overflow-y:auto;flex:1;padding-right:8px">
+      <div class="ftable">
+        <h3>Основные формулы</h3>
+        <div class="ftable-row"><span>(C)′</span><span>= 0</span></div>
+        <div class="ftable-row"><span>(x)′</span><span>= 1</span></div>
+        <div class="ftable-row"><span>(xⁿ)′</span><span>= n·xⁿ⁻¹</span></div>
+        <div class="ftable-row"><span>(√x)′</span><span>= 1 / (2√x)</span></div>
+        <div class="ftable-row"><span>(1/x)′</span><span>= −1/x²</span></div>
+        <div class="ftable-row"><span>(kx+b)′</span><span>= k</span></div>
+
+        <h3>Тригонометрические</h3>
+        <div class="ftable-row"><span>(sin x)′</span><span>= cos x</span></div>
+        <div class="ftable-row"><span>(cos x)′</span><span>= −sin x</span></div>
+        <div class="ftable-row"><span>(tg x)′</span><span>= 1 / cos²x</span></div>
+        <div class="ftable-row"><span>(ctg x)′</span><span>= −1 / sin²x</span></div>
+
+        <h3>Показательные и логарифмические</h3>
+        <div class="ftable-row"><span>(eˣ)′</span><span>= eˣ</span></div>
+        <div class="ftable-row"><span>(aˣ)′</span><span>= aˣ · ln a</span></div>
+        <div class="ftable-row"><span>(ln x)′</span><span>= 1 / x</span></div>
+        <div class="ftable-row"><span>(logₐ x)′</span><span>= 1 / (x · ln a)</span></div>
+
+        <h3>Правила дифференцирования</h3>
+        <div class="ftable-row"><span>(u + v)′</span><span>= u′ + v′</span></div>
+        <div class="ftable-row"><span>(C·u)′</span><span>= C·u′</span></div>
+        <div class="ftable-row"><span>(u·v)′</span><span>= u′v + uv′</span></div>
+        <div class="ftable-row"><span>(u/v)′</span><span>= (u′v − uv′) / v²</span></div>
+        <div class="ftable-row"><span>[f(g(x))]′</span><span>= f′(g(x)) · g′(x)</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="keyboardPanel" class="keyboard-panel">
+  <button data-val="x">x</button>
+  <button data-val="x²">x²</button>
+  <button data-val="x³">x³</button>
+  <button data-val="+">+</button>
+  <button data-val="-">−</button>
+  <button data-val="C">C</button>
+  <button data-val="1">1</button>
+  <button data-val="2">2</button>
+  <button data-val="3">3</button>
+  <button data-val="4">4</button>
+  <button data-val="5">5</button>
+  <button data-val="⌫">⌫</button>
+  <button data-val="6">6</button>
+  <button data-val="7">7</button>
+  <button data-val="8">8</button>
+  <button data-val="9">9</button>
+  <button data-val="0">0</button>
+  <button data-val="=">=</button>
+</div>
+
+</main>
+
+<script>
+(function(){
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  const counter = document.getElementById('counter');
+  const progressBar = document.getElementById('progressBar');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const menuBtn = document.getElementById('menuBtn');
+  const menuOverlay = document.getElementById('menuOverlay');
+  const closeMenu = document.getElementById('closeMenu');
+  const menuList = document.getElementById('menuList');
+  const formulasBtn = document.getElementById('formulasBtn');
+  const formulasOverlay = document.getElementById('formulasOverlay');
+  const closeFormulas = document.getElementById('closeFormulas');
+  const keyboardPanel = document.getElementById('keyboardPanel');
+
+  slides.forEach((s, i) => {
+    const title = s.querySelector('h1')?.textContent.trim() || ('Слайд ' + (i+1));
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.className = 'menu-chip';
+    btn.innerHTML = '<span class="n">' + (i+1) + '</span><span class="ttl">' + title + '</span>';
+    if(i === 0) btn.classList.add('active');
+    btn.addEventListener('click', () => { show(i); closeMenuFn(); });
+    li.appendChild(btn);
+    menuList.appendChild(li);
+  });
+
+  function openMenuFn(){ menuOverlay.classList.add('open'); }
+  function closeMenuFn(){ menuOverlay.classList.remove('open'); }
+  menuBtn.addEventListener('click', openMenuFn);
+  closeMenu.addEventListener('click', closeMenuFn);
+  menuOverlay.addEventListener('click', e => { if(e.target === menuOverlay) closeMenuFn(); });
+
+  function openFormulasFn(){ formulasOverlay.classList.add('open'); }
+  function closeFormulasFn(){ formulasOverlay.classList.remove('open'); }
+  formulasBtn.addEventListener('click', openFormulasFn);
+  closeFormulas.addEventListener('click', closeFormulasFn);
+  formulasOverlay.addEventListener('click', e => { if(e.target === formulasOverlay) closeFormulasFn(); });
+
+  // Закрытие модальных окон по Esc (навигация по клавишам полностью убрана)
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){ closeMenuFn(); closeFormulasFn(); }
+  });
+
+  function show(n){
+    if(n < 0 || n >= total) return;
+    slides[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    counter.textContent = (current + 1) + ' / ' + total;
+    progressBar.style.width = ((current + 1) / total * 100) + '%';
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    menuList.querySelectorAll('.menu-chip').forEach((b, i) => {
+      b.classList.toggle('active', i === current);
+    });
+    keyboardPanel.classList.remove('open');
+  }
+
+  // Навигация ТОЛЬКО по кнопкам
+  prevBtn.addEventListener('click', () => show(current - 1));
+  nextBtn.addEventListener('click', () => show(current + 1));
+
+  let activeInput = null;
+  document.querySelectorAll('.answer').forEach(inp => {
+    inp.addEventListener('focus', () => {
+      activeInput = inp;
+      keyboardPanel.classList.add('open');
+    });
+    // Блокируем отправку по Enter в полях ввода
+    inp.addEventListener('keydown', e => {
+      if(e.key === 'Enter') e.preventDefault();
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.answer') && !e.target.closest('#keyboardPanel')) {
+      keyboardPanel.classList.remove('open');
+      activeInput = null;
+    }
+  });
+
+  document.querySelectorAll('#keyboardPanel button').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!activeInput) {
+        activeInput = document.querySelector('.slide.active .answer');
+        if(activeInput) activeInput.focus();
+      }
+      if (!activeInput) return;
+      
+      const val = btn.dataset.val;
+      if (val === 'C') {
+        activeInput.value = '';
+      } else if (val === '⌫') {
+        activeInput.value = activeInput.value.slice(0, -1);
+      } else {
+        activeInput.value += val;
+      }
+      activeInput.focus();
+    });
+  });
+
+  document.querySelectorAll('.choice').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const box = btn.closest('.quizbox');
+      const feedback = btn.closest('.tile')?.querySelector('.feedback');
+      const good = btn.dataset.good === '1';
+      box.querySelectorAll('.choice').forEach(b => b.classList.remove('good','bad'));
+      btn.classList.add(good ? 'good' : 'bad');
+      if(feedback){
+        feedback.textContent = good ? '✓ Верно!' : '✗ Попробуй ещё раз';
+        feedback.className = 'feedback ' + (good ? 'good' : 'bad');
+        if(good){ box.querySelectorAll('.choice').forEach(b => b.disabled = true); }
+      }
+    });
+  });
+
+  document.querySelectorAll('.q-block').forEach(block => {
+    const choices = block.querySelectorAll('.q-choice');
+    const checkBtn = block.querySelector('.q-check');
+    const answerLine = block.querySelector('.q-answer');
+    choices.forEach(c => {
+      c.addEventListener('click', () => {
+        choices.forEach(x => x.classList.remove('selected','correct','wrong'));
+        c.classList.add('selected');
+        answerLine.hidden = true;
+      });
+    });
+    checkBtn.addEventListener('click', () => {
+      let correctText = '';
+      choices.forEach(c => {
+        if(c.dataset.correct === '1'){
+          correctText = c.textContent.trim();
+          c.classList.add('correct');
+          c.classList.remove('selected','wrong');
+        } else if(c.classList.contains('selected')){
+          c.classList.remove('selected');
+          c.classList.add('wrong');
+        }
+      });
+      answerLine.innerHTML = 'Ответ: <b>' + correctText + '</b>';
+      answerLine.hidden = false;
+    });
+  });
+
+  const normMath = s => s.trim().toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/х/g, 'x')
+    .replace(/×/g, '')
+    .replace(/\*/g, '')
+    .replace(/\^2/g, '²')
+    .replace(/\^3/g, '³')
+    .replace(/\(/g, '')
+    .replace(/\)/g, '');
+
+  document.querySelectorAll('.task-block .check').forEach(b => {
+    b.addEventListener('click', () => {
+      const inp = b.parentElement.querySelector('.answer');
+      const fb = b.parentElement.querySelector('.feedback');
+      const val = normMath(inp.value);
+      const answers = (inp.dataset.answer || '').split('|').map(normMath);
+      const good = answers.includes(val);
+      inp.classList.remove('good','bad');
+      inp.classList.add(good ? 'good' : 'bad');
+      if(fb){
+        fb.textContent = good ? '✓ Верно!' : '✗ Пока неверно. Попробуй ещё.';
+        fb.className = 'feedback ' + (good ? 'good' : 'bad');
+      }
+    });
+  });
+
+  (function initSort(){
+    const pool = document.getElementById('poolItems');
+    const zones = document.querySelectorAll('.dropzone');
+    const checkBtn = document.getElementById('checkSort');
+    const resetBtn = document.getElementById('resetSort');
+    const sortFb = document.getElementById('sortFeedback');
+    if(!pool) return;
+    const allChips = document.querySelectorAll('.chip');
+
+    allChips.forEach(chip => {
+      chip.addEventListener('pointerdown', function(e){
+        if(e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        const rect = chip.getBoundingClientRect();
+        const offX = e.clientX - rect.left;
+        const offY = e.clientY - rect.top;
+        const ghost = chip.cloneNode(true);
+        ghost.style.position = 'fixed';
+        ghost.style.left = rect.left + 'px';
+        ghost.style.top = rect.top + 'px';
+        ghost.style.width = rect.width + 'px';
+        ghost.style.height = rect.height + 'px';
+        ghost.style.pointerEvents = 'none';
+        ghost.style.zIndex = '9999';
+        ghost.style.opacity = '0.9';
+        ghost.style.transform = 'rotate(2deg)';
+        ghost.style.boxShadow = '0 8px 20px rgba(0,0,0,0.25)';
+        ghost.style.margin = '0';
+        document.body.appendChild(ghost);
+        chip.classList.add('dragging');
+
+        function onMove(ev){
+          ghost.style.left = (ev.clientX - offX) + 'px';
+          ghost.style.top = (ev.clientY - offY) + 'px';
+          zones.forEach(z => z.classList.remove('hover'));
+          const el = document.elementFromPoint(ev.clientX, ev.clientY);
+          const z = el?.closest('.dropzone');
+          if(z) z.classList.add('hover');
+        }
+        function onUp(ev){
+          document.removeEventListener('pointermove', onMove);
+          document.removeEventListener('pointerup', onUp);
+          zones.forEach(z => z.classList.remove('hover'));
+          chip.classList.remove('dragging');
+          ghost.style.display = 'none';
+          const el = document.elementFromPoint(ev.clientX, ev.clientY);
+          ghost.style.display = '';
+          ghost.remove();
+          const target = el?.closest('.dropzone') || el?.closest('.sort-pool');
+          if(target){
+            const items = target.querySelector('.zone-items');
+            if(items) items.appendChild(chip);
+          }
+          chip.classList.remove('good','bad');
+          sortFb.textContent = '';
+          sortFb.className = 'feedback';
+        }
+        document.addEventListener('pointermove', onMove);
+        document.addEventListener('pointerup', onUp);
+      });
+    });
+
+    checkBtn.addEventListener('click', () => {
+      let correct = 0, placed = 0;
+      const notationChips = Array.from(allChips).filter(c => c.dataset.group === 'none');
+      
+      allChips.forEach(chip => {
+        const zone = chip.closest('.dropzone');
+        chip.classList.remove('good','bad');
+        if(!zone) return;
+        placed++;
+        if(chip.dataset.group === 'none') {
+            chip.classList.add('bad');
+            return;
+        }
+        const isGeo = chip.dataset.group === 'geo';
+        const zoneGeo = zone.dataset.group === 'geo';
+        if(isGeo === zoneGeo){ chip.classList.add('good'); correct++; }
+        else { chip.classList.add('bad'); }
+      });
+
+      const totalSortable = allChips.length - notationChips.length;
+
+      if(placed < totalSortable){
+        sortFb.textContent = 'Размещено ' + placed + ' из ' + totalSortable + '. Перетащи все сортируемые элементы.';
+        sortFb.className = 'feedback bad';
+      } else if(correct === totalSortable && notationChips.every(c => !c.closest('.dropzone'))){
+        sortFb.textContent = '✓ Отлично! Все ' + totalSortable + ' элементов в нужных группах. Обозначения остались в пуле.';
+        sortFb.className = 'feedback good';
+      } else {
+        sortFb.textContent = 'Правильно ' + correct + ' из ' + totalSortable + '. Исправь красные. (Обозначения f\'(x) и Δy/Δx лучше оставить в пуле)';
+        sortFb.className = 'feedback bad';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      allChips.forEach(chip => {
+        chip.classList.remove('good','bad','dragging');
+        pool.appendChild(chip);
+      });
+      sortFb.textContent = '';
+      sortFb.className = 'feedback';
+    });
+  })();
+
+  function resize(){
+    const stage = document.getElementById('stage');
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'scale(' + scale + ')';
+    stage.style.left = ((window.innerWidth - 1280 * scale) / 2) + 'px';
+    stage.style.top = ((window.innerHeight - 720 * scale) / 2) + 'px';
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  show(0);
+})();
+</script>
+<!-- Кнопка «К урокам» — вставлять перед </body> в каждом уроке -->
+<script>
+(function(){
+  if(window.__backBtnInjected) return;
+  window.__backBtnInjected = true;
+
+  function inject(){
+    if(document.getElementById('backToLessonsBtn')) return;
+
+    const style = document.createElement('style');
+    style.textContent = [
+      '#backToLessonsBtn{position:fixed;top:16px;right:16px;z-index:999999;',
+      'display:inline-flex;align-items:center;gap:8px;padding:10px 16px;',
+      'background:#1e40af;color:#fff;border:2px solid #3b82f6;border-radius:10px;',
+      'font-family:-apple-system,"Segoe UI",Roboto,sans-serif;',
+      'font-size:14px;font-weight:700;line-height:1;cursor:pointer;',
+      'text-decoration:none;box-shadow:0 4px 16px rgba(30,64,175,.4);',
+      'transition:transform .15s,background .15s,box-shadow .15s;opacity:.92;}',
+      '#backToLessonsBtn:hover{opacity:1;background:#2563eb;transform:translateY(-2px);',
+      'box-shadow:0 6px 20px rgba(30,64,175,.6);}',
+      '#backToLessonsBtn:focus-visible{outline:3px solid #fbbf24;outline-offset:2px;}',
+      '#backToLessonsBtn .arrow{font-size:16px;line-height:1;margin-top:-1px;}',
+      '@media(max-width:640px){#backToLessonsBtn{top:10px;right:10px;',
+      'padding:8px 12px;font-size:13px;}}',
+      '@media print{#backToLessonsBtn{display:none;}}'
+    ].join('');
+    document.head.appendChild(style);
+
+    const a = document.createElement('a');
+    a.id = 'backToLessonsBtn';
+    a.href = 'index.html?return=1';
+    a.title = 'Вернуться к списку уроков';
+    a.innerHTML = '<span class="arrow">←</span><span>К урокам</span>';
+    document.body.appendChild(a);
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', inject);
+  } else {
+    inject();
+  }
+})();
+</script>
+
+</body>
+</html>

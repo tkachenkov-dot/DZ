@@ -270,6 +270,31 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;
 @keyframes pulseCell{from{background:rgba(var(--accent-rgb),.35)}
   to{background:rgba(var(--accent-rgb),.6)}}
 
+/* Новые превью-блоки */
+.preview-box{width:100%;height:100%;display:flex;align-items:center;
+  justify-content:center;color:var(--accent);font-family:'Consolas','Courier New',monospace}
+.preview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+  width:180px;font-size:10px;font-weight:700}
+.preview-grid>div{padding:3px 0;text-align:center;border-radius:3px;
+  background:rgba(var(--accent-rgb),.1)}
+.preview-grid>div:first-child{background:rgba(var(--accent-rgb),.25)}
+.preview-bars{display:flex;flex-direction:column;gap:6px;width:180px}
+.preview-bars .bar{height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--accent),transparent)}
+.preview-bars .bar:nth-child(1){width:90%}
+.preview-bars .bar:nth-child(2){width:70%}
+.preview-bars .bar:nth-child(3){width:55%}
+.preview-bars .bar:nth-child(4){width:40%}
+.preview-bits{display:flex;gap:4px;font-size:14px;font-weight:700;
+  letter-spacing:2px}
+.preview-bits span{padding:4px 6px;border-radius:4px;
+  background:rgba(var(--accent-rgb),.12)}
+.preview-bits span:nth-child(odd){background:rgba(var(--accent-rgb),.25)}
+.preview-code{font-size:12px;line-height:1.6;font-weight:700;
+  color:var(--accent);text-align:left}
+.preview-code .k{color:#fbbf24}
+.preview-code .n{color:#a78bfa}
+
 .carousel-empty{position:absolute;inset:0;display:flex;
   flex-direction:column;align-items:center;justify-content:center;
   gap:12px;text-align:center;padding:32px;animation:fadeUp .5s ease both}
@@ -333,7 +358,7 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;
   <header class="hero">
     <div class="badge">ИНТЕРАКТИВНЫЕ УРОКИ</div>
     <h1>Учись. <span class="grad">Решай.</span><br>Понимай.</h1>
-    <p class="lead">Два предмета, 7–11 класс. Откройте урок на любом
+    <p class="lead">Два предмета. Откройте урок на любом
       устройстве — без установки и регистрации.</p>
   </header>
   <main class="subject-cards">
@@ -385,8 +410,8 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;
 
   </main>
   <footer>
-    <span>© Интерактивные уроки</span>
-    <span>Без установки · Работает в любом браузере</span>
+    <span>© Интерактивные уроки 2026-2027</span>
+    <span>учитель информатики школы "ФЕНИКС" - Ткаченко Вячеслав Михайлович</span>
   </footer>
 </div>
 
@@ -436,49 +461,21 @@ const LESSONS = {
     title: 'Математика',
     color: 'blue',
     classes: {
-      '7':  [],
-      '8':  [],
-      '9':  [ 
-	{
-          title: 'Векторы',
-          tag: 'Урок 2 · Геометрия',
-          desc: 'Векторы:интерактив.',
-          file: 'vector+p.html',
-          preview: 'derivative'
-        },
-
- 	{
-          title: 'Векторы',
-          tag: 'Урок 2 · Геометрия',
-          desc: 'Векторы:сложение и вычитание.',
-          file: 'vector+t.html',
-          preview: 'derivative'
-        },
-	{
-          title: 'Векторы',
-          tag: 'Урок 1 · Геометрия',
-          desc: 'Векторы. Начало.',
-          file: 'vectors.html',
-          preview: 'derivative'
-        }
-	],
-      '10': [
-        {
-          title: 'Введение в производную',
-          tag: 'Урок 1 · Алгебра',
-          desc: 'Геометрический и физический смысл, таблица производных, практикум с проверкой.',
-          file: 'derivative-intro.html',
-          preview: 'derivative'
-        },
-        {
-          title: 'Геометрический и физический смысл производной',
-          tag: 'Урок 2 · Алгебра',
-          desc: 'Геометрический и физический смысл производных.',
-          file: 'derivative-geometry.html',
-          preview: 'derivative'
-        }
+      '9':  [
+        { title: 'Интерактив.', tag: 'Урок · Геометрия',
+          desc: 'Векторы: сложение и вычитание.', file: '9_vector+p.html',
+          preview: '' },
+          { title: 'Векторы: сложение и вычитание.', tag: 'Урок · Геометрия',
+          desc: 'Векторы: сложение и вычитание.', file: '9_vector+t.html',
+          preview: '' },
+          { title: 'Векторы: начало.', tag: 'Урок · Геометрия',
+          desc: 'Векторы. Понятие, коллинеарность,сонаправленность.', file: '9_vectors.html',
+          preview: '' },
+          { title: 'Окружность: секущяя, касательная и хорда.', tag: 'Урок · Геометрия',
+          desc: 'Окружность.Теоремы о секущих, касательных и хордах.', file: '9_skx.html',
+          preview: '' }
       ],
-      '11': []
+      '10': []
     }
   },
   inf: {
@@ -486,81 +483,52 @@ const LESSONS = {
     color: 'cyan',
     classes: {
       '7':  [
-        {
-          title: 'Информационный объём текста',
-          tag: 'Урок 1 · Информатика',
-          desc: 'Информационный объём текста.',
-          file: 'text-volume.html',
-          preview: 'logic'
-        }
+        { title: 'Информационный объём текста', tag: 'Урок · Информатика', desc: 'Информационный объём текста.', 
+          file: '7_text-volume.html',preview: 'info-measure' },
+        { title: 'Информационный объём текста', tag: 'Урок 1 · Информатика',desc: 'Информационный объём текста.', 
+          file: '7_size_info.html',preview: 'info-measure' }
       ],
       '8':  [
- 	{
-          title: 'Алгебра логики',
-          tag: 'Урок 2 · Информатика',
-          desc: 'Знакомство с логическими основами компьютера.',
-          file: 'logic_el.html',
-          preview: 'logic'
-        },
-	{
-          title: 'Тест',
-          tag: 'Тест',
-          desc: 'Логические операции, таблицы истинности, тавтологии.',
-          file: 'test_logic _1.html',
-          preview: 'logic'
-        },
-        {
-          title: 'Алгебра логики',
-          tag: 'Урок 1 · Информатика',
-          desc: 'Логические операции, таблицы истинности, тавтология, противоречие и интерактивные задания.',
-          file: 'logic-8-grade.html',
-          preview: 'logic'
-        }
+        { title: 'Алгебра логики', tag: 'Урок · Информатика',desc: 'Знакомство с логическими основами компьютера.',
+          file: '8_logic_el.html', preview: 'logic' },
+        { title: 'Тест', tag: 'Тест',desc: 'Логические операции, таблицы истинности, тавтологии.',
+          file: '8_test_logic _1.html', preview: 'test' },
+        { title: 'Алгебра логики', tag: 'Урок · Информатика',desc: 'Логические операции, таблицы истинности, тавтология, противоречие.',
+          file: '8_logic_n.html', preview: 'logic' },
+        { title: 'Логика: начало.', tag: 'Урок · Информатика',desc: 'Логика. Высказывания и логические операции.',
+          file: '8_logic_.html', preview: 'logic' }
       ],
       '9':  [
-	{
-          title: 'Электронные таблицы',
-          tag: 'Тест',
-          desc: 'Электронные таблицы - начало. Тест.',
-          file: 'test.html',
-          preview: ''
-        }
-
-	],
-      '10': [
-        {
-          title: 'Системы счисления',
-          tag: 'Урок 1 · Информатика',
-          desc: 'Системы счисления. Действия в системах счисления.',
-          file: 'C_sistem.html',
-          preview: ''
-        }
+        { title: 'Электронные таблицы', tag: 'Практическая работа № 1',desc: 'Электронные таблицы - Практическая работа № 1',
+          file: '9_pr1_ex.html', preview: 'excel' },
+        { title: 'Электронные таблицы', tag: 'Тест',desc: 'Электронные таблицы - начало. Тест.',
+          file: '9_test_ex.html', preview: 'test' }
       ],
-      '11': []
+      '10': [
+        { title: 'Системы счисления', tag: 'Урок · Информатика',desc: 'Системы счисления. Действия c дробями.',
+          file: '10_с_sistem_d.html', preview: 'number-systems' },
+        { title: 'Системы счисления', tag: 'Урок · Информатика',desc: 'Системы счисления. Действия в системах счисления.',
+          file: '10_с_sistem.html', preview: 'number-systems' }
+      ],
+      '11': [],
+      'ЕГЭ': [
+        { title: 'Задания ЕГЭ', tag: 'Подготовка к ЕГЭ',
+          desc: 'Разбор типовых заданий ЕГЭ по информатике.',
+          file: null, preview: 'programming' }
+      ],
+      'ОГЭ': [
+        { title: 'Задание №6', tag: 'Подготовка к ОГЭ',
+          desc: 'Разбор типовых заданий ОГЭ по информатике.',
+          file: 'oge_№_6.html', preview: 'programming' }
+      ]
     }
   }
 };
 
-const CLASS_LIST = ['7', '8', '9', '10', '11'];
-const DEMO_COUNT = 5;
-
-function makeDemo(subject, index){
-  return {
-    title: 'Урок ' + index,
-    tag: '🎯 Демонстрация',
-    desc: 'Демонстрационный урок для проверки работы карусели. Реальный файл добавляется в конфиг.',
-    file: null,
-    preview: subject === 'math' ? 'derivative' : 'logic',
-    demo: true
-  };
-}
-
-function fillToFive(subject, realLessons){
-  const result = [...realLessons];
-  while(result.length < DEMO_COUNT){
-    result.push(makeDemo(subject, result.length + 1));
-  }
-  return result.slice(0, DEMO_COUNT);
+/* Список плиток классов формируется из ключей конфига.
+   Никаких принудительных 7-11: показываем только то, что реально есть. */
+function getClassList(subject){
+  return Object.keys(LESSONS[subject].classes);
 }
 
 const state = { subject: null, class: null, lessonIndex: 0 };
@@ -600,17 +568,17 @@ function buildClassesScreen(subject){
   crumb.style.color = subject === 'math' ? 'var(--math)' : 'var(--logic)';
 
   grid.innerHTML = '';
-  CLASS_LIST.forEach(num => {
-    const realLessons = data.classes[num] || [];
-    const lessons = fillToFive(subject, realLessons);
+  getClassList(subject).forEach(num => {
+    const lessons = data.classes[num] || [];
     const total = lessons.length;
+    const isExam = isNaN(num);
 
     const btn = document.createElement('button');
     btn.className = 'class-card';
     btn.dataset.color = data.color;
     btn.innerHTML =
       '<div class="class-num">' + num + '</div>' +
-      '<div class="class-label">класс</div>' +
+      '<div class="class-label">' + (isExam ? 'экзамен' : 'класс') + '</div>' +
       '<div class="class-count">' +
         total + ' ' + pluralize(total, 'урок', 'урока', 'уроков') +
       '</div>';
@@ -621,7 +589,7 @@ function buildClassesScreen(subject){
 
 function openClass(subject, classNum){
   const data = LESSONS[subject];
-  const lessons = fillToFive(subject, data.classes[classNum] || []);
+  const lessons = data.classes[classNum] || [];
   state.class = classNum;
   state.lessonIndex = 0;
 
@@ -629,7 +597,7 @@ function openClass(subject, classNum){
   const title = document.getElementById('lessons-title');
   crumb.textContent = data.title;
   crumb.style.color = subject === 'math' ? 'var(--math)' : 'var(--logic)';
-  title.textContent = classNum + ' класс';
+  title.textContent = isNaN(classNum) ? classNum : classNum + ' класс';
 
   buildCarousel(subject, lessons);
   showScreen('lessons');
@@ -675,7 +643,7 @@ function buildCarousel(subject, lessons){
       '<p>' + lesson.desc + '</p>' +
       '<div class="card-preview">' + renderPreview(lesson.preview) + '</div>' +
       '<div class="card-cta">' +
-        '<span>' + (lesson.demo ? 'Посмотреть' : 'Открыть урок') + '</span>' +
+        '<span>Открыть урок</span>' +
         '<span class="arrow">→</span>' +
       '</div>';
     card.addEventListener('click', () => {
@@ -684,7 +652,7 @@ function buildCarousel(subject, lessons){
         if(lesson.file){
           window.location.href = lesson.file;
         }else{
-          showToast('🎯 Это демонстрационный урок. Добавьте реальный файл в конфиг, чтобы открыть его.');
+          showToast('📄 Файл урока ещё не подключён.');
         }
       }else{
         state.lessonIndex = i;
@@ -771,7 +739,7 @@ trackEl.addEventListener('pointercancel', () => { pointerStart = null; });
 
 function getCurrentLessons(){
   if(!state.subject || !state.class) return [];
-  return fillToFive(state.subject, LESSONS[state.subject].classes[state.class] || []);
+  return LESSONS[state.subject].classes[state.class] || [];
 }
 
 screens.lessons.querySelector('.carousel-arrow.prev').addEventListener('click', () => {
@@ -795,24 +763,32 @@ document.addEventListener('keydown', e => {
   }
 });
 
+/* ============================================================
+   ИКОНКИ И ПРЕВЬЮ
+   ============================================================ */
 function renderIcon(type){
-  if(type === 'derivative'){
-    return '<svg viewBox="0 0 24 24"><path d="M3 20 Q12 4 21 20"/>' +
-      '<line x1="5" y1="17" x2="17" y2="5"/></svg>';
-  }
-  if(type === 'logic'){
-    return '<svg viewBox="0 0 24 24"><path d="M4 4 H11 A8 8 0 0 1 11 20 H4 Z"/>' +
-      '<line x1="1" y1="8" x2="4" y2="8"/><line x1="1" y1="16" x2="4" y2="16"/>' +
-      '<line x1="19" y1="12" x2="23" y2="12"/></svg>';
-  }
-  return '<svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/>' +
-    '<path d="M8 7h6M8 11h6"/></svg>';
+  const icons = {
+    'derivative': '<svg viewBox="0 0 24 24"><path d="M3 20 Q12 4 21 20"/><line x1="5" y1="17" x2="17" y2="5"/></svg>',
+    'logic': '<svg viewBox="0 0 24 24"><path d="M4 4 H11 A8 8 0 0 1 11 20 H4 Z"/><line x1="1" y1="8" x2="4" y2="8"/><line x1="1" y1="16" x2="4" y2="16"/><line x1="19" y1="12" x2="23" y2="12"/></svg>',
+    'number-systems': '<svg viewBox="0 0 24 24"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg>',
+    'excel': '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>',
+    'word': '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><line x1="9" y1="9" x2="16" y2="9"/><line x1="9" y1="13" x2="16" y2="13"/><line x1="9" y1="17" x2="14" y2="17"/></svg>',
+    'info-measure': '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><text x="7" y="16" font-size="9" fill="currentColor" stroke="none">B</text></svg>',
+    'programming': '<svg viewBox="0 0 24 24"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/><line x1="13" y1="5" x2="11" y2="19"/></svg>',
+    'test': '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><polyline points="8 12 11 15 16 9"/></svg>',
+    'graphics': '<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="2"/><path d="M3 20 L9 13 L13 17 L17 11 L21 20 Z"/></svg>',
+    'computer': '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg>',
+    'networks': '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><line x1="12" y1="7" x2="6" y2="17"/><line x1="12" y1="7" x2="18" y2="17"/><line x1="7" y1="19" x2="17" y2="19"/></svg>',
+    'graphs': '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="7" y1="8" x2="11" y2="16"/><line x1="17" y1="8" x2="13" y2="16"/></svg>',
+    'modeling': '<svg viewBox="0 0 24 24"><path d="M4 20 L12 4 L20 20 Z"/><line x1="8" y1="14" x2="16" y2="14"/></svg>',
+    'encoding': '<svg viewBox="0 0 24 24"><text x="2" y="10" font-size="7" fill="currentColor" stroke="none">A→1</text><text x="2" y="19" font-size="7" fill="currentColor" stroke="none">0101</text></svg>'
+  };
+  return icons[type] || '<svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg>';
 }
 
 function renderPreview(type){
   if(type === 'derivative'){
-    return '<svg viewBox="0 0 240 110" class="preview-svg" ' +
-      'preserveAspectRatio="xMidYMid meet">' +
+    return '<svg viewBox="0 0 240 110" class="preview-svg" preserveAspectRatio="xMidYMid meet">' +
       '<g stroke="currentColor" stroke-opacity=".12" stroke-width="1">' +
       '<line x1="0" y1="22" x2="240" y2="22"/>' +
       '<line x1="0" y1="55" x2="240" y2="55"/>' +
@@ -830,6 +806,73 @@ function renderPreview(type){
       '<div class="logic-row"><div>0</div><div>1</div><div>0</div></div>' +
       '<div class="logic-row"><div>1</div><div>0</div><div>0</div></div>' +
       '<div class="logic-row last"><div>1</div><div>1</div><div>1</div></div></div>';
+  }
+  if(type === 'number-systems'){
+    return '<div class="preview-bits">' +
+      '<span>10</span><span>2</span><span>8</span><span>16</span></div>';
+  }
+  if(type === 'excel'){
+    return '<div class="preview-grid">' +
+      '<div>A1</div><div>B1</div><div>C1</div><div>D1</div>' +
+      '<div>2</div><div>4</div><div>6</div><div>8</div>' +
+      '<div>3</div><div>6</div><div>9</div><div>12</div></div>';
+  }
+  if(type === 'word'){
+    return '<div class="preview-bars">' +
+      '<div class="bar"></div><div class="bar"></div>' +
+      '<div class="bar"></div><div class="bar"></div></div>';
+  }
+  if(type === 'info-measure'){
+    return '<div class="preview-bits">' +
+      '<span>8</span><span>бит</span><span>=</span><span>1</span><span>байт</span></div>';
+  }
+  if(type === 'programming'){
+    return '<div class="preview-code">' +
+      '<span class="k">for</span> i <span class="k">in</span> range(10):<br>' +
+      '&nbsp;&nbsp;<span class="n">print</span>(i)</div>';
+  }
+  if(type === 'test'){
+    return '<div class="preview-grid">' +
+      '<div>?</div><div>A</div><div>B</div><div>C</div>' +
+      '<div>✓</div><div>□</div><div>□</div><div>□</div></div>';
+  }
+  if(type === 'graphics'){
+    return '<svg viewBox="0 0 120 60" class="preview-svg" preserveAspectRatio="xMidYMid meet">' +
+      '<circle cx="30" cy="30" r="14" fill="currentColor" fill-opacity=".25" stroke="currentColor"/>' +
+      '<rect x="55" y="16" width="28" height="28" fill="currentColor" fill-opacity=".15" stroke="currentColor"/>' +
+      '<path d="M90 44 L100 16 L110 44 Z" fill="currentColor" fill-opacity=".2" stroke="currentColor"/></svg>';
+  }
+  if(type === 'computer'){
+    return '<div class="preview-grid">' +
+      '<div>CPU</div><div>RAM</div><div>SSD</div><div>GPU</div>' +
+      '<div>—</div><div>—</div><div>—</div><div>—</div></div>';
+  }
+  if(type === 'networks'){
+    return '<svg viewBox="0 0 120 60" class="preview-svg" preserveAspectRatio="xMidYMid meet">' +
+      '<circle cx="60" cy="12" r="6" fill="currentColor" stroke="currentColor"/>' +
+      '<circle cx="20" cy="48" r="6" fill="currentColor" stroke="currentColor"/>' +
+      '<circle cx="100" cy="48" r="6" fill="currentColor" stroke="currentColor"/>' +
+      '<line x1="60" y1="18" x2="25" y2="43" stroke="currentColor"/>' +
+      '<line x1="60" y1="18" x2="95" y2="43" stroke="currentColor"/>' +
+      '<line x1="26" y1="48" x2="94" y2="48" stroke="currentColor"/></svg>';
+  }
+  if(type === 'graphs'){
+    return '<svg viewBox="0 0 120 60" class="preview-svg" preserveAspectRatio="xMidYMid meet">' +
+      '<line x1="30" y1="15" x2="90" y2="15" stroke="currentColor"/>' +
+      '<line x1="30" y1="15" x2="30" y2="48" stroke="currentColor"/>' +
+      '<line x1="90" y1="15" x2="60" y2="48" stroke="currentColor"/>' +
+      '<circle cx="30" cy="15" r="5" fill="currentColor"/>' +
+      '<circle cx="90" cy="15" r="5" fill="currentColor"/>' +
+      '<circle cx="60" cy="48" r="5" fill="currentColor"/></svg>';
+  }
+  if(type === 'modeling'){
+    return '<svg viewBox="0 0 120 60" class="preview-svg" preserveAspectRatio="xMidYMid meet">' +
+      '<path d="M20 50 L60 10 L100 50 Z" fill="currentColor" fill-opacity=".15" stroke="currentColor"/>' +
+      '<line x1="40" y1="36" x2="80" y2="36" stroke="currentColor"/></svg>';
+  }
+  if(type === 'encoding'){
+    return '<div class="preview-bits">' +
+      '<span>A</span><span>→</span><span>01</span><span>→</span><span>⊕</span></div>';
   }
   return '<div style="font-size:48px;opacity:.4">📖</div>';
 }

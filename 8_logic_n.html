@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Информатика · Алгебра логики</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#0876b2;--navy:#173d60;--cyan:#24b8dd;--bg:#f4f8f9;--light:#e4f4fa;--line:#c2dce9;--green:#148250;--red:#cb3e43;--ink:#263c4c}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#152b3a;color:var(--ink);font-family:Arial,'DejaVu Sans',sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid #f5b746;outline-offset:2px}
+#stage{position:absolute;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);overflow:hidden}
+.slide{position:absolute;inset:0;padding:36px 200px 100px 52px;display:none;border-left:15px solid #aeb8c0}
+.slide.active{display:block}
+.slide h1{font-size:34px;line-height:1.08;margin:0 0 12px;color:var(--navy);border-bottom:4px solid var(--cyan);padding:0 0 12px}
+.content{height:512px;display:flex;flex-direction:column;gap:14px}
+.sub{position:absolute;left:52px;right:200px;bottom:56px;color:#517388;font-size:17px;font-weight:600}
+/* ---------- панель навигации ---------- */
+.toolbar{position:absolute;bottom:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:10px;background:#aeb8c0;padding:5px 25px 5px 17px;z-index:10}
+.motif{width:120px;height:34px;flex-shrink:0;background:repeating-linear-gradient(90deg,#00a6d2 0 18px,#59c7e6 18px 31px);border:4px solid #59c7e6}
+.progress{height:7px;border-radius:10px;background:#d6dfe5;flex:1;overflow:hidden}
+.progress b{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.toolbar button{border:0;background:white;color:var(--navy);border-radius:7px;padding:8px 15px;font-weight:700;font-size:17px;min-height:40px}
+.toolbar button.primary{background:var(--blue);color:white}
+.toolbar button:disabled{opacity:.35;cursor:default}
+.toolbar .count{color:#233d51;font-size:18px;font-weight:700;min-width:70px;text-align:center}
+/* ---------- док операций ---------- */
+.opdock{position:absolute;top:88px;right:18px;width:160px;display:flex;flex-direction:column;gap:18px;z-index:20}
+.opdock .cap{font-size:14px;font-weight:700;color:#517388;text-align:center;letter-spacing:.5px;text-transform:uppercase}
+.opdock button{height:56px;border:2px solid var(--line);background:#fff;border-radius:12px;color:var(--navy);font-weight:700;font-size:17px;box-shadow:0 2px 6px #173d6014;transition:.12s}
+.opdock button:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-1px)}
+/* ---------- общие блоки ---------- */
+h2{margin:0;font-size:26px;color:var(--navy);line-height:1.15}
+h3{margin:0;font-size:23px;line-height:1.15;color:var(--navy)}
+p{margin:6px 0;line-height:1.35;font-size:21px}
+.welcome{flex:1;display:flex;align-items:center;justify-content:space-between;gap:30px;padding:40px 52px;background:linear-gradient(135deg,#0876b2,#174967);border-radius:18px;color:#fff}
+.welcome h2{font-size:42px;color:#fff;line-height:1.18}
+.welcome p{font-size:24px;margin-top:22px;color:#d6f0ff}
+.tag{font-size:19px;letter-spacing:3px;font-weight:bold;color:#b2edff;margin-bottom:22px}
+.heroart{display:flex;flex-direction:column;gap:14px;background:#ffffff18;border:2px solid #ffffff33;border-radius:18px;padding:26px 34px;font-size:32px;font-weight:700;letter-spacing:1px;white-space:nowrap}
+.grid2,.grid3{display:grid;gap:16px;align-items:stretch}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{background:#fff;border:2px solid var(--line);border-radius:15px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.callout{background:#e3f2fa;border-left:6px solid var(--blue);border-radius:9px;padding:14px 20px;font-size:21px;font-weight:bold;color:var(--navy)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}
+/* ---------- слайд операций ---------- */
+.opcard{align-items:center;text-align:center;justify-content:center;gap:14px}
+.opcard .opsym{width:92px;height:92px;border-radius:50%;background:var(--blue);color:#fff;font-size:52px;display:grid;place-items:center;font-weight:700;line-height:1}
+.opcard h2{font-size:24px}
+.opcard p{font-size:19px;color:#3d6a86}
+.opnote{background:var(--light);border-radius:10px;padding:10px 16px;font-size:21px;font-weight:700;color:var(--navy);line-height:1.4}
+/* ---------- порядок действий ---------- */
+.orderlist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.orderlist li{display:flex;align-items:center;gap:14px;font-size:21px;color:var(--navy);font-weight:600}
+.orderlist li b{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:19px;flex-shrink:0}
+.examples{padding-top:16px;gap:20px;justify-content:center}
+.exrow{display:flex;align-items:flex-end;gap:12px;font-size:31px;font-weight:700;color:var(--navy);line-height:1.15}
+.exlabel{font-size:18px;color:#5b8fae;width:26px;flex-shrink:0;padding-bottom:8px}
+.exprline{display:flex;align-items:flex-end;gap:10px}
+.tok{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;white-space:nowrap}
+.tok i{width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-style:normal;display:grid;place-items:center;font-weight:700;margin-bottom:3px}
+/* ---------- отрицание чертой сверху ---------- */
+.neg{display:inline-block;border-top:2px solid currentColor;padding:3px 2px 0;line-height:1.12;white-space:nowrap}
+/* ---------- определения ---------- */
+.defcard{align-items:flex-start;gap:12px;justify-content:center}
+.defcard .badge{border-radius:20px;padding:5px 16px;font-size:15px;font-weight:700;letter-spacing:1px;color:#fff}
+.badge.taut{background:var(--green)}
+.badge.contra{background:var(--red)}
+.defcard p{font-size:19px}
+.defcard .ex{font-size:30px;font-weight:700;color:var(--navy);margin-top:4px}
+.ttwrap{display:flex;align-items:center;gap:24px;justify-content:center;background:#fff;border:2px solid var(--line);border-radius:15px;padding:12px 18px}
+.ttcap{font-size:19px;font-weight:700;color:var(--navy);max-width:330px}
+/* ---------- таблицы истинности ---------- */
+.tt{border-collapse:collapse;font-size:19px;margin:0 auto}
+.tt th,.tt td{border:2px solid #c2dce9;text-align:center;padding:0}
+.tt th{background:#e4f4fa;color:var(--navy);font-size:16px;padding:5px 8px;font-weight:700;position:relative}
+.tt th.chk{cursor:pointer}
+.tt th.chk:hover{background:#d3ecf7}
+.tt th .hh{display:block;font-size:10px;color:#5b8fae;font-weight:600;letter-spacing:.3px}
+.tt td{height:42px;min-width:74px;background:#fff;font-weight:700;color:var(--navy);font-size:19px}
+.tt td.fx{background:#eef6fa}
+.tt input.cellin{width:100%;height:38px;border:0;background:transparent;text-align:center;font-size:19px;font-weight:700;color:var(--navy);outline:none}
+.tt input.cellin.good{background:#d8f2e3;color:var(--green)}
+.tt input.cellin.bad{background:#fbdcdc;color:var(--red)}
+.tt.small td{min-width:68px;height:38px}
+/* компактный режим для таблиц на 8 строк (три переменные) */
+.tt.big td{height:32px;min-width:62px;font-size:17px}
+.tt.big td.fx{font-size:16px}
+.tt.big input.cellin{height:28px;font-size:17px}
+.tt.big th{font-size:14px;padding:3px 5px}
+.tt.big th .hh{font-size:8px;letter-spacing:0}
+.modalnote{font-size:17px;color:#3d6a86;text-align:center;margin:12px 0 0;font-weight:600}
+/* ---------- слайды заданий ---------- */
+.taskcard{justify-content:center;gap:10px;padding:20px 24px}
+.tchead{display:flex;align-items:center;gap:12px}
+.tnum{font-size:25px;font-weight:700;color:var(--navy)}
+.pill{background:var(--light);color:var(--blue);border:2px solid var(--line);border-radius:20px;padding:2px 12px;font-size:14px;font-weight:700}
+.expr{font-size:31px;font-weight:700;color:var(--navy);line-height:1.6;min-height:62px}
+.given{font-size:20px;color:#3d6a86;font-weight:600}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.actions .lbl{font-size:19px;font-weight:700;color:var(--navy)}
+.answer{width:84px;height:50px;border:3px solid #92b4ca;border-radius:9px;background:#fff;text-align:center;color:var(--navy);font-weight:700;font-size:25px;padding:2px}
+.answer.good{border-color:var(--green);background:#e9f8ee}
+.answer.bad{border-color:var(--red);background:#fff1f1}
+.answer::placeholder{color:#7b9aab;font-weight:400}
+.primary,.soft{border:2px solid #9cc7db;background:var(--light);color:var(--navy);padding:10px 16px;border-radius:9px;font-size:18px;font-weight:700;min-height:48px}
+.primary{border-color:var(--blue);background:var(--blue);color:#fff}
+.soft.good{border-color:var(--green);background:#e9f8ee;color:var(--green)}
+.soft.bad{border-color:var(--red);background:#fff1f1;color:var(--red)}
+.feedback{font-size:19px;font-weight:700;color:var(--navy);line-height:1.2;min-height:26px}
+.feedback.good{color:var(--green)}
+.feedback.bad{color:var(--red)}
+/* ---------- слайды тавтологии ---------- */
+.tphead{display:flex;flex-direction:column;gap:6px}
+.expr.big{font-size:32px;font-weight:700;color:var(--navy);line-height:1.6}
+.tphint{font-size:17px;color:#517388;font-weight:600}
+.ttbox{flex:1;display:flex;align-items:center;justify-content:center}
+.tpfoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#e3f2fa;border-left:6px solid var(--blue);border-radius:10px;padding:10px 18px;min-height:62px}
+.tpq{font-size:20px;font-weight:700;color:var(--navy)}
+.choicebtn{border:2px solid #9cc7db;background:#fff;color:var(--navy);border-radius:9px;padding:9px 15px;font-size:18px;font-weight:700}
+.choicebtn.good{background:#e9f8ee;border-color:var(--green);color:var(--green)}
+.choicebtn.bad{background:#fff1f1;border-color:var(--red);color:var(--red)}
+/* ---------- итоги ---------- */
+.sumbox{display:flex;gap:12px;align-items:flex-start;font-size:19px;line-height:1.3;color:var(--ink)}
+.sumbox b{color:var(--navy)}
+.sumico{flex-shrink:0;width:34px;height:34px;border-radius:50%;background:var(--light);color:var(--blue);display:grid;place-items:center;font-weight:700;font-size:17px}
+/* ---------- домашнее задание ---------- */
+.hwgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hwcard{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:3px}
+.hwnum{font-size:14px;font-weight:700;color:var(--blue);letter-spacing:.4px}
+.hwexpr{font-size:21px;font-weight:700;color:var(--navy);line-height:1.5}
+.hwgiven{font-size:15px;color:#517388;font-weight:600}
+.hwtaut{display:flex;gap:10px;align-items:center;background:var(--light);border-radius:9px;padding:9px 14px;font-size:21px;font-weight:700;color:var(--navy)}
+.hwtn{color:var(--blue)}
+/* ---------- модальные окна ---------- */
+.modal{position:absolute;inset:0;background:#152b3aaa;display:none;align-items:center;justify-content:center;z-index:95}
+.modal.open{display:flex}
+.modalbox{background:#fff;border-radius:18px;padding:24px 30px;box-shadow:0 20px 50px #00000055;max-width:880px;max-height:600px;overflow:auto;position:relative}
+.modalbox h2{font-size:26px;margin-bottom:12px;color:var(--navy)}
+.modalclose{position:absolute;right:16px;top:12px;border:0;background:#e3f2fa;border-radius:8px;width:38px;height:38px;font-size:24px;color:var(--navy);font-weight:700}
+.sollexpr{font-size:27px;font-weight:700;color:var(--navy);background:var(--light);border-radius:10px;padding:12px 18px;margin-bottom:8px;line-height:1.6}
+.solgiven{font-size:18px;color:#3d6a86;font-weight:600;margin-bottom:14px}
+.steprow{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed #d7e6ef;font-size:20px;color:var(--navy)}
+.steprow:last-child{border-bottom:0}
+.stepn{width:30px;height:30px;flex-shrink:0;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700}
+.steprow b{color:var(--green)}
+/* ---------- клавиатура 0/1 ---------- */
+.keypad{position:absolute;right:20px;bottom:66px;width:190px;background:#fff;border:2px solid #81b0cb;border-radius:14px;box-shadow:0 10px 30px #19384d55;padding:11px;display:none;z-index:92}
+.keypad.open{display:block}
+.keypad .kh{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;color:var(--navy);margin-bottom:9px}
+.keypad .kh button{border:0;background:#e3f2fa;border-radius:6px;font-size:18px;padding:2px 9px;color:var(--navy)}
+.keypad .kg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.keypad .kg button{height:50px;border:1px solid #a4c6d9;border-radius:8px;background:#f3f8fb;color:var(--navy);font-size:24px;font-weight:700}
+.keypad .kg button.ok{background:var(--blue);color:#fff;border-color:var(--blue)}
+</style>
+</head>
+<body>
+<main id="stage">
+
+  <!-- ===== 1. Приветствие ===== -->
+  <section class="slide active">
+    <h1>Алгебра логики</h1>
+    <div class="content">
+      <div class="welcome">
+        <div>
+          <div class="tag">ИНФОРМАТИКА · 8 КЛАСС</div>
+          <h2>Учимся вычислять<br/>логические выражения<br/>и находить истину.</h2>
+          <p>Приготовьте тетрадь и ручку.</p>
+        </div>
+        <div class="heroart">
+          <div>1 ∧ 1 = 1</div>
+          <div>0 ∨ 1 = 1</div>
+          <div>¬1 = 0</div>
+        </div>
+      </div>
+    </div>
+    <div class="sub">Информатика · 8 класс · Алгебра логики</div>
+  </section>
+
+  <!-- ===== 2. Логические операции ===== -->
+  <section class="slide">
+    <h1>Логические операции</h1>
+    <div class="content">
+      <div class="grid3" style="flex:1">
+        <div class="tile opcard">
+          <div class="opsym">¬</div>
+          <h2>НЕ (инверсия)</h2>
+          <p>Меняет значение на противоположное: истина становится ложью.</p>
+          <div class="opnote">¬0 = 1<br/>¬1 = 0</div>
+        </div>
+        <div class="tile opcard">
+          <div class="opsym">∧</div>
+          <h2>И (конъюнкция)</h2>
+          <p>Истинно только тогда, когда истинны <b>оба</b> высказывания.</p>
+          <div class="opnote">1 ∧ 1 = 1<br/>в остальных случаях 0</div>
+        </div>
+        <div class="tile opcard">
+          <div class="opsym">∨</div>
+          <h2>ИЛИ (дизъюнкция)</h2>
+          <p>Истинно, когда истинно <b>хотя бы одно</b> высказывание.</p>
+          <div class="opnote">0 ∨ 0 = 0<br/>в остальных случаях 1</div>
+        </div>
+      </div>
+      <div class="callout">Нажмите кнопку с операцией справа — появится её таблица истинности.</div>
+    </div>
+    <div class="sub">Таблицы истинности — в панели справа</div>
+  </section>
+
+  <!-- ===== 3. Порядок действий ===== -->
+  <section class="slide">
+    <h1>Порядок действий</h1>
+    <div class="content">
+      <div class="split" style="flex:1">
+        <div class="tile">
+          <h2>Сначала выполняем:</h2>
+          <ol class="orderlist">
+            <li><b>1</b> Действия в скобках</li>
+            <li><b>2</b> Отрицание ¬</li>
+            <li><b>3</b> Конъюнкция ∧</li>
+            <li><b>4</b> Дизъюнкция ∨</li>
+          </ol>
+          <div class="callout" style="font-size:17px;margin-top:auto">Если в скобках несколько действий — внутри скобок порядок тот же.</div>
+        </div>
+        <div class="tile examples">
+          <h2>Примеры</h2>
+          <div class="exrow">
+            <span class="exlabel">1)</span>
+            <span class="exprline">
+              <span class="tok"><i>1</i><span class="neg">A</span></span>
+              <span class="tok"><i>2</i>∧</span>
+              <span>B</span>
+              <span class="tok"><i>3</i>∨</span>
+              <span>C</span>
+            </span>
+          </div>
+          <div class="exrow">
+            <span class="exlabel">2)</span>
+            <span class="exprline">
+              <span class="tok"><i>1</i>(A ∧ B)</span>
+              <span class="tok"><i>3</i>∨</span>
+              <span class="tok"><i>2</i><span class="neg">C</span></span>
+            </span>
+          </div>
+          <div class="exrow">
+            <span class="exlabel">3)</span>
+            <span class="exprline">
+              <span>A</span>
+              <span class="tok"><i>3</i>∨</span>
+              <span>B</span>
+              <span class="tok"><i>2</i>∧</span>
+              <span class="tok"><i>1</i><span class="neg">C</span></span>
+            </span>
+          </div>
+          <div class="exrow">
+            <span class="exlabel">4)</span>
+            <span class="exprline">
+              <span class="tok"><i>1</i><span class="neg">A</span></span>
+              <span class="tok"><i>2</i>∧</span>
+              <span class="tok"><i>3</i>(B ∨ C)</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sub">Цифры над знаками — порядок выполнения</div>
+  </section>
+
+  <!-- ===== Теория о тавтологии (будет перемещена после заданий) ===== -->
+  <section class="slide" id="slide-theory">
+    <h1>Тавтология и противоречие</h1>
+    <div class="content">
+      <div class="grid2">
+        <div class="tile defcard">
+          <div class="badge taut">ТАВТОЛОГИЯ</div>
+          <p>Выражение, которое <b>истинно при всех</b> значениях переменных. Его называют <b>тождественно истинным</b>.</p>
+          <div class="ex">A ∨ ¬A</div>
+        </div>
+        <div class="tile defcard">
+          <div class="badge contra">ПРОТИВОРЕЧИЕ</div>
+          <p>Выражение, которое <b>ложно при всех</b> значениях переменных. Его называют <b>тождественно ложным</b>.</p>
+          <div class="ex">A ∧ ¬A</div>
+        </div>
+      </div>
+      <div class="ttwrap" style="flex:1">
+        <div class="ttcap">Проверим выражение <b>A ∨ ¬A</b> таблицей истинности:</div>
+        <table class="tt small">
+          <thead><tr><th>A</th><th><span class="neg">A</span></th><th>A ∨ <span class="neg">A</span></th></tr></thead>
+          <tbody>
+            <tr><td class="fx">0</td><td>1</td><td>1</td></tr>
+            <tr><td class="fx">1</td><td>0</td><td>1</td></tr>
+          </tbody>
+        </table>
+        <div class="ttcap">Во всех строках получили 1 — значит, это тавтология.</div>
+      </div>
+    </div>
+    <div class="sub">Тождественно истинные и тождественно ложные выражения</div>
+  </section>
+
+  <!-- ===== панель навигации ===== -->
+  <div class="toolbar">
+    <div class="motif"></div>
+    <button id="prev">← Назад</button>
+    <div class="progress"><b id="prog"></b></div>
+    <span class="count" id="count">1 / 17</span>
+    <button id="next" class="primary">Вперёд →</button>
+  </div>
+
+  <!-- ===== панель операций ===== -->
+  <div class="opdock">
+    <div class="cap">Операции</div>
+    <button data-op="not">НЕ (¬)</button>
+    <button data-op="and">И (∧)</button>
+    <button data-op="or">ИЛИ (∨)</button>
+  </div>
+
+  <!-- ===== модальное окно таблиц операций ===== -->
+  <div id="opmodal" class="modal">
+    <div class="modalbox" style="min-width:420px">
+      <button class="modalclose" data-close="opmodal">×</button>
+      <h2 id="opmodal-title"></h2>
+      <div id="opmodal-body"></div>
+    </div>
+  </div>
+
+  <!-- ===== модальное окно решения ===== -->
+  <div id="solmodal" class="modal">
+    <div class="modalbox" style="min-width:620px">
+      <button class="modalclose" data-close="solmodal">×</button>
+      <h2 id="soltitle"></h2>
+      <div id="solbody"></div>
+    </div>
+  </div>
+
+  <!-- ===== клавиатура 0/1 ===== -->
+  <div id="keypad" class="keypad">
+    <div class="kh"><span>Введите 0 или 1</span><button data-k="close">×</button></div>
+    <div class="kg">
+      <button data-k="1">1</button>
+      <button data-k="0">0</button>
+      <button data-k="del">⌫</button>
+      <button data-k="done" class="ok">✓</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= утилиты ================= */
+const n = s => '<span class="neg">' + s + '</span>';
+
+/* Преобразование записи вида  !A & (B | !C)  в HTML с чертой сверху */
+function exprHTML(s){
+  let i = 0;
+  function parse(){
+    let out = '';
+    while(i < s.length){
+      const c = s[i];
+      if(c === ' '){ i++; continue; }
+      if(c === '&'){ out += ' ∧ '; i++; continue; }
+      if(c === '|'){ out += ' ∨ '; i++; continue; }
+      if(c === '!'){
+        i++;
+        if(s[i] === '('){
+          let depth = 0, start = i;
+          do{ if(s[i]==='(') depth++; else if(s[i]===')') depth--; i++; }while(depth>0);
+          out += n('(' + exprHTML(s.slice(start+1, i-1)) + ')');
+        }else{
+          out += n(s[i]); i++;
+        }
+        continue;
+      }
+      if(c === '('){
+        let depth = 0, start = i;
+        do{ if(s[i]==='(') depth++; else if(s[i]===')') depth--; i++; }while(depth>0);
+        out += '(' + exprHTML(s.slice(start+1, i-1)) + ')';
+        continue;
+      }
+      out += c; i++;
+    }
+    return out;
+  }
+  return parse();
+}
+
+const stage   = document.getElementById('stage');
+const toolbar = document.querySelector('.toolbar');
+
+/* ================= 10 заданий на вычисление ================= */
+const TASKS = [
+  {n:1, ops:3, vars:'A = 1, B = 0', expr:'!A & B | A', ans:'1',
+   steps:[
+     'A = 1, значит ' + n('A') + ' = 0; B = 0',
+     n('A') + ' ∧ B = 0 ∧ 0 = 0',
+     '0 ∨ A = 0 ∨ 1 = <b>1</b>',
+     'Ответ: 1'
+   ]},
+  {n:2, ops:5, vars:'A = 1, B = 0', expr:'(!A | B) & (A | !B)', ans:'0',
+   steps:[
+     'A = 1 → ' + n('A') + ' = 0; B = 0 → ' + n('B') + ' = 1',
+     n('A') + ' ∨ B = 0 ∨ 0 = 0',
+     'A ∨ ' + n('B') + ' = 1 ∨ 1 = 1',
+     '0 ∧ 1 = <b>0</b>',
+     'Ответ: 0'
+   ]},
+  {n:3, ops:3, vars:'A = 1, B = 0', expr:'!(A & B) | B', ans:'1',
+   steps:[
+     'A ∧ B = 1 ∧ 0 = 0',
+     'Отрицание: ' + n('(A ∧ B)') + ' = 1',
+     '1 ∨ B = 1 ∨ 0 = <b>1</b>',
+     'Ответ: 1'
+   ]},
+  {n:4, ops:5, vars:'A = 0, B = 1, C = 1', expr:'(A & !B) | (!A & C)', ans:'1',
+   steps:[
+     'B = 1 → ' + n('B') + ' = 0; A = 0 → ' + n('A') + ' = 1',
+     'A ∧ ' + n('B') + ' = 0 ∧ 0 = 0',
+     n('A') + ' ∧ C = 1 ∧ 1 = 1',
+     '0 ∨ 1 = <b>1</b>',
+     'Ответ: 1'
+   ]},
+  {n:5, ops:7, vars:'A = 1, B = 1', expr:'!(A & B) | (!A & B) | !B', ans:'0',
+   steps:[
+     'A ∧ B = 1 ∧ 1 = 1, значит ' + n('(A ∧ B)') + ' = 0',
+     n('A') + ' = 0, ' + n('A') + ' ∧ B = 0 ∧ 1 = 0',
+     n('B') + ' = 0',
+     '0 ∨ 0 ∨ 0 = <b>0</b>',
+     'Ответ: 0'
+   ]},
+  {n:6, ops:7, vars:'A = 0, B = 1, C = 1', expr:'(A | !B) & !(C | A) | !A', ans:'1',
+   steps:[
+     'B = 1 → ' + n('B') + ' = 0; A ∨ ' + n('B') + ' = 0 ∨ 0 = 0',
+     'C ∨ A = 1 ∨ 0 = 1, значит ' + n('(C ∨ A)') + ' = 0',
+     '(A ∨ ' + n('B') + ') ∧ ' + n('(C ∨ A)') + ' = 0 ∧ 0 = 0',
+     'A = 0 → ' + n('A') + ' = 1',
+     '0 ∨ 1 = <b>1</b>',
+     'Ответ: 1'
+   ]},
+  {n:7, ops:5, vars:'A = 0, B = 0, C = 1', expr:'!A & (B | !C) | B', ans:'0',
+   steps:[
+     'A = 0 → ' + n('A') + ' = 1; C = 1 → ' + n('C') + ' = 0',
+     'B ∨ ' + n('C') + ' = 0 ∨ 0 = 0',
+     n('A') + ' ∧ 0 = 1 ∧ 0 = 0',
+     '0 ∨ B = 0 ∨ 0 = <b>0</b>',
+     'Ответ: 0'
+   ]},
+  {n:8, ops:9, vars:'A = 1, B = 1', expr:'(!A | B) & (A | !B) | !(A & !B)', ans:'1',
+   steps:[
+     'A = 1 → ' + n('A') + ' = 0; ' + n('A') + ' ∨ B = 0 ∨ 1 = 1',
+     'B = 1 → ' + n('B') + ' = 0; A ∨ ' + n('B') + ' = 1 ∨ 0 = 1',
+     '1 ∧ 1 = 1',
+     'A ∧ ' + n('B') + ' = 1 ∧ 0 = 0, отрицание даёт 1',
+     '1 ∨ 1 = <b>1</b>',
+     'Ответ: 1'
+   ]},
+  {n:9, ops:9, vars:'A = 1, B = 0, C = 1', expr:'!(A & (B | C)) | (A & !B & !C) | C', ans:'1',
+   steps:[
+     'B ∨ C = 0 ∨ 1 = 1',
+     'A ∧ (B ∨ C) = 1 ∧ 1 = 1, отрицание даёт 0',
+     'B = 0 → ' + n('B') + ' = 1; C = 1 → ' + n('C') + ' = 0',
+     'A ∧ ' + n('B') + ' ∧ ' + n('C') + ' = 1 ∧ 1 ∧ 0 = 0',
+     '0 ∨ 0 ∨ C = 0 ∨ 1 = <b>1</b>',
+     'Ответ: 1'
+   ]},
+  {n:10, ops:7, vars:'A = 0, B = 0', expr:'(A | B) & (!A | B) & (A | !B)', ans:'0',
+   steps:[
+     'A ∨ B = 0 ∨ 0 = 0',
+     'A = 0 → ' + n('A') + ' = 1; ' + n('A') + ' ∨ B = 1 ∨ 0 = 1',
+     'B = 0 → ' + n('B') + ' = 1; A ∨ ' + n('B') + ' = 0 ∨ 1 = 1',
+     '0 ∧ 1 ∧ 1 = <b>0</b>',
+     'Ответ: 0'
+   ]}
+];
+
+/* ================= 6 заданий (перемешаны) =================
+   Слайды 13 и 15 — задания №4 и №6 — для ТРЁХ переменных (8 строк). */
+const TTASKS = [
+  {  /* 1: ни то, ни другое (2 переменные) */
+    expr:'(A & B) | !A',
+    cols:[
+      {name:'A', fixed:[0,0,1,1]},
+      {name:'B', fixed:[0,1,0,1]},
+      {name:'A ∧ B', values:[0,0,0,1]},
+      {name:n('A'), values:[1,1,0,0]},
+      {name:'Результат', values:[1,1,0,1]}
+    ],
+    answer:'none'
+  },
+  {  /* 2: тавтология (2 переменные) */
+    expr:'(A | B) | (!A & !B)',
+    cols:[
+      {name:'A', fixed:[0,0,1,1]},
+      {name:'B', fixed:[0,1,0,1]},
+      {name:'A ∨ B', values:[0,1,1,1]},
+      {name:n('A'), values:[1,1,0,0]},
+      {name:n('B'), values:[1,0,1,0]},
+      {name:n('A') + ' ∧ ' + n('B'), values:[1,0,0,0]},
+      {name:'Результат', values:[1,1,1,1]}
+    ],
+    answer:'taut'
+  },
+  {  /* 3: противоречие (2 переменные) */
+    expr:'(A | B) & !A & !B',
+    cols:[
+      {name:'A', fixed:[0,0,1,1]},
+      {name:'B', fixed:[0,1,0,1]},
+      {name:'A ∨ B', values:[0,1,1,1]},
+      {name:n('A'), values:[1,1,0,0]},
+      {name:n('B'), values:[1,0,1,0]},
+      {name:'Результат', values:[0,0,0,0]}
+    ],
+    answer:'contra'
+  },
+  {  /* 4: ТАВТОЛОГИЯ для трёх переменных — 8 строк (слайд 13) */
+    expr:'(A & B & C) | !A | !B | !C',
+    cols:[
+      {name:'A', fixed:[0,0,0,0,1,1,1,1]},
+      {name:'B', fixed:[0,0,1,1,0,0,1,1]},
+      {name:'C', fixed:[0,1,0,1,0,1,0,1]},
+      {name:'A ∧ B ∧ C', values:[0,0,0,0,0,0,0,1]},
+      {name:n('A'), values:[1,1,1,1,0,0,0,0]},
+      {name:n('B'), values:[1,1,0,0,1,1,0,0]},
+      {name:n('C'), values:[1,0,1,0,1,0,1,0]},
+      {name:'Результат', values:[1,1,1,1,1,1,1,1]}
+    ],
+    answer:'taut'
+  },
+  {  /* 5: ни то, ни другое (2 переменные) */
+    expr:'(A | B) & !B',
+    cols:[
+      {name:'A', fixed:[0,0,1,1]},
+      {name:'B', fixed:[0,1,0,1]},
+      {name:'A ∨ B', values:[0,1,1,1]},
+      {name:n('B'), values:[1,0,1,0]},
+      {name:'Результат', values:[0,0,1,0]}
+    ],
+    answer:'none'
+  },
+  {  /* 6: ПРОТИВОРЕЧИЕ для трёх переменных — 8 строк (слайд 15) */
+    expr:'(A & B & C) & (!A | !B | !C)',
+    cols:[
+      {name:'A', fixed:[0,0,0,0,1,1,1,1]},
+      {name:'B', fixed:[0,0,1,1,0,0,1,1]},
+      {name:'C', fixed:[0,1,0,1,0,1,0,1]},
+      {name:'A ∧ B ∧ C', values:[0,0,0,0,0,0,0,1]},
+      {name:n('A'), values:[1,1,1,1,0,0,0,0]},
+      {name:n('B'), values:[1,1,0,0,1,1,0,0]},
+      {name:n('C'), values:[1,0,1,0,1,0,1,0]},
+      {name:n('A') + ' ∨ ' + n('B') + ' ∨ ' + n('C'), values:[1,1,1,1,1,1,1,0]},
+      {name:'Результат', values:[0,0,0,0,0,0,0,0]}
+    ],
+    answer:'contra'
+  }
+];
+
+/* ================= построение слайдов с заданиями ================= */
+function slideHTML(title, inner, sub){
+  return '<h1>' + title + '</h1><div class="content">' + inner + '</div><div class="sub">' + sub + '</div>';
+}
+
+for(let k = 0; k < TASKS.length; k += 2){
+  const pair = TASKS.slice(k, k+2);
+  const sec = document.createElement('section');
+  sec.className = 'slide';
+  let cards = '';
+  pair.forEach(t => {
+    cards +=
+      '<div class="tile taskcard">' +
+        '<div class="tchead"><span class="tnum">Задание ' + t.n + '</span>' +
+        '<span class="pill">' + t.ops + ' действий</span></div>' +
+        '<div class="expr">' + exprHTML(t.expr) + '</div>' +
+        '<div class="given">Дано: ' + t.vars + '</div>' +
+        '<div class="actions">' +
+          '<span class="lbl">Ответ:</span>' +
+          '<input class="answer numfield" id="ans-' + t.n + '" maxlength="1" inputmode="none" placeholder="?">' +
+          '<button class="primary" data-check="' + t.n + '">Проверить</button>' +
+          '<button class="soft" data-sol="' + t.n + '">Показать решение</button>' +
+        '</div>' +
+        '<div class="feedback" id="fb-' + t.n + '"></div>' +
+      '</div>';
+  });
+  sec.innerHTML = slideHTML(
+    'Вычисление выражений · ' + pair[0].n + '–' + pair[1].n,
+    '<div class="grid2" style="flex:1">' + cards + '</div>',
+    'Алгебра логики · вычисляем по действиям'
+  );
+  stage.insertBefore(sec, toolbar);
+}
+
+/* ================= построение слайдов на тавтологию ================= */
+TTASKS.forEach((t, idx) => {
+  const sec = document.createElement('section');
+  sec.className = 'slide';
+  sec.innerHTML = slideHTML(
+    'Тавтология или противоречие? · Задание ' + (idx+1),
+    '<div class="tphead">' +
+      '<div class="expr big">' + exprHTML(t.expr) + '</div>' +
+      '<div class="tphint">Заполните пустые ячейки (0 или 1). Затем нажмите на заголовок столбца, чтобы проверить его.</div>' +
+    '</div>' +
+    '<div class="ttbox" data-tt="' + idx + '"></div>' +
+    '<div class="tpfoot">' +
+      '<span class="tpq">Это выражение —</span>' +
+      '<button class="choicebtn" data-tp="' + idx + '" data-ans="taut">тавтология</button>' +
+      '<button class="choicebtn" data-tp="' + idx + '" data-ans="contra">противоречие</button>' +
+      '<button class="choicebtn" data-tp="' + idx + '" data-ans="none">ни то, ни другое</button>' +
+      '<span class="feedback" id="tpfb-' + idx + '"></span>' +
+    '</div>',
+    'Алгебра логики · таблицы истинности'
+  );
+  stage.insertBefore(sec, toolbar);
+});
+
+/* ================= перемещаем теорию после вычислительных заданий ================= */
+const theorySlide = document.getElementById('slide-theory');
+const firstTT = document.querySelector('.ttbox').closest('.slide');
+stage.insertBefore(theorySlide, firstTT);
+
+/* ================= итоговый слайд ================= */
+const finalSec = document.createElement('section');
+finalSec.className = 'slide';
+finalSec.innerHTML = slideHTML(
+  'Итоги урока',
+  '<div class="grid2" style="flex:1">' +
+    '<div class="tile" style="justify-content:center;gap:16px">' +
+      '<h2>Главное</h2>' +
+      '<div class="sumbox"><span class="sumico">¬</span><span><b>НЕ</b> — инверсия: ¬0 = 1, ¬1 = 0</span></div>' +
+      '<div class="sumbox"><span class="sumico">∧</span><span><b>И</b> — истинно, только если истинны оба высказывания</span></div>' +
+      '<div class="sumbox"><span class="sumico">∨</span><span><b>ИЛИ</b> — истинно, если истинно хотя бы одно</span></div>' +
+    '</div>' +
+    '<div class="tile" style="justify-content:center;gap:16px">' +
+      '<h2>Помним</h2>' +
+      '<div class="sumbox"><span class="sumico">1</span><span>Сначала скобки, затем ¬, потом ∧, затем ∨</span></div>' +
+      '<div class="sumbox"><span class="sumico">2</span><span>В таблице истинности 2<sup>n</sup> строк для n переменных</span></div>' +
+      '<div class="sumbox"><span class="sumico">3</span><span>Тавтология — всегда 1, противоречие — всегда 0</span></div>' +
+    '</div>' +
+  '</div>' +
+  '<div class="callout">Проверяйте себя: каждое действие — отдельный шаг или отдельный столбец таблицы.</div>',
+  'Информатика · 8 класс · Алгебра логики'
+);
+stage.insertBefore(finalSec, toolbar);
+
+/* ================= домашнее задание ================= */
+const HW = [
+  {n:1, ops:5, expr:'(A | !B) & (!A | B)', vars:'A = 1, B = 0'},
+  {n:2, ops:5, expr:'!(A & B) | (!A & C)', vars:'A = 0, B = 1, C = 1'},
+  {n:3, ops:7, expr:'(!A | B) & (A | !B) & !A', vars:'A = 1, B = 0'},
+  {n:4, ops:7, expr:'(A | !B) & !(A & C) | !A', vars:'A = 0, B = 1, C = 0'}
+];
+const HWT = ['!(A & B) | A', '(A & !B) | (!A & B)'];
+
+let hw = '<div class="hwgrid">';
+HW.forEach(t => {
+  hw += '<div class="hwcard">' +
+          '<div class="hwnum">Задача ' + t.n + ' · ' + t.ops + ' действий</div>' +
+          '<div class="hwexpr">' + exprHTML(t.expr) + '</div>' +
+          '<div class="hwgiven">' + t.vars + '</div>' +
+        '</div>';
+});
+hw += '</div>';
+hw += '<div class="grid2" style="flex:1">' +
+        '<div class="tile" style="gap:10px">' +
+          '<h3>Определи: тавтология, противоречие или ни то ни другое?</h3>' +
+          '<div class="hwtaut"><span class="hwtn">1)</span><span>' + exprHTML(HWT[0]) + '</span></div>' +
+          '<div class="hwtaut"><span class="hwtn">2)</span><span>' + exprHTML(HWT[1]) + '</span></div>' +
+          '<p style="font-size:16px;color:#517388;margin-top:auto">Ответ обоснуй таблицей истинности.</p>' +
+        '</div>' +
+        '<div class="tile" style="gap:10px">' +
+          '<h3>Составь таблицу истинности</h3>' +
+          '<div class="hwexpr" style="font-size:25px">' + exprHTML('!(A & B) | (B & !C)') + '</div>' +
+          '<p style="font-size:17px;color:#517388">Три переменные A, B, C — 8 строк. Пять действий: скобки, отрицания, «И», «ИЛИ».</p>' +
+          '<p style="font-size:16px;color:#517388;margin-top:auto">Последний столбец — значение всего выражения.</p>' +
+        '</div>' +
+      '</div>';
+
+const hwSec = document.createElement('section');
+hwSec.className = 'slide';
+hwSec.innerHTML = slideHTML('Домашнее задание', hw, 'Информатика · 8 класс · Алгебра логики');
+stage.insertBefore(hwSec, toolbar);
+
+/* ================= таблицы истинности ================= */
+function buildTT(box, spec){
+  const rows = spec.cols.find(c => c.fixed).fixed.length;
+  const cls = rows > 4 ? 'tt big' : 'tt';
+  let h = '<table class="' + cls + '"><thead><tr>';
+  spec.cols.forEach((c, ci) => {
+    if(c.fixed){
+      h += '<th>' + c.name + '</th>';
+    }else{
+      h += '<th class="chk" data-col="' + ci + '">' + c.name +
+           '<span class="hh">нажми для проверки</span></th>';
+    }
+  });
+  h += '</tr></thead><tbody>';
+  for(let r = 0; r < rows; r++){
+    h += '<tr>';
+    spec.cols.forEach((c, ci) => {
+      if(c.fixed){
+        h += '<td class="fx">' + c.fixed[r] + '</td>';
+      }else{
+        h += '<td><input class="cellin" maxlength="1" inputmode="none" ' +
+             'data-col="' + ci + '" data-correct="' + c.values[r] + '"></td>';
+      }
+    });
+    h += '</tr>';
+  }
+  h += '</tbody></table>';
+  box.innerHTML = h;
+}
+
+document.querySelectorAll('.ttbox').forEach(box => {
+  buildTT(box, TTASKS[+box.dataset.tt]);
+});
+
+/* проверка столбца */
+stage.addEventListener('click', e => {
+  const th = e.target.closest('th.chk');
+  if(!th) return;
+  const table = th.closest('table');
+  const col = th.dataset.col;
+  table.querySelectorAll('input[data-col="' + col + '"]').forEach(inp => {
+    inp.classList.remove('good', 'bad');
+    const v = inp.value.trim();
+    if(v === '') return;
+    inp.classList.add(v === inp.dataset.correct ? 'good' : 'bad');
+  });
+});
+
+/* сброс цвета при редактировании */
+stage.addEventListener('input', e => {
+  if(e.target.classList.contains('cellin')) e.target.classList.remove('good','bad');
+  if(e.target.classList.contains('answer')) e.target.classList.remove('good','bad');
+});
+
+/* ================= проверка ответов ================= */
+stage.addEventListener('click', e => {
+  const b = e.target.closest('button[data-check]');
+  if(b){
+    const id = +b.dataset.check;
+    const t = TASKS.find(x => x.n === id);
+    const inp = document.getElementById('ans-' + id);
+    const fb = document.getElementById('fb-' + id);
+    const v = inp.value.trim();
+    inp.classList.remove('good','bad');
+    if(v === ''){
+      fb.className = 'feedback bad';
+      fb.textContent = 'Сначала введите ответ (0 или 1).';
+      return;
+    }
+    if(v === t.ans){
+      inp.classList.add('good');
+      fb.className = 'feedback good';
+      fb.textContent = 'Верно! Значение выражения равно ' + t.ans + '.';
+    }else{
+      inp.classList.add('bad');
+      fb.className = 'feedback bad';
+      fb.textContent = 'Неверно. Проверьте порядок действий и попробуйте ещё раз.';
+    }
+    return;
+  }
+
+  const s = e.target.closest('button[data-sol]');
+  if(s){
+    const id = +s.dataset.sol;
+    const t = TASKS.find(x => x.n === id);
+    document.getElementById('soltitle').textContent = 'Решение · Задание ' + t.n;
+    let body = '<div class="sollexpr">' + exprHTML(t.expr) + '</div>' +
+               '<div class="solgiven">Дано: ' + t.vars + '</div>';
+    t.steps.forEach((st, i) => {
+      body += '<div class="steprow"><span class="stepn">' + (i+1) + '</span><span>' + st + '</span></div>';
+    });
+    document.getElementById('solbody').innerHTML = body;
+    document.getElementById('solmodal').classList.add('open');
+    return;
+  }
+
+  /* выбор ответа на слайдах тавтологии */
+  const c = e.target.closest('button[data-tp]');
+  if(c){
+    const idx = +c.dataset.tp;
+    const t = TTASKS[idx];
+    const fb = document.getElementById('tpfb-' + idx);
+    c.closest('.tpfoot').querySelectorAll('.choicebtn').forEach(x => x.classList.remove('good','bad'));
+    if(c.dataset.ans === t.answer){
+      c.classList.add('good');
+      fb.className = 'feedback good';
+      fb.textContent = t.answer === 'taut' ? 'Верно! Это тавтология.' :
+                       t.answer === 'contra' ? 'Верно! Это противоречие.' :
+                       'Верно! Это ни тавтология, ни противоречие.';
+    }else{
+      c.classList.add('bad');
+      fb.className = 'feedback bad';
+      fb.textContent = 'Не то. Заполните и проверьте все столбцы таблицы.';
+    }
+  }
+});
+
+/* ================= модальное окно операций ================= */
+const OP_TABLES = {
+  not:{
+    title:'НЕ (инверсия) — ¬',
+    html:'<table class="tt small"><thead><tr><th>X</th><th>' + n('X') + '</th></tr></thead>' +
+      '<tbody><tr><td class="fx">0</td><td>1</td></tr>' +
+      '<tr><td class="fx">1</td><td>0</td></tr></tbody></table>' +
+      '<p class="modalnote">Отрицание меняет значение на противоположное.</p>'
+  },
+  and:{
+    title:'И (конъюнкция) — ∧',
+    html:'<table class="tt small"><thead><tr><th>X</th><th>Y</th><th>X ∧ Y</th></tr></thead>' +
+      '<tbody><tr><td class="fx">0</td><td class="fx">0</td><td>0</td></tr>' +
+      '<tr><td class="fx">0</td><td class="fx">1</td><td>0</td></tr>' +
+      '<tr><td class="fx">1</td><td class="fx">0</td><td>0</td></tr>' +
+      '<tr><td class="fx">1</td><td class="fx">1</td><td>1</td></tr></tbody></table>' +
+      '<p class="modalnote">Истинно только тогда, когда истинны оба высказывания.</p>'
+  },
+  or:{
+    title:'ИЛИ (дизъюнкция) — ∨',
+    html:'<table class="tt small"><thead><tr><th>X</th><th>Y</th><th>X ∨ Y</th></tr></thead>' +
+      '<tbody><tr><td class="fx">0</td><td class="fx">0</td><td>0</td></tr>' +
+      '<tr><td class="fx">0</td><td class="fx">1</td><td>1</td></tr>' +
+      '<tr><td class="fx">1</td><td class="fx">0</td><td>1</td></tr>' +
+      '<tr><td class="fx">1</td><td class="fx">1</td><td>1</td></tr></tbody></table>' +
+      '<p class="modalnote">Истинно, если истинно хотя бы одно высказывание.</p>'
+  }
+};
+
+document.querySelectorAll('.opdock button').forEach(b => {
+  b.addEventListener('click', () => {
+    const op = OP_TABLES[b.dataset.op];
+    document.getElementById('opmodal-title').textContent = op.title;
+    document.getElementById('opmodal-body').innerHTML = op.html;
+    document.getElementById('opmodal').classList.add('open');
+  });
+});
+
+/* закрытие модальных окон */
+document.querySelectorAll('[data-close]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.getElementById(b.dataset.close).classList.remove('open');
+  });
+});
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); });
+});
+
+/* ================= клавиатура 0/1 ================= */
+const keypad = document.getElementById('keypad');
+let keyTarget = null;
+
+function openKeypad(el){
+  keyTarget = el;
+  keypad.classList.add('open');
+}
+
+stage.addEventListener('click', e => {
+  const t = e.target;
+  if(t.matches('.numfield, .cellin')){
+    openKeypad(t);
+    e.stopPropagation();
+    return;
+  }
+  if(t.closest('#keypad')) return;
+  keypad.classList.remove('open');
+});
+
+stage.addEventListener('focusin', e => {
+  if(e.target.matches('.numfield, .cellin')) openKeypad(e.target);
+});
+
+keypad.addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]');
+  if(!b) return;
+  const k = b.dataset.k;
+  if(k === 'close'){ keypad.classList.remove('open'); return; }
+  if(!keyTarget) return;
+  if(k === 'del'){ keyTarget.value = ''; }
+  else if(k === 'done'){ keypad.classList.remove('open'); }
+  else { keyTarget.value = k; }
+  keyTarget.dispatchEvent(new Event('input', { bubbles:true }));
+  keyTarget.focus();
+});
+
+/* ================= навигация по слайдам ================= */
+const slides = Array.from(document.querySelectorAll('.slide'));
+const prev = document.getElementById('prev');
+const next = document.getElementById('next');
+const prog = document.getElementById('prog');
+const count = document.getElementById('count');
+let cur = 0;
+
+function render(){
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  prev.disabled = cur === 0;
+  next.disabled = cur === slides.length - 1;
+  prog.style.width = ((cur + 1) / slides.length * 100) + '%';
+  count.textContent = (cur + 1) + ' / ' + slides.length;
+  keypad.classList.remove('open');
+}
+prev.addEventListener('click', () => { if(cur > 0){ cur--; render(); } });
+next.addEventListener('click', () => { if(cur < slides.length - 1){ cur++; render(); } });
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'ArrowRight' && cur < slides.length - 1){ cur++; render(); }
+  if(e.key === 'ArrowLeft' && cur > 0){ cur--; render(); }
+});
+
+/* ================= масштабирование сцены ================= */
+function fit(){
+  const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  stage.style.transform = 'scale(' + s + ')';
+  stage.style.left = ((window.innerWidth - 1280 * s) / 2) + 'px';
+  stage.style.top  = ((window.innerHeight - 720 * s) / 2) + 'px';
+}
+window.addEventListener('resize', fit);
+fit();
+render();
+
+})();
+</script>
+<!-- Кнопка «К урокам» — вставлять перед </body> в каждом уроке -->
+<script>
+(function(){
+  if(window.__backBtnInjected) return;
+  window.__backBtnInjected = true;
+
+  function inject(){
+    if(document.getElementById('backToLessonsBtn')) return;
+
+    const style = document.createElement('style');
+    style.textContent = [
+      '#backToLessonsBtn{position:fixed;top:16px;right:16px;z-index:999999;',
+      'display:inline-flex;align-items:center;gap:8px;padding:10px 16px;',
+      'background:#1e40af;color:#fff;border:2px solid #3b82f6;border-radius:10px;',
+      'font-family:-apple-system,"Segoe UI",Roboto,sans-serif;',
+      'font-size:14px;font-weight:700;line-height:1;cursor:pointer;',
+      'text-decoration:none;box-shadow:0 4px 16px rgba(30,64,175,.4);',
+      'transition:transform .15s,background .15s,box-shadow .15s;opacity:.92;}',
+      '#backToLessonsBtn:hover{opacity:1;background:#2563eb;transform:translateY(-2px);',
+      'box-shadow:0 6px 20px rgba(30,64,175,.6);}',
+      '#backToLessonsBtn:focus-visible{outline:3px solid #fbbf24;outline-offset:2px;}',
+      '#backToLessonsBtn .arrow{font-size:16px;line-height:1;margin-top:-1px;}',
+      '@media(max-width:640px){#backToLessonsBtn{top:10px;right:10px;',
+      'padding:8px 12px;font-size:13px;}}',
+      '@media print{#backToLessonsBtn{display:none;}}'
+    ].join('');
+    document.head.appendChild(style);
+
+    const a = document.createElement('a');
+    a.id = 'backToLessonsBtn';
+    a.href = 'index.html?return=1';
+    a.title = 'Вернуться к списку уроков';
+    a.innerHTML = '<span class="arrow">←</span><span>К урокам</span>';
+    document.body.appendChild(a);
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', inject);
+  } else {
+    inject();
+  }
+})();
+</script>
+
+</body>
+</html>

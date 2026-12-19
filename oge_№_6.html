@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>ОГЭ № 6 · Логические условия и параметр A</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#0876b2;--navy:#173d60;--cyan:#24b8dd;--bg:#f4f8f9;--light:#e4f4fa;--line:#c2dce9;--green:#148250;--red:#cb3e43;--ink:#263c4c;--orange:#ea580c}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#152b3a;color:var(--ink);font-family:Arial,'DejaVu Sans',sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid #f5b746;outline-offset:2px}
+#stage{position:absolute;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);overflow:hidden}
+
+.slide{position:absolute;inset:0;padding:20px 192px 12px 40px;display:none;flex-direction:column;border-left:15px solid #aeb8c0;overflow:hidden}
+.slide.active{display:flex}
+.slide h1{font-size:22px;line-height:1.1;margin:0 0 6px;color:var(--navy);border-bottom:4px solid var(--cyan);padding:0 0 5px;flex-shrink:0}
+.content{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow-y:auto;overflow-x:hidden;padding-right:2px}
+.content::-webkit-scrollbar{width:6px}
+.content::-webkit-scrollbar-track{background:#e4f4fa}
+.content::-webkit-scrollbar-thumb{background:#92b4ca;border-radius:3px}
+.sub{flex-shrink:0;color:#517388;font-size:12px;font-weight:600;padding:6px 0 4px;border-top:1px solid #dbe7ee;margin-top:4px}
+
+.toolbar{position:absolute;bottom:0;left:0;right:0;height:44px;display:flex;align-items:center;gap:7px;background:#aeb8c0;padding:4px 16px 4px 12px;z-index:10}
+.motif{width:80px;height:30px;flex-shrink:0;background:repeating-linear-gradient(90deg,#00a6d2 0 16px,#59c7e6 16px 28px);border:4px solid #59c7e6}
+.progress{height:7px;border-radius:10px;background:#d6dfe5;flex:1;overflow:hidden;min-width:50px}
+.progress b{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.toolbar button{border:0;background:white;color:var(--navy);border-radius:7px;padding:6px 11px;font-weight:700;font-size:13.5px;min-height:34px}
+.toolbar button.primary{background:var(--blue);color:white}
+.toolbar button:disabled{opacity:.35;cursor:default}
+.toolbar .count{color:#233d51;font-size:14px;font-weight:700;min-width:58px;text-align:center}
+
+.opdock{position:absolute;top:70px;right:14px;width:140px;display:flex;flex-direction:column;gap:10px;z-index:20}
+.opdock .cap{font-size:11px;font-weight:700;color:#517388;text-align:center;letter-spacing:.5px;text-transform:uppercase}
+.opdock button{height:40px;border:2px solid var(--line);background:#fff;border-radius:10px;color:var(--navy);font-weight:700;font-size:12.5px;box-shadow:0 2px 6px #173d6014;transition:.12s}
+.opdock button:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-1px)}
+
+h2{margin:0;font-size:18px;color:var(--navy);line-height:1.15}
+p{margin:3px 0;line-height:1.3;font-size:14px}
+.welcome{flex:1;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 36px;background:linear-gradient(135deg,#0876b2,#174967);border-radius:16px;color:#fff;min-height:0}
+.welcome h2{font-size:30px;color:#fff;line-height:1.16}
+.welcome p{font-size:17px;margin-top:12px;color:#d6f0ff}
+.tag{font-size:13px;letter-spacing:3px;font-weight:bold;color:#b2edff;margin-bottom:12px}
+.heroart{display:flex;flex-direction:column;gap:8px;background:#ffffff18;border:2px solid #ffffff33;border-radius:16px;padding:16px 20px;font-size:19px;font-weight:700;letter-spacing:1px;white-space:nowrap;font-family:'Courier New',monospace}
+.grid2{display:grid;gap:8px;align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:4px}
+/* ПРАВКА: callout ниже */
+.callout{background:#e3f2fa;border-left:6px solid var(--blue);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:bold;color:var(--navy);flex-shrink:0;line-height:1.25}
+.info-box{background:var(--light);border-left:5px solid var(--cyan);border-radius:8px;padding:5px 9px;font-size:12px;color:var(--navy);line-height:1.35}
+
+.task-setup{display:grid;grid-template-columns:1.15fr 1fr;gap:6px;flex-shrink:0}
+.code-box{background:#0f172a;color:#e2e8f0;padding:6px 8px;border-radius:9px;font-family:'Courier New',monospace;font-size:10.5px;line-height:1.3;white-space:pre;overflow-x:auto;margin:0}
+.task-question{font-size:11px;font-weight:700;color:var(--navy);line-height:1.3;background:#e3f2fa;border-left:4px solid var(--blue);padding:4px 7px;border-radius:5px}
+.pair-list{display:flex;flex-wrap:wrap;gap:2px}
+.pair-chip{background:#f1f5f9;border:1px solid var(--line);border-radius:5px;padding:0 4px;font-family:'Courier New',monospace;font-size:9.5px;white-space:nowrap}
+
+.task-table{width:100%;border-collapse:collapse;font-size:10.5px;background:#fff;border-radius:7px;overflow:hidden}
+.task-table th,.task-table td{border:1px solid #d5e4ee;padding:1px 3px;text-align:center}
+.task-table th{background:#e4f4fa;color:var(--navy);font-weight:700;font-size:9.5px}
+.task-table td{height:18px}
+.task-table td.ok{background:#d8f2e3;color:var(--green);font-weight:700}
+.task-table td.no{background:#fbdcdc;color:var(--red);font-weight:700}
+.task-table tr.row-yes td{background:#e9f8ee}
+.badge{display:inline-block;padding:0 5px;border-radius:999px;font-size:9px;font-weight:700}
+.badge-yes{background:#dcfce7;color:#166534}
+.badge-no{background:#fee2e2;color:#991b1b}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mono{font-family:'Courier New',monospace}
+
+.status-box{background:#e3f2fa;border-left:5px solid var(--blue);border-radius:7px;padding:4px 8px;font-size:11px;font-weight:700;color:var(--navy);margin:3px 0;flex-shrink:0}
+.status-box.ok{background:#e9f8ee;border-left-color:var(--green);color:var(--green)}
+.status-box.no{background:#fff1f1;border-left-color:var(--red);color:var(--red)}
+
+.slider-row{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--navy);margin:2px 0;flex-shrink:0}
+.slider-row input[type=range]{flex:1;accent-color:var(--blue);cursor:pointer}
+
+.nl-svg{width:100%;height:88px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;display:block;flex-shrink:0}
+/* ПРАВКА: hint компактнее и без верхнего отступа */
+.hint{background:#fffbeb;border:1px solid #fde68a;border-radius:7px;padding:3px 8px;font-size:10.5px;line-height:1.3;margin-top:0;flex-shrink:0}
+.hint b{color:var(--navy)}
+
+.btn-small{padding:3px 8px;border:0;border-radius:6px;background:var(--blue);color:#fff;font-weight:700;font-size:11px;cursor:pointer;transition:.15s}
+.btn-small.alt{background:var(--cyan)}
+.btn-small.new{background:var(--green)}
+.btn-small.dark{background:#475569}
+.btn-small:hover{filter:brightness(1.08)}
+
+.chip-list{display:flex;flex-direction:column;gap:2px}
+.chip{display:flex;align-items:center;gap:4px;padding:2px 5px;border-radius:5px;border:1px solid var(--line);font-size:10px}
+.chip-yes{background:#f0fdf4;border-color:#86efac}
+.chip-no{background:#fef2f2;border-color:#fecaca}
+.chip-fixed{background:#f1f5f9;border-color:#cbd5e1;color:#64748b}
+.chip-idx{font-weight:700;font-size:9px;color:#64748b;background:#fff;padding:0 4px;border-radius:4px;border:1px solid var(--line)}
+.chip-res{margin-left:auto;font-weight:700;font-size:9.5px}
+.chip-yes .chip-res{color:#166534}
+.chip-no .chip-res{color:#991b1b}
+.chip-fixed .chip-res{color:#64748b}
+
+.brute-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:3px;margin-top:4px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:0;padding:2px 1px;border:2px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font:inherit;transition:.15s;color:var(--ink)}
+.cell:hover{border-color:#94a3b8}
+.cell-a{font-weight:700;font-size:10px}
+.cell-net{font-size:9px;color:#64748b}
+.cell-ok{background:#dcfce7;border-color:#86efac}
+.cell-ok .cell-net{color:#166534;font-weight:700}
+.cell-current{border-color:var(--orange);box-shadow:0 0 0 2px rgba(234,88,12,.15)}
+.cell-ok.cell-current{background:#bbf7d0}
+
+.self-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-height:0}
+.quiz-card{background:#fff;border:2px solid var(--line);border-radius:10px;padding:7px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;min-height:0}
+.card-title{font-size:12.5px;font-weight:700;color:var(--navy)}
+.answer-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;font-weight:700;color:var(--navy)}
+.answer-row input{width:52px;padding:2px 4px;border:2px solid var(--line);border-radius:5px;font-size:11px;text-align:center;font-weight:700}
+.feedback{font-size:10.5px;font-weight:700;padding:3px 6px;border-radius:5px;display:none}
+.feedback.ok{display:block;background:#e9f8ee;color:var(--green);border-left:4px solid var(--green)}
+.feedback.no{display:block;background:#fff1f1;color:var(--red);border-left:4px solid var(--red)}
+
+.modal{position:absolute;inset:0;background:#152b3aaa;display:none;align-items:center;justify-content:center;z-index:95}
+.modal.open{display:flex}
+.modalbox{background:#fff;border-radius:16px;padding:16px 20px;box-shadow:0 20px 50px #00000055;max-width:920px;max-height:600px;overflow:auto;position:relative}
+.modalbox h2{font-size:19px;margin-bottom:8px;color:var(--navy)}
+.modalclose{position:absolute;right:12px;top:8px;border:0;background:#e3f2fa;border-radius:7px;width:34px;height:34px;font-size:20px;color:var(--navy);font-weight:700}
+.modalclose:hover{background:#d3ecf7}
+.slide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+.slide-btn{padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:#f4f8f9;color:var(--navy);font-weight:600;font-size:11.5px;text-align:left;cursor:pointer;transition:.15s}
+.slide-btn:hover{background:#e4f4fa;border-color:var(--blue)}
+.slide-btn.current{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sol-modal-body{font-size:12px;line-height:1.45}
+.sol-modal-body b{color:var(--navy)}
+.sol-step{margin:5px 0;padding:5px 8px;border-radius:7px;background:#f8fafc;border:1px solid var(--line)}
+.sol-step.ok{background:#e9f8ee;border-color:#86efac}
+.sol-step.no{background:#fff1f1;border-color:#fecaca}
+
+@media (max-width:800px){.modalbox{max-width:96vw}.slide-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main id="stage">
+
+  <section class="slide active">
+    <h1>ОГЭ № 6 · Логические условия и параметр A</h1>
+    <div class="content">
+      <div class="welcome">
+        <div>
+          <div class="tag">ИНФОРМАТИКА · ОГЭ · ЗАДАНИЕ № 6</div>
+          <h2>Логические условия:<br/>от пар чисел до параметра A.</h2>
+          <p>5 методов на отдельных слайдах · разбор методом «Фильтр + числовая прямая» · самопроверка.</p>
+        </div>
+        <div class="heroart">
+          <div>AND: оба истинны</div>
+          <div>OR: хотя бы одно</div>
+          <div>A → числовая прямая</div>
+        </div>
+      </div>
+    </div>
+    <div class="sub">ОГЭ · Информатика · задание № 6</div>
+  </section>
+
+  <section class="slide">
+    <h1>Как решать задачу № 6</h1>
+    <div class="content">
+      <div class="callout">
+        <b>И (and)</b> — истинно, только если истинны оба условия.
+        <b>ИЛИ (or)</b> — истинно, если истинно хотя бы одно условие.
+      </div>
+      <!-- ПРАВКА: grid2 без растягивания -->
+      <div class="grid2" style="flex:0 1 auto;min-height:0">
+        <div class="tile">
+          <h2>Без параметра</h2>
+          <p style="font-size:12.5px">Подставляем каждую пару чисел в условие. Если условие истинно — программа печатает «ДА», иначе «НЕТ».</p>
+          <p style="font-size:11.5px;color:#517388">Разбор идёт методом «Фильтр + числовая прямая»: сначала отбираем пары по первому условию, затем по второму.</p>
+        </div>
+        <div class="tile">
+          <h2>С параметром A</h2>
+          <p style="font-size:12.5px">1. Отсеиваем пары, результат которых не зависит от A.</p>
+          <p style="font-size:12.5px">2. Остаётся условие вида <b>s &lt; A</b> или <b>s &gt; A</b>.</p>
+          <p style="font-size:12.5px">3. На числовой прямой отмечаем значения s и считаем, сколько раз выполняется условие.</p>
+          <p style="font-size:11.5px;color:#517388">Все 5 методов решения — на отдельных слайдах (3–7).</p>
+        </div>
+      </div>
+      <div class="info-box" style="font-size:12px">
+        <b>Структура:</b> теория → 5 методов → 7 задач методом «Фильтр + числовая прямая» → самопроверка → ответы.
+      </div>
+    </div>
+    <div class="sub">Теория · структура файла</div>
+  </section>
+
+  <section class="slide">
+    <h1>Метод 1. Моделирование + автосканирование A</h1>
+    <div class="content">
+      <div class="callout">
+        Подставляем текущее значение A в каждую пару и смотрим результат. Кнопка «Автосканирование» перебирает A по диапазону.
+      </div>
+      <!-- ПРАВКА: tile ограничен по высоте -->
+      <div class="tile" style="flex:0 1 auto;min-height:0;max-height:360px;overflow-y:auto">
+        <div id="demoM1"></div>
+      </div>
+      <div class="hint"><b>Плюс:</b> наглядно видно, как меняется результат при каждом A. <b>Минус:</b> нужно много кликов, чтобы найти все подходящие A.</div>
+    </div>
+    <div class="sub">Метод 1 · моделирование</div>
+  </section>
+
+  <section class="slide">
+    <h1>Метод 2. Фильтр + числовая прямая</h1>
+    <div class="content">
+      <div class="callout">
+        Сначала отсеиваем пары, не зависящие от A. Затем на числовой прямой отмечаем значения s из оставшихся пар.
+      </div>
+      <div class="tile" style="flex:0 1 auto;min-height:0;max-height:360px;overflow-y:auto">
+        <div id="demoM2"></div>
+      </div>
+      <div class="hint"><b>Плюс:</b> самый быстрый способ найти все A. <b>Минус:</b> требует аккуратности при построении интервалов.</div>
+    </div>
+    <div class="sub">Метод 2 · фильтр + числовая прямая · отрезок −15…20</div>
+  </section>
+
+  <section class="slide">
+    <h1>Метод 3. Перебор A</h1>
+    <div class="content">
+      <div class="callout">
+        Перебираем целые A от −15 до 20 и для каждого считаем, сколько раз получается «НЕТ» (или «ДА»). Подходящие A выделены зелёным.
+      </div>
+      <div class="tile" style="flex:0 1 auto;min-height:0;max-height:360px;overflow-y:auto">
+        <div id="demoM3"></div>
+      </div>
+      <div class="hint"><b>Плюс:</b> не нужно думать об интервалах. <b>Минус:</b> легко пропустить A за пределами диапазона перебора.</div>
+    </div>
+    <div class="sub">Метод 3 · перебор A от −15 до 20</div>
+  </section>
+
+  <section class="slide">
+    <h1>Метод 4. Интервальный анализ</h1>
+    <div class="content">
+      <div class="callout">
+        После фильтра остаются только переменные значения s. Количество «ДА» равно числу этих s, строго меньших A (или больших A).
+      </div>
+      <div class="tile" style="flex:0 1 auto;min-height:0;max-height:360px;overflow-y:auto">
+        <div id="demoM4"></div>
+      </div>
+      <div class="hint"><b>Плюс:</b> даёт полную картину всех интервалов A. <b>Минус:</b> нужно правильно определить границы интервалов.</div>
+    </div>
+    <div class="sub">Метод 4 · интервальный анализ</div>
+  </section>
+
+  <section class="slide">
+    <h1>Метод 5. Решение на Python</h1>
+    <div class="content">
+      <div class="callout">
+        Пишем программу, которая перебирает A и печатает подходящие значения. Это универсальный способ для любой задачи.
+      </div>
+      <div class="tile" style="flex:0 1 auto;min-height:0;max-height:360px;overflow-y:auto">
+        <div id="demoM5"></div>
+      </div>
+      <div class="hint"><b>Плюс:</b> работает для любых условий. <b>Минус:</b> на экзамене нужно уметь писать код без ошибок.</div>
+    </div>
+    <div class="sub">Метод 5 · Python</div>
+  </section>
+
+  <div id="analysisSlides"></div>
+
+  <section class="slide" id="selfNoParam">
+    <h1>Самопроверка · без параметра</h1>
+    <div class="content">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-shrink:0">
+        <span style="font-size:11.5px;color:#517388;font-weight:600">Две задачи: И и ИЛИ. Введи ответ и нажми «Проверить».</span>
+        <button class="btn-small new" onclick="newNoParamTasks()">🎲 Новые задачи</button>
+      </div>
+      <div class="self-grid" id="selfNoParamGrid"></div>
+    </div>
+    <div class="sub">Самопроверка · без параметра</div>
+  </section>
+
+  <section class="slide" id="selfParam">
+    <h1>Самопроверка · с параметром</h1>
+    <div class="content">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-shrink:0">
+        <span style="font-size:11.5px;color:#517388;font-weight:600">Две задачи: И и ИЛИ с параметром A.</span>
+        <button class="btn-small new" onclick="newParamTasks()">🎲 Новые задачи</button>
+      </div>
+      <div class="self-grid" id="selfParamGrid"></div>
+    </div>
+    <div class="sub">Самопроверка · с параметром</div>
+  </section>
+
+  <section class="slide">
+    <h1>Ответы к разобранным задачам</h1>
+    <div class="content">
+      <div class="grid2" style="flex:1;min-height:0">
+        <div class="tile">
+          <h2>Без параметра</h2>
+          <table class="task-table" style="font-size:11.5px">
+            <thead><tr><th>Задача</th><th>Ответ</th></tr></thead>
+            <tbody>
+              <tr><td>№ 1 · and</td><td><b>4</b></td></tr>
+              <tr><td>№ 2 · or</td><td><b>6</b></td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:11px;color:#517388;margin-top:4px">Отбираем пары по условиям и считаем «ДА».</p>
+        </div>
+        <div class="tile">
+          <h2>С параметром</h2>
+          <table class="task-table" style="font-size:10.5px">
+            <thead><tr><th>Задача</th><th>Ответ</th><th>Подходящие A</th></tr></thead>
+            <tbody>
+              <tr><td>№ 3 · and · НЕТ 5</td><td><b>7</b></td><td>9 … 15</td></tr>
+              <tr><td>№ 4 · or · НЕТ 3 (min)</td><td><b>15</b></td><td>15, 16</td></tr>
+              <tr><td>№ 5 · or · НЕТ 4 (max)</td><td><b>10</b></td><td>6 … 10</td></tr>
+              <tr><td>№ 6 · or · NO 3 (count)</td><td><b>5</b></td><td>5 … 9</td></tr>
+              <tr><td>№ 7 · or · YES 4 (min)</td><td><b>6</b></td><td>6, 7, 8</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="info-box" style="font-size:11.5px">
+        <b>Проверь себя:</b> открой слайд любой задачи, подвигай ползунок A и посмотри, как меняется количество «ДА»/«НЕТ».
+      </div>
+    </div>
+    <div class="sub">Ответы · самопроверка</div>
+  </section>
+
+  <div class="toolbar">
+    <div class="motif"></div>
+    <button id="prev">← Назад</button>
+    <button id="next" class="primary">Вперёд →</button>
+    <button id="slidesBtn">☰ Слайды</button>
+    <button id="fsBtn">⛶ На весь экран</button>
+    <div class="progress"><b id="prog"></b></div>
+    <span class="count" id="count">1 / 18</span>
+  </div>
+
+  <div class="opdock">
+    <div class="cap">Шпаргалка</div>
+    <button data-op="and">И (∧)</button>
+    <button data-op="or">ИЛИ (∨)</button>
+    <button data-op="param">Параметр A</button>
+  </div>
+
+  <div id="opmodal" class="modal">
+    <div class="modalbox" style="min-width:400px">
+      <button class="modalclose" data-close="opmodal">×</button>
+      <h2 id="opmodal-title"></h2>
+      <div id="opmodal-body"></div>
+    </div>
+  </div>
+
+  <div id="slidesModal" class="modal">
+    <div class="modalbox" style="width:880px">
+      <button class="modalclose" data-close="slidesModal">×</button>
+      <h2>Переход к слайду</h2>
+      <div class="slide-grid" id="slideGrid"></div>
+    </div>
+  </div>
+
+  <div id="solModal" class="modal">
+    <div class="modalbox" style="width:760px">
+      <button class="modalclose" data-close="solModal">×</button>
+      <h2 id="solModalTitle">Решение</h2>
+      <div id="solModalBody" class="sol-modal-body"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+(function(){
+'use strict';
+
+const stage = document.getElementById('stage');
+let slides = [];
+let cur = 0;
+
+function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+const TASKS = [
+  {
+    id:'t1', type:'noparam', num:1,
+    title:'Задача № 1: без параметра (and)',
+    code:`x = int(input())\ny = int(input())\nif x < 25 and y <= 20:\n    print("ДА")\nelse:\n    print("НЕТ")`,
+    pairs:[[15,25],[10,15],[20,20],[25,10],[10,30],[25,20],[20,30],[15,20],[20,15],[30,10]],
+    coord1:'x', coord2:'y',
+    cond1Label:'x < 25', cond1Check:p=>p[0]<25,
+    cond2Label:'y ≤ 20', cond2Check:p=>p[1]<=20,
+    mode:'AND',
+    yesWord:'ДА', noWord:'НЕТ',
+    question:'Сколько было запусков, при которых программа напечатала «ДА»?',
+    answer:4,
+    solutionNote:'Отбираем пары, где одновременно x < 25 и y ≤ 20. Таких пар 4.'
+  },
+  {
+    id:'t2', type:'noparam', num:2,
+    title:'Задача № 2: без параметра (or)',
+    code:`x = int(input())\ny = int(input())\nif x > 30 or y > 40:\n    print("ДА")\nelse:\n    print("НЕТ")`,
+    pairs:[[30,30],[50,45],[40,30],[45,40],[30,35],[50,55],[40,50],[30,40],[40,55],[30,35]],
+    coord1:'x', coord2:'y',
+    cond1Label:'x > 30', cond1Check:p=>p[0]>30,
+    cond2Label:'y > 40', cond2Check:p=>p[1]>40,
+    mode:'OR',
+    yesWord:'ДА', noWord:'НЕТ',
+    question:'Сколько было запусков, при которых программа напечатала «ДА»?',
+    answer:6,
+    solutionNote:'Отбираем пары, где x > 30 или y > 40. Таких пар 6.'
+  },
+  {
+    id:'t3', type:'param', num:3,
+    title:'Задача № 3: с параметром (and)',
+    code:`s = int(input())\nt = int(input())\nA = int(input())\nif s < A and t < 5:\n    print("ДА")\nelse:\n    print("НЕТ")`,
+    pairs:[[10,15],[-6,-3],[11,5],[8,-8],[4,-11],[12,5],[-11,-8],[15,0],[10,7]],
+    coord1:'s', coord2:'t',
+    mode:'AND',
+    fixedLabel:'t < 5', fixedCheck:p=>p[1]<5,
+    varLabel:'s < A', varValue:p=>p[0], varOp:'<',
+    targetKind:'no', targetCount:5,
+    ask:'count',
+    sliderMin:-15, sliderMax:20,
+    yesWord:'ДА', noWord:'НЕТ',
+    question:'Сколько существует целых значений параметра А, при котором для указанных входных данных программа напечатает «НЕТ» 5 раз.',
+    filterNote:'пары с t ≥ 5 всегда НЕТ (4 пары). Остальные зависят от s < A.'
+  },
+  {
+    id:'t4', type:'param', num:4,
+    title:'Задача № 4: с параметром (or)',
+    code:`s = int(input())\nt = int(input())\nA = int(input())\nif s < A or t > 12:\n    print("ДА")\nelse:\n    print("НЕТ")`,
+    pairs:[[16,12],[-8,-10],[18,2],[5,-5],[1,-9],[10,9],[-10,-2],[14,1],[20,5]],
+    coord1:'s', coord2:'t',
+    mode:'OR',
+    fixedLabel:'t > 12', fixedCheck:p=>p[1]>12,
+    varLabel:'s < A', varValue:p=>p[0], varOp:'<',
+    targetKind:'no', targetCount:3,
+    ask:'min',
+    sliderMin:-15, sliderMax:20,
+    yesWord:'ДА', noWord:'НЕТ',
+    question:'Укажите минимальное целое значение параметра А, при котором для указанных входных данных программа напечатает «НЕТ» 3 раза.',
+    filterNote:'t > 12 нет ни в одной паре, поэтому все пары зависят от s < A.'
+  },
+  {
+    id:'t5', type:'param', num:5,
+    title:'Задача № 5: с параметром (or)',
+    code:`s = int(input())\nt = int(input())\nA = int(input())\nif s < A or t > 10:\n    print("ДА")\nelse:\n    print("НЕТ")`,
+    pairs:[[16,12],[-8,-10],[18,2],[5,-5],[1,-9],[10,9],[-10,-2],[14,1],[20,5]],
+    coord1:'s', coord2:'t',
+    mode:'OR',
+    fixedLabel:'t > 10', fixedCheck:p=>p[1]>10,
+    varLabel:'s < A', varValue:p=>p[0], varOp:'<',
+    targetKind:'no', targetCount:4,
+    ask:'max',
+    sliderMin:-15, sliderMax:20,
+    yesWord:'ДА', noWord:'НЕТ',
+    question:'Укажите максимальное целое значение параметра А, при котором для указанных входных данных программа напечатает «НЕТ» 4 раза.',
+    filterNote:'пара (16,12) с t > 10 всегда ДА; остальные зависят от s < A.'
+  },
+  {
+    id:'t6', type:'param', num:6,
+    title:'Задача № 6: с параметром (or)',
+    code:`s = int(input())\nt = int(input())\nA = int(input())\nif (s > 10) or (t > A):\n    print("YES")\nelse:\n    print("NO")`,
+    pairs:[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],
+    coord1:'s', coord2:'t',
+    mode:'OR',
+    fixedLabel:'s > 10', fixedCheck:p=>p[0]>10,
+    varLabel:'t > A', varValue:p=>p[1], varOp:'>',
+    targetKind:'no', targetCount:3,
+    ask:'count',
+    sliderMin:-15, sliderMax:20,
+    yesWord:'YES', noWord:'NO',
+    question:'Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «NO» три раза.',
+    filterNote:'пары с s > 10 всегда YES (2 пары); остальные зависят от t > A.'
+  },
+  {
+    id:'t7', type:'param', num:7,
+    title:'Задача № 7: с параметром (or)',
+    code:`s = int(input())\nt = int(input())\nA = int(input())\nif (s > A) or (t > 12):\n    print("YES")\nelse:\n    print("NO")`,
+    pairs:[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],
+    coord1:'s', coord2:'t',
+    mode:'OR',
+    fixedLabel:'t > 12', fixedCheck:p=>p[1]>12,
+    varLabel:'s > A', varValue:p=>p[0], varOp:'>',
+    targetKind:'yes', targetCount:4,
+    ask:'min',
+    sliderMin:-15, sliderMax:20,
+    yesWord:'YES', noWord:'NO',
+    question:'Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» четыре раза.',
+    filterNote:'пара (1,13) с t > 12 всегда YES; остальные зависят от s > A.'
+  }
+];
+
+function isVariable(task,p){
+  return task.mode==='AND' ? task.fixedCheck(p) : !task.fixedCheck(p);
+}
+function varOk(task,p,A){
+  const v = task.varValue(p);
+  return task.varOp==='<' ? v < A : v > A;
+}
+function yesAt(task,A){
+  let yes=0;
+  for(const p of task.pairs){
+    const fixed = task.fixedCheck(p);
+    const vok = varOk(task,p,A);
+    if(task.mode==='AND'){
+      if(fixed && vok) yes++;
+    }else{
+      if(fixed || vok) yes++;
+    }
+  }
+  return yes;
+}
+function noAt(task,A){ return task.pairs.length - yesAt(task,A); }
+function targetMet(task,A){
+  if(task.targetKind==='no') return noAt(task,A)===task.targetCount;
+  return yesAt(task,A)===task.targetCount;
+}
+function computeSolutions(task){
+  const sols=[];
+  for(let A=-100; A<=100; A++){
+    if(targetMet(task,A)) sols.push(A);
+  }
+  return sols;
+}
+function getAnswer(task, sols){
+  if(!sols.length) return '—';
+  if(task.ask==='min') return sols[0];
+  if(task.ask==='max') return sols[sols.length-1];
+  return sols.length;
+}
+
+function drawNumberLine(svg, task, A, solutions){
+  const min = task.sliderMin, max = task.sliderMax;
+  const W=460, H=90, padL=30, padR=10, y=58;
+  const x = v => padL + (v-min)/(max-min)*(W-padL-padR);
+  let html = '';
+
+  if(solutions.length){
+    const sMin=solutions[0], sMax=solutions[solutions.length-1];
+    const rx = x(sMin)-3;
+    const rw = Math.max(6, x(sMax)-x(sMin)+6);
+    html += `<rect x="${rx}" y="46" width="${rw}" height="24" rx="4"
+      fill="rgba(20,130,80,.18)" stroke="#148250" stroke-width="1.5"/>`;
+  }
+  html += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#94a3b8" stroke-width="2"/>`;
+
+  for(let v=Math.ceil(min/5)*5; v<=max; v+=5){
+    const xx=x(v);
+    html += `<line x1="${xx}" y1="${y-3}" x2="${xx}" y2="${y+3}" stroke="#94a3b8" stroke-width="1"/>`;
+    html += `<text x="${xx}" y="${y+13}" text-anchor="middle" font-size="8.5" fill="#64748b">${v}</text>`;
+  }
+
+  const vals = [...new Set(
+    task.pairs.filter(p=>isVariable(task,p)).map(p=>task.varValue(p))
+  )].sort((a,b)=>a-b);
+
+  vals.forEach(v=>{
+    if(v < min || v > max) return;
+    const xx=x(v);
+    html += `<circle cx="${xx}" cy="${y}" r="4" fill="#0876b2" stroke="#fff" stroke-width="1.5"/>`;
+    html += `<text x="${xx}" y="${y-7}" text-anchor="middle" font-size="9" font-weight="700" fill="#173d60">${v}</text>`;
+  });
+
+  const xA = x(A);
+  html += `<line x1="${xA}" y1="22" x2="${xA}" y2="${y+14}" stroke="#ea580c" stroke-width="2" stroke-dasharray="4 3"/>`;
+  html += `<polygon points="${xA-5},22 ${xA+5},22 ${xA},31" fill="#ea580c"/>`;
+  html += `<rect x="${xA-24}" y="4" width="48" height="16" rx="4" fill="#ea580c"/>`;
+  html += `<text x="${xA}" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">A = ${A}</text>`;
+
+  svg.innerHTML = html;
+}
+
+function renderTaskFilter(task, container, prefix){
+  prefix = prefix || task.id;
+
+  if(task.type !== 'param'){
+    const yesWord = task.yesWord, noWord = task.noWord;
+    const yesPairs = task.pairs.filter(p=>{
+      const c1 = task.cond1Check(p), c2 = task.cond2Check(p);
+      return task.mode==='AND' ? (c1 && c2) : (c1 || c2);
+    });
+    const noPairs = task.pairs.filter(p=>{
+      const c1 = task.cond1Check(p), c2 = task.cond2Check(p);
+      return task.mode==='AND' ? !(c1 && c2) : !(c1 || c2);
+    });
+
+    container.innerHTML = `
+      <div class="callout">
+        <b>Фильтр:</b> отбираем пары, где выполняется условие
+        <b>${task.cond1Label}</b> ${task.mode==='AND'?'И':'ИЛИ'} <b>${task.cond2Label}</b>.
+      </div>
+      <div class="two-col">
+        <div class="tile" style="padding:7px">
+          <b style="color:var(--navy);font-size:11px">Пары, дающие «${yesWord}»: ${yesPairs.length}</b>
+          <div class="chip-list" style="margin-top:3px">
+            ${yesPairs.length ? yesPairs.map(p=>`<div class="chip chip-yes"><span>(${p[0]}, ${p[1]})</span><span class="chip-res">${yesWord}</span></div>`).join('') : '<div style="font-size:10.5px;color:#94a3b8">— нет —</div>'}
+          </div>
+        </div>
+        <div class="tile" style="padding:7px">
+          <b style="color:var(--navy);font-size:11px">Пары, дающие «${noWord}»: ${noPairs.length}</b>
+          <div class="chip-list" style="margin-top:3px">
+            ${noPairs.length ? noPairs.map(p=>`<div class="chip chip-no"><span>(${p[0]}, ${p[1]})</span><span class="chip-res">${noWord}</span></div>`).join('') : '<div style="font-size:10.5px;color:#94a3b8">— нет —</div>'}
+          </div>
+        </div>
+      </div>
+      <div class="status-box">Итог «${yesWord}»: <b>${yesPairs.length}</b> · Ответ: <b>${yesPairs.length}</b></div>
+      <div class="hint">${task.solutionNote}</div>
+    `;
+    return;
+  }
+
+  const id = prefix;
+  const yesWord = task.yesWord, noWord = task.noWord;
+  const fixedPairs = task.pairs.filter(p=>task.fixedCheck(p));
+  const varPairs = task.pairs.filter(p=>isVariable(task,p));
+  const sols = computeSolutions(task);
+
+  container.innerHTML = `
+    <div class="callout"><b>Фильтр:</b> ${task.filterNote}</div>
+    <div class="slider-row">
+      <span>A = <b id="aval-${id}">${task.sliderMin}</b></span>
+      <input type="range" id="slider-${id}" min="${task.sliderMin}" max="${task.sliderMax}" step="1" value="${task.sliderMin}">
+    </div>
+    <svg class="nl-svg" id="nl-${id}" viewBox="0 0 460 90"></svg>
+    <div class="two-col" style="margin-top:2px">
+      <div>
+        <div style="font-size:10px;font-weight:700;color:#517388;margin-bottom:2px">Пары с ${task.fixedLabel} — всегда ${noWord}: ${fixedPairs.length} шт.</div>
+        <div class="chip-list">
+          ${fixedPairs.map((p,i)=>`<div class="chip chip-fixed">
+            <span class="chip-idx">№${i+1}</span>
+            <span>(${p[0]}, ${p[1]})</span>
+            <span class="chip-res">${noWord}</span>
+          </div>`).join('') || '<div style="font-size:10px;color:#94a3b8">— нет —</div>'}
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;color:#517388;margin-bottom:2px">Переменные пары (${varPairs.length} шт.)</div>
+        <div class="chip-list" id="varlist-${id}"></div>
+      </div>
+    </div>
+    <div class="status-box" id="status-${id}"></div>
+    <div class="hint">
+      <b>Подходящие A:</b> ${sols.length ? sols[0]+' … '+sols[sols.length-1] : '—'}
+      · <b>Ответ:</b> ${getAnswer(task,sols)}
+    </div>
+  `;
+
+  const slider = container.querySelector('#slider-'+id);
+  function update(){
+    const A = +slider.value;
+    container.querySelector('#aval-'+id).textContent = A;
+    drawNumberLine(container.querySelector('#nl-'+id), task, A, sols);
+
+    let varHtml = '', varYes = 0;
+    varPairs.forEach((p,i)=>{
+      const ok = varOk(task,p,A);
+      if(ok) varYes++;
+      varHtml += `<div class="chip ${ok?'chip-yes':'chip-no'}">
+        <span class="chip-idx">№${i+1}</span>
+        <span>(${p[0]}, ${p[1]})</span>
+        <span class="chip-res">${ok?'✓ '+yesWord:'✗ '+noWord}</span>
+      </div>`;
+    });
+    container.querySelector('#varlist-'+id).innerHTML = varHtml;
+
+    const fixedCount = fixedPairs.length;
+    const yes = task.mode==='AND' ? varYes : (fixedCount + varYes);
+    const no = task.pairs.length - yes;
+    const met = task.targetKind==='no' ? (no===task.targetCount) : (yes===task.targetCount);
+
+    const status = container.querySelector('#status-'+id);
+    status.className = 'status-box ' + (met?'ok':'no');
+    status.innerHTML = `A = <b>${A}</b> → «${yesWord}»: <b>${yes}</b>, «${noWord}»: <b>${no}</b>
+      · переменных «${yesWord}»: <b>${varYes}</b> ${met?'✅ цель':'✗'}`;
+  }
+  slider.addEventListener('input', update);
+  update();
+}
+
+const analysisContainer = document.getElementById('analysisSlides');
+TASKS.forEach(task=>{
+  const sec = document.createElement('section');
+  sec.className = 'slide';
+  sec.innerHTML = `
+    <h1>${task.title}</h1>
+    <div class="task-setup">
+      <div class="code-box">${escapeHtml(task.code)}</div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div class="task-question">${task.question}</div>
+        <div class="pair-list">${task.pairs.map(p=>`<span class="pair-chip">(${p[0]}, ${p[1]})</span>`).join('')}</div>
+      </div>
+    </div>
+    <div class="content" id="taskContent-${task.id}"></div>
+    <div class="sub">${task.type==='param' ? 'Метод: фильтр + числовая прямая' : 'Метод: фильтр пар'}</div>
+  `;
+  analysisContainer.appendChild(sec);
+});
+TASKS.forEach(task=>{
+  const container = document.getElementById('taskContent-'+task.id);
+  renderTaskFilter(task, container, task.id);
+});
+
+(function(){
+  const task = TASKS.find(t=>t.id==='t3');
+  const container = document.getElementById('demoM1');
+  if(!container) return;
+  const id = 'demo1';
+  container.innerHTML = `
+    <div class="slider-row">
+      <span>A = <b id="${id}aval">${task.sliderMin}</b></span>
+      <input type="range" id="${id}slider" min="${task.sliderMin}" max="${task.sliderMax}" step="1" value="${task.sliderMin}">
+      <button class="btn-small dark" id="${id}scan">▶ Автосканирование</button>
+    </div>
+    <table class="task-table">
+      <thead><tr><th>№</th><th>s</th><th>t</th><th>${task.fixedLabel}</th><th>${task.varLabel}</th><th>Результат</th></tr></thead>
+      <tbody id="${id}tbody"></tbody>
+    </table>
+    <div class="status-box" id="${id}status"></div>
+  `;
+  const slider = document.getElementById(id+'slider');
+  const aval = document.getElementById(id+'aval');
+  const tbody = document.getElementById(id+'tbody');
+  const status = document.getElementById(id+'status');
+  const scanBtn = document.getElementById(id+'scan');
+  let A = task.sliderMin;
+  let timer = null;
+
+  function update(){
+    aval.textContent = A;
+    let html='', yes=0;
+    task.pairs.forEach((p,i)=>{
+      const fixedOk = task.fixedCheck(p);
+      const vok = varOk(task,p,A);
+      const res = task.mode==='AND' ? (fixedOk && vok) : (fixedOk || vok);
+      if(res) yes++;
+      html += `<tr class="${res?'row-yes':''}">
+        <td>${i+1}</td><td><b>${p[0]}</b></td><td><b>${p[1]}</b></td>
+        <td class="${fixedOk?'ok':'no'}">${fixedOk?'✓':'✗'}</td>
+        <td class="${vok?'ok':'no'}">${vok?'✓':'✗'}</td>
+        <td><span class="badge ${res?'badge-yes':'badge-no'}">${res?task.yesWord:task.noWord}</span></td>
+      </tr>`;
+    });
+    tbody.innerHTML = html;
+    const no = task.pairs.length - yes;
+    const met = task.targetKind==='no' ? (no===task.targetCount) : (yes===task.targetCount);
+    status.className = 'status-box ' + (met?'ok':'no');
+    status.innerHTML = `A = <b>${A}</b> → «${task.yesWord}»: <b>${yes}</b>, «${task.noWord}»: <b>${no}</b> ${met?'✅ цель':'✗'}`;
+  }
+
+  slider.addEventListener('input', ()=>{
+    A = +slider.value;
+    if(timer){ clearInterval(timer); timer=null; scanBtn.textContent='▶ Автосканирование'; }
+    update();
+  });
+  scanBtn.addEventListener('click', ()=>{
+    if(timer){ clearInterval(timer); timer=null; scanBtn.textContent='▶ Автосканирование'; return; }
+    if(A >= task.sliderMax) A = task.sliderMin;
+    scanBtn.textContent = '⏸ Пауза';
+    update();
+    timer = setInterval(()=>{
+      if(A >= task.sliderMax){ clearInterval(timer); timer=null; scanBtn.textContent='▶ Автосканирование'; return; }
+      A++; slider.value = A; update();
+    }, 160);
+  });
+  update();
+})();
+
+(function(){
+  const task = TASKS.find(t=>t.id==='t3');
+  const container = document.getElementById('demoM2');
+  if(!container) return;
+  renderTaskFilter(task, container, 'demo2');
+})();
+
+(function(){
+  const task = TASKS.find(t=>t.id==='t3');
+  const container = document.getElementById('demoM3');
+  if(!container) return;
+
+  const minA = -15, maxA = 20;
+  const sols = computeSolutions(task);
+  const id = 'demo3';
+
+  container.innerHTML = `
+    <div style="font-size:10px;color:#517388;margin-bottom:2px">Перебор A от ${minA} до ${maxA}. Клик по ячейке — выбрать A. Зелёные — подходящие.</div>
+    <div id="${id}grid" class="brute-grid"></div>
+    <div class="status-box" id="${id}status"></div>
+    <table class="task-table" style="margin-top:4px">
+      <thead><tr><th>№</th><th>Пара (s,t)</th><th>${task.fixedLabel}</th><th>${task.varLabel}</th><th>Результат</th></tr></thead>
+      <tbody id="${id}pairs"></tbody>
+    </table>
+  `;
+
+  const grid = document.getElementById(id+'grid');
+  const status = document.getElementById(id+'status');
+  const pairsBox = document.getElementById(id+'pairs');
+  let A = minA;
+
+  function render(){
+    let html = '';
+    for(let a=minA; a<=maxA; a++){
+      const yes = yesAt(task,a), no = task.pairs.length - yes;
+      const ok = task.targetKind==='no' ? (no===task.targetCount) : (yes===task.targetCount);
+      html += `<button type="button" class="cell${ok?' cell-ok':''}${a===A?' cell-current':''}" data-a="${a}">
+        <span class="cell-a">A=${a}</span>
+        <span class="cell-net">${task.noWord}:${no}</span>
+      </button>`;
+    }
+    grid.innerHTML = html;
+    grid.querySelectorAll('.cell').forEach(btn=>{
+      btn.addEventListener('click', ()=>{ A = +btn.dataset.a; render(); });
+    });
+
+    let phtml = '';
+    let yes = 0;
+    task.pairs.forEach((p,i)=>{
+      const fixedOk = task.fixedCheck(p);
+      const vok = varOk(task,p,A);
+      const res = task.mode==='AND' ? (fixedOk && vok) : (fixedOk || vok);
+      if(res) yes++;
+      phtml += `<tr class="${res?'row-yes':''}">
+        <td>${i+1}</td><td>(${p[0]}, ${p[1]})</td>
+        <td class="${fixedOk?'ok':'no'}">${fixedOk?'✓':'✗'}</td>
+        <td class="${vok?'ok':'no'}">${vok?'✓':'✗'}</td>
+        <td><span class="badge ${res?'badge-yes':'badge-no'}">${res?task.yesWord:task.noWord}</span></td>
+      </tr>`;
+    });
+    pairsBox.innerHTML = phtml;
+
+    const no = task.pairs.length - yes;
+    const met = task.targetKind==='no' ? (no===task.targetCount) : (yes===task.targetCount);
+    status.className = 'status-box ' + (met?'ok':'no');
+    status.innerHTML = `A = <b>${A}</b> → «${task.yesWord}»: <b>${yes}</b>, «${task.noWord}»: <b>${no}</b>
+      · Подходящие A: <b>${sols.length?sols[0]+' … '+sols[sols.length-1]:'—'}</b> (${sols.length} шт.) · Ответ: <b>${getAnswer(task,sols)}</b>`;
+  }
+  render();
+})();
+
+(function(){
+  const task = TASKS.find(t=>t.id==='t3');
+  const container = document.getElementById('demoM4');
+  if(!container) return;
+  const sols = computeSolutions(task);
+  const varPairs = task.pairs.filter(p=>isVariable(task,p));
+  const uniqueVals = [...new Set(varPairs.map(p=>task.varValue(p)))].sort((a,b)=>a-b);
+  const minV = uniqueVals[0], maxV = uniqueVals[uniqueVals.length-1];
+  const bounds = [minV-1, ...uniqueVals, maxV+1];
+  const intervals = [];
+  for(let i=0;i<bounds.length-1;i++){
+    const from = bounds[i], to = bounds[i+1]-1;
+    if(from > to) continue;
+    intervals.push({from, to});
+  }
+
+  let html = `<table class="task-table">
+    <thead><tr><th>A</th><th>Какие s дают «${task.yesWord}»</th><th>${task.yesWord}</th><th>${task.noWord}</th><th>Подходит?</th></tr></thead><tbody>`;
+  intervals.forEach(it=>{
+    const A = it.from;
+    const yes = yesAt(task, A);
+    const no = task.pairs.length - yes;
+    const met = task.targetKind==='no' ? (no===task.targetCount) : (yes===task.targetCount);
+    const label = it.from===it.to ? `A = ${it.from}` : `${it.from} ≤ A ≤ ${it.to}`;
+    const satisfiedVals = uniqueVals.filter(v=>{
+      const p = varPairs.find(x=>task.varValue(x)===v);
+      return p ? varOk(task,p,A) : false;
+    });
+    html += `<tr class="${met?'row-yes':''}">
+      <td><b>${label}</b></td>
+      <td>${satisfiedVals.length?satisfiedVals.join(', '):'—'}</td>
+      <td>${yes}</td>
+      <td>${no}</td>
+      <td>${met?'<span class="badge badge-yes">✅ да</span>':'<span class="badge badge-no">нет</span>'}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>
+    <div class="status-box">Подходящие A: <b>${sols.length?sols[0]+' … '+sols[sols.length-1]:'—'}</b> · Всего: <b>${sols.length}</b> · Ответ: <b>${getAnswer(task,sols)}</b></div>`;
+  container.innerHTML = html;
+})();
+
+(function(){
+  const task = TASKS.find(t=>t.id==='t3');
+  const container = document.getElementById('demoM5');
+  if(!container) return;
+  const py = `pairs = [${task.pairs.map(p=>`(${p[0]}, ${p[1]})`).join(', ')}]
+
+def check(A):
+    count = 0
+    for s, t in pairs:
+        if s < A and t < 5:
+            count += 1
+    return count
+
+solutions = []
+for A in range(-100, 100):
+    yes = check(A)
+    no = len(pairs) - yes
+    if no == ${task.targetCount}:
+        solutions.append(A)
+
+print(len(solutions), solutions)
+# → ${task.answer}`;
+  container.innerHTML = `
+    <div class="code-box">${escapeHtml(py)}</div>
+    <div class="hint">Программа перебирает A от −100 до 100 и оставляет только те, при которых «${task.noWord}» = ${task.targetCount}. Ответ: <b>${task.answer}</b>.</div>
+  `;
+})();
+
+let selfNoParam = [];
+let selfParam = [];
+
+function genNoParamTask(kind){
+  for(let attempt=0; attempt<200; attempt++){
+    const N = 8;
+    const pairs = [];
+    for(let i=0;i<N;i++) pairs.push([randInt(0,40), randInt(0,40)]);
+    const X0 = randInt(10,30);
+    const Y0 = randInt(10,30);
+    const evalYes = kind==='AND'
+      ? p => p[0] < X0 && p[1] <= Y0
+      : p => p[0] > X0 || p[1] > Y0;
+    let yes = 0;
+    pairs.forEach(p=>{ if(evalYes(p)) yes++; });
+    if(yes>0 && yes<N){
+      const code = kind==='AND'
+        ? `x = int(input())\ny = int(input())\nif x < ${X0} and y <= ${Y0}:\n    print("ДА")\nelse:\n    print("НЕТ")`
+        : `x = int(input())\ny = int(input())\nif x > ${X0} or y > ${Y0}:\n    print("ДА")\nelse:\n    print("НЕТ")`;
+      return {
+        kind, pairs, X0, Y0, evalYes, answer: yes,
+        code,
+        question: 'Сколько раз программа напечатает «ДА»?',
+        solutionNote: kind==='AND'
+          ? `Проверяем условие x < ${X0} И y ≤ ${Y0}.`
+          : `Проверяем условие x > ${X0} ИЛИ y > ${Y0}.`
+      };
+    }
+  }
+  return genNoParamTask(kind);
+}
+
+function genParamTask(kind){
+  const WORDS = [
+    {yes:'ДА', no:'НЕТ'},
+    {yes:'YES', no:'NO'},
+    {yes:'TRUE', no:'FALSE'}
+  ];
+  const OPS = ['<','>','<=','>='];
+  const ASKS = ['count','min','max'];
+
+  for(let attempt=0; attempt<600; attempt++){
+    const N = 8;
+    const pairs = [];
+    for(let i=0;i<N;i++) pairs.push([randInt(-15,25), randInt(-10,15)]);
+
+    const w = WORDS[randInt(0, WORDS.length-1)];
+    const yesWord = w.yes, noWord = w.no;
+
+    const varOp = OPS[randInt(0, OPS.length-1)];
+    const varLabel = `s ${varOp} A`;
+    const varOk = (s, A) => {
+      if(varOp === '<')  return s <  A;
+      if(varOp === '>')  return s >  A;
+      if(varOp === '<=') return s <= A;
+      return s >= A;
+    };
+
+    const threshold = randInt(-5, 15);
+    const fixedOp = Math.random() < 0.5 ? '<' : '>';
+    const fixedLabel = `t ${fixedOp} ${threshold}`;
+    const fixed = p => fixedOp === '<' ? p[1] < threshold : p[1] > threshold;
+
+    const ask = ASKS[randInt(0, ASKS.length-1)];
+    const targetYes = Math.random() < 0.5;
+    const targetWord = targetYes ? yesWord : noWord;
+
+    const isAnd = kind === 'AND';
+    const activeCount = isAnd ? pairs.filter(fixed).length : pairs.filter(p=>!fixed(p)).length;
+    if(activeCount === 0) continue;
+
+    const fixedCount = pairs.filter(fixed).length;
+    const nonFixed = N - fixedCount;
+
+    const yesAtA = A => pairs.reduce((s,p)=>{
+      const f = fixed(p);
+      const v = varOk(p[0], A);
+      return s + ((isAnd ? (f && v) : (f || v)) ? 1 : 0);
+    }, 0);
+
+    const maxTarget = targetYes
+      ? (isAnd ? activeCount : N)
+      : (isAnd ? (N - activeCount) : nonFixed);
+    if(maxTarget === 0) continue;
+    const K = randInt(1, maxTarget);
+
+    const metAt = A => {
+      const yes = yesAtA(A);
+      const no = N - yes;
+      return targetYes ? (yes === K) : (no === K);
+    };
+
+    const sols = [];
+    for(let A=-200; A<=200; A++) if(metAt(A)) sols.push(A);
+    if(!sols.length) continue;
+
+    let answer;
+    if(ask === 'min'){
+      answer = sols[0];
+      if(metAt(answer-1)) continue;
+    } else if(ask === 'max'){
+      answer = sols[sols.length-1];
+      if(metAt(answer+1)) continue;
+    } else {
+      answer = sols.length;
+    }
+
+    let question;
+    if(ask === 'count'){
+      question = `Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «${targetWord}» ровно ${K} раз.`;
+    } else if(ask === 'min'){
+      question = `Укажите минимальное целое значение параметра A, при котором для указанных входных данных программа напечатает «${targetWord}» ровно ${K} раз.`;
+    } else {
+      question = `Укажите максимальное целое значение параметра A, при котором для указанных входных данных программа напечатает «${targetWord}» ровно ${K} раз.`;
+    }
+
+    const code = isAnd
+      ? `s = int(input())\nt = int(input())\nA = int(input())\nif s ${varOp} A and t ${fixedOp} ${threshold}:\n    print("${yesWord}")\nelse:\n    print("${noWord}")`
+      : `s = int(input())\nt = int(input())\nA = int(input())\nif s ${varOp} A or t ${fixedOp} ${threshold}:\n    print("${yesWord}")\nelse:\n    print("${noWord}")`;
+
+    const solutionNote = isAnd
+      ? `После фильтра: пары с ${fixedLabel} (${fixedCount} шт.). «${yesWord}» = число s ${varOp} A среди них. Нужно ${K} «${targetWord}». Подходящие A: ${sols[0]} … ${sols[sols.length-1]}.`
+      : `Пары с ${fixedLabel} всегда «${yesWord}» (${fixedCount} шт.). Для остальных «${noWord}» при s ${varOp} A — ложно. Нужно ${K} «${targetWord}». Подходящие A: ${sols[0]} … ${sols[sols.length-1]}.`;
+
+    return {
+      kind, pairs, fixed, fixedLabel, threshold, fixedOp,
+      varOp, varLabel, ask,
+      yesWord, noWord, targetYes, targetWord,
+      targetK: K,
+      answer,
+      code, question, solutionNote
+    };
+  }
+  return genParamTask(kind);
+}
+
+function renderSelfNoParam(){
+  const grid = document.getElementById('selfNoParamGrid');
+  if(!grid) return;
+  grid.innerHTML = selfNoParam.map((task, idx)=>{
+    const title = idx===0 ? 'Задача A · И (and)' : 'Задача B · ИЛИ (or)';
+    const chips = task.pairs.map(p=>`<span class="pair-chip">(${p[0]}, ${p[1]})</span>`).join('');
+    return `<div class="quiz-card">
+      <div class="card-title">${title}</div>
+      <div class="code-box" style="font-size:10px">${escapeHtml(task.code)}</div>
+      <div class="pair-list">${chips}</div>
+      <div style="font-size:11px;font-weight:700;color:var(--navy)">${task.question}</div>
+      <div class="answer-row">
+        <label>Ответ:</label>
+        <input type="number" id="npAns${idx}">
+        <button class="btn-small" onclick="checkSelf('np',${idx})">Проверить</button>
+        <button class="btn-small alt" onclick="showSelfSolution('np',${idx})">Решение</button>
+      </div>
+      <div class="feedback" id="npFb${idx}"></div>
+    </div>`;
+  }).join('');
+}
+
+function renderSelfParam(){
+  const grid = document.getElementById('selfParamGrid');
+  if(!grid) return;
+  grid.innerHTML = selfParam.map((task, idx)=>{
+    const title = idx===0
+      ? 'Задача A · с параметром (and)'
+      : 'Задача B · с параметром (or)';
+    const chips = task.pairs.map(p=>`<span class="pair-chip">(${p[0]}, ${p[1]})</span>`).join('');
+    return `<div class="quiz-card">
+      <div class="card-title">${title}</div>
+      <div class="code-box" style="font-size:10px">${escapeHtml(task.code)}</div>
+      <div class="pair-list">${chips}</div>
+      <div style="font-size:11px;font-weight:700;color:var(--navy)">${task.question}</div>
+      <div class="answer-row">
+        <label>Ответ:</label>
+        <input type="number" id="spAns${idx}">
+        <button class="btn-small" onclick="checkSelf('sp',${idx})">Проверить</button>
+        <button class="btn-small alt" onclick="showSelfSolution('sp',${idx})">Решение</button>
+      </div>
+      <div class="feedback" id="spFb${idx}"></div>
+    </div>`;
+  }).join('');
+}
+
+function newNoParamTasks(){ selfNoParam = [genNoParamTask('AND'), genNoParamTask('OR')]; renderSelfNoParam(); }
+function newParamTasks(){ selfParam = [genParamTask('AND'), genParamTask('OR')]; renderSelfParam(); }
+
+function checkSelf(type, idx){
+  const task = type==='np' ? selfNoParam[idx] : selfParam[idx];
+  const input = document.getElementById(type+'Ans'+idx);
+  const fb = document.getElementById(type+'Fb'+idx);
+  const val = parseInt(input.value);
+  if(isNaN(val)){ fb.className='feedback no'; fb.textContent='Введи целое число.'; return; }
+  if(val === task.answer){ fb.className='feedback ok'; fb.innerHTML='✅ Верно!'; }
+  else{ fb.className='feedback no'; fb.innerHTML='❌ Неверно. Нажми «Решение».'; }
+}
+
+function showSelfSolution(type, idx){
+  const task = type==='np' ? selfNoParam[idx] : selfParam[idx];
+  const titleEl = document.getElementById('solModalTitle');
+  const bodyEl = document.getElementById('solModalBody');
+
+  if(type==='np'){
+    titleEl.textContent = 'Решение · без параметра';
+    const yesPairs = [], noPairs = [];
+    task.pairs.forEach(p=>{ (task.evalYes(p)?yesPairs:noPairs).push(p); });
+    let html = `<div class="sol-step"><b>Условие:</b> ${task.solutionNote}</div>`;
+    html += `<div class="sol-step ok"><b>«ДА» (${yesPairs.length}):</b> ${yesPairs.map(p=>`(${p[0]}, ${p[1]})`).join(', ') || '—'}</div>`;
+    html += `<div class="sol-step no"><b>«НЕТ» (${noPairs.length}):</b> ${noPairs.map(p=>`(${p[0]}, ${p[1]})`).join(', ') || '—'}</div>`;
+    html += `<div class="sol-step"><b>Ответ: ${task.answer}</b></div>`;
+    bodyEl.innerHTML = html;
+    document.getElementById('solModal').classList.add('open');
+    return;
+  }
+
+  const yesWord = task.yesWord, noWord = task.noWord;
+  const isAnd = task.kind === 'AND';
+  const fixed = task.fixed;
+  const varOk = (s, A) => {
+    if(task.varOp === '<')  return s <  A;
+    if(task.varOp === '>')  return s >  A;
+    if(task.varOp === '<=') return s <= A;
+    return s >= A;
+  };
+
+  const activePairs = isAnd ? task.pairs.filter(fixed) : task.pairs.filter(p=>!fixed(p));
+  const passivePairs = task.pairs.filter(p => !activePairs.includes(p));
+  const varValues = [...new Set(activePairs.map(p=>p[0]))].sort((a,b)=>a-b);
+
+  const K = task.targetK;
+  const targetYes = task.targetYes;
+  const recalc = [];
+  for(let A=-200; A<=200; A++){
+    const yes = task.pairs.reduce((s,p)=>{
+      const f = fixed(p);
+      const v = varOk(p[0], A);
+      return s + ((isAnd ? (f && v) : (f || v)) ? 1 : 0);
+    }, 0);
+    const no = task.pairs.length - yes;
+    const met = targetYes ? (yes === K) : (no === K);
+    if(met) recalc.push(A);
+  }
+  const answer = recalc.length
+    ? (task.ask === 'min' ? recalc[0] : task.ask === 'max' ? recalc[recalc.length-1] : recalc.length)
+    : task.answer;
+
+  let html = '';
+
+  html += `<div class="sol-step"><b>1. Отбор пар.</b><br>`;
+  html += `Фиксированное условие: <b>${task.fixedLabel}</b>.<br>`;
+  html += `Пары, <b>не зависящие от A</b> (${passivePairs.length}): `;
+  html += passivePairs.length ? passivePairs.map(p=>`(${p[0]}, ${p[1]})`).join(', ') : '—';
+  html += `<br>Пары, <b>зависящие от A</b> (${activePairs.length}): `;
+  html += activePairs.length ? activePairs.map(p=>`(${p[0]}, ${p[1]})`).join(', ') : '—';
+  html += `</div>`;
+
+  const minV = varValues.length ? varValues[0] : -10;
+  const maxV = varValues.length ? varValues[varValues.length-1] : 10;
+  const min = minV - 3, max = maxV + 3;
+  const W=300, H=70, padL=20, padR=10, y=45;
+  const x = v => padL + (v-min)/(max-min)*(W-padL-padR);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:300px;height:70px;display:block;margin:4px 0;background:#f8fafc;border:1px solid #c2dce9;border-radius:6px">`;
+  svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#94a3b8" stroke-width="1.5"/>`;
+  for(let v=Math.ceil(min); v<=max; v++){
+    const xx=x(v);
+    svg += `<line x1="${xx}" y1="${y-3}" x2="${xx}" y2="${y+3}" stroke="#cbd5e1" stroke-width="0.8"/>`;
+    if(v%2===0) svg += `<text x="${xx}" y="${y+13}" text-anchor="middle" font-size="7" fill="#64748b">${v}</text>`;
+  }
+  varValues.forEach(v=>{
+    const xx=x(v);
+    svg += `<circle cx="${xx}" cy="${y}" r="3.5" fill="#0876b2" stroke="#fff" stroke-width="1"/>`;
+    svg += `<text x="${xx}" y="${y-6}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#173d60">${v}</text>`;
+  });
+  svg += `</svg>`;
+  html += `<div class="sol-step"><b>2. Числовая прямая.</b> Значения s из пар, зависящих от A:<br>${svg}</div>`;
+
+  html += `<div class="sol-step"><b>3. Интервальный анализ.</b><br>`;
+  if(varValues.length){
+    const bounds = [minV-1, ...varValues, maxV+1];
+    const rows = [];
+    for(let i=0;i<bounds.length-1;i++){
+      const from = bounds[i], to = bounds[i+1]-1;
+      if(from > to) continue;
+      const A0 = from;
+      const yes = task.pairs.reduce((s,p)=>{
+        const f = fixed(p);
+        const v = varOk(p[0], A0);
+        return s + ((isAnd ? (f && v) : (f || v)) ? 1 : 0);
+      }, 0);
+      const no = task.pairs.length - yes;
+      const met = targetYes ? (yes===K) : (no===K);
+      const label = from===to ? `A = ${from}` : `${from} ≤ A ≤ ${to}`;
+      rows.push(`<tr class="${met?'row-yes':''}">
+        <td><b>${label}</b></td>
+        <td>${yes}</td><td>${no}</td>
+        <td>${met?'<span class="badge badge-yes">✅ да</span>':'<span class="badge badge-no">нет</span>'}</td>
+      </tr>`);
+    }
+    html += `<table class="task-table" style="font-size:10px">
+      <thead><tr><th>Интервал A</th><th>${yesWord}</th><th>${noWord}</th><th>Подходит?</th></tr></thead>
+      <tbody>${rows.join('')}</tbody></table>`;
+  } else {
+    html += `Переменных пар нет — условие от A не зависит.`;
+  }
+  html += `</div>`;
+
+  html += `<div class="sol-step ok"><b>4. Ответ: ${answer}</b>`;
+  if(recalc.length) html += ` · подходящие A: ${recalc[0]} … ${recalc[recalc.length-1]}`;
+  html += `</div>`;
+
+  titleEl.textContent = isAnd
+    ? 'Решение · задача A · с параметром (and)'
+    : 'Решение · задача B · с параметром (or)';
+  bodyEl.innerHTML = html;
+  document.getElementById('solModal').classList.add('open');
+}
+
+window.newNoParamTasks = newNoParamTasks;
+window.newParamTasks = newParamTasks;
+window.checkSelf = checkSelf;
+window.showSelfSolution = showSelfSolution;
+
+slides = Array.from(document.querySelectorAll('.slide'));
+
+function buildSlideGrid(){
+  const grid = document.getElementById('slideGrid');
+  if(!grid) return;
+  grid.innerHTML = slides.map((s,i)=>{
+    const h = s.querySelector('h1');
+    const title = h ? h.textContent : ('Слайд '+(i+1));
+    return `<button class="slide-btn" onclick="jumpToSlide(${i})"><b>${i+1}.</b> ${escapeHtml(title)}</button>`;
+  }).join('');
+}
+
+function render(){
+  slides.forEach((s,i)=> s.classList.toggle('active', i===cur));
+  document.getElementById('count').textContent = (cur+1)+' / '+slides.length;
+  document.getElementById('prog').style.width = ((cur+1)/slides.length*100)+'%';
+  document.getElementById('prev').disabled = cur===0;
+  document.getElementById('next').disabled = cur===slides.length-1;
+  document.querySelectorAll('#slideGrid .slide-btn').forEach((b,i)=>{
+    b.classList.toggle('current', i===cur);
+  });
+}
+
+window.jumpToSlide = function(i){ cur = i; render(); document.getElementById('slidesModal').classList.remove('open'); };
+document.getElementById('prev').addEventListener('click', ()=>{ if(cur>0){ cur--; render(); } });
+document.getElementById('next').addEventListener('click', ()=>{ if(cur<slides.length-1){ cur++; render(); } });
+document.getElementById('slidesBtn').addEventListener('click', ()=>{ document.getElementById('slidesModal').classList.add('open'); });
+
+document.getElementById('fsBtn').addEventListener('click', ()=>{
+  const el = document.documentElement;
+  if(!document.fullscreenElement){
+    if(el.requestFullscreen) el.requestFullscreen();
+    else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    else if(el.msRequestFullscreen) el.msRequestFullscreen();
+  }else{
+    if(document.exitFullscreen) document.exitFullscreen();
+    else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    else if(document.msExitFullscreen) document.msExitFullscreen();
+  }
+});
+document.addEventListener('fullscreenchange', ()=>{
+  setTimeout(scaleStage, 80);
+});
+
+function scaleStage(){
+  const s = Math.min(window.innerWidth/1280, window.innerHeight/720);
+  stage.style.transform = 'scale('+s+')';
+  stage.style.left = ((window.innerWidth - 1280*s)/2)+'px';
+  stage.style.top = ((window.innerHeight - 720*s)/2)+'px';
+}
+window.addEventListener('resize', scaleStage);
+
+const OP_INFO = {
+  and: {
+    title: 'И (конъюнкция)',
+    desc: 'Истинно только если оба высказывания истинны',
+    formula: '1 ∧ 1 = 1, в остальных случаях 0',
+    table: [['A','B','A ∧ B'],['0','0','0'],['0','1','0'],['1','0','0'],['1','1','1']]
+  },
+  or: {
+    title: 'ИЛИ (дизъюнкция)',
+    desc: 'Истинно, если хотя бы одно высказывание истинно',
+    formula: '0 ∨ 0 = 0, в остальных случаях 1',
+    table: [['A','B','A ∨ B'],['0','0','0'],['0','1','1'],['1','0','1'],['1','1','1']]
+  },
+  param: {
+    title: 'Параметр A',
+    desc: 'Метод «Фильтр + числовая прямая»',
+    formula: '1) отсеиваем пары, не зависящие от A; 2) остаётся s < A или s > A; 3) считаем по числовой прямой.',
+    table: null
+  }
+};
+
+stage.addEventListener('click', e=>{
+  const btn = e.target.closest('.opdock button[data-op]');
+  if(!btn) return;
+  const d = OP_INFO[btn.dataset.op];
+  document.getElementById('opmodal-title').textContent = d.title;
+  let html = `<p style="font-size:13px;color:#517388;margin:0 0 10px;font-weight:600">${d.desc}</p>`;
+  html += `<div style="background:#e4f4fa;border-radius:8px;padding:10px 12px;font-family:'Courier New',monospace;font-size:13px;font-weight:700;color:#173d60;text-align:center;margin-bottom:10px">${d.formula}</div>`;
+  if(d.table){
+    html += '<table class="task-table" style="font-size:11.5px"><thead><tr>';
+    d.table[0].forEach(h=> html += `<th>${h}</th>`);
+    html += '</tr></thead><tbody>';
+    for(let r=1;r<d.table.length;r++){
+      html += '<tr>';
+      d.table[r].forEach(v=> html += `<td>${v}</td>`);
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+  }
+  document.getElementById('opmodal-body').innerHTML = html;
+  document.getElementById('opmodal').classList.add('open');
+});
+
+stage.addEventListener('click', e=>{
+  const close = e.target.closest('.modalclose[data-close]');
+  if(close) document.getElementById(close.dataset.close).classList.remove('open');
+});
+document.querySelectorAll('.modal').forEach(m=>{
+  m.addEventListener('click', e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') document.querySelectorAll('.modal.open').forEach(m=> m.classList.remove('open'));
+});
+
+newNoParamTasks();
+newParamTasks();
+slides = Array.from(document.querySelectorAll('.slide'));
+buildSlideGrid();
+render();
+scaleStage();
+
+})();
+</script>
+</body>
+</html>

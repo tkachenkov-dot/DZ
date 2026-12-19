@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Информатика · Домашнее задание · Excel</title>
+<style>
+/* ================= БАЗОВЫЕ СТИЛИ C_sistem ================= */
+*{box-sizing:border-box}
+:root{
+  --blue:#1a7a4c;
+  --navy:#14462e;
+  --cyan:#4dc98a;
+  --bg:#f3faf5;
+  --light:#e3f4ea;
+  --line:#bfdccd;
+  --green:#148250;
+  --red:#cb3e43;
+  --ink:#263c3a;
+}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0e2a1c;color:var(--ink);font-family:Arial,'DejaVu Sans',sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid #f5b746;outline-offset:2px}
+#stage{position:absolute;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);overflow:hidden}
+.slide{position:absolute;inset:0;padding:36px 200px 100px 52px;display:none;border-left:15px solid #a8bcae}
+.slide.active{display:block}
+.slide h1{font-size:34px;line-height:1.08;margin:0 0 12px;color:var(--navy);border-bottom:4px solid var(--cyan);padding:0 0 12px}
+.content{height:512px;display:flex;flex-direction:column;gap:14px}
+.sub{position:absolute;left:52px;right:200px;bottom:56px;color:#3f7a5e;font-size:17px;font-weight:600}
+.toolbar{position:absolute;bottom:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:10px;background:#a8bcae;padding:5px 25px 5px 17px;z-index:10}
+.motif{width:120px;height:34px;flex-shrink:0;background:repeating-linear-gradient(90deg,#1a7a4c 0 18px,#4dc98a 18px 31px);border:4px solid #4dc98a}
+.progress{height:7px;border-radius:10px;background:#d3e2d8;flex:1;overflow:hidden}
+.progress b{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.toolbar button{border:0;background:white;color:var(--navy);border-radius:7px;padding:8px 15px;font-weight:700;font-size:17px;min-height:40px}
+.toolbar button.primary{background:var(--blue);color:white}
+.toolbar button:disabled{opacity:.35;cursor:default}
+.toolbar .count{color:#1a3d2a;font-size:18px;font-weight:700;min-width:70px;text-align:center}
+h2{margin:0;font-size:24px;color:var(--navy);line-height:1.15}
+h3{margin:0;font-size:21px;line-height:1.15;color:var(--navy)}
+p{margin:6px 0;line-height:1.35;font-size:19px}
+.callout{background:var(--light);border-left:6px solid var(--blue);border-radius:9px;padding:12px 18px;font-size:18px;font-weight:700;color:var(--navy);line-height:1.35}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.tile{background:#fff;border:2px solid var(--line);border-radius:15px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.basedtable{border-collapse:collapse;margin:6px auto;font-family:'Courier New',monospace}
+.basedtable th,.basedtable td{border:2px solid var(--line);padding:3px 13px;text-align:center;font-size:16px;color:var(--navy)}
+.basedtable th{background:var(--light);font-weight:700}
+.basedtable td{background:#fff;font-weight:600}
+.basedtable tr:nth-child(even) td{background:#f4faf6}
+.steps-small .steprow{padding:5px 0;font-size:16px}
+.steprow{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #d0e2d6;font-size:18px;color:var(--navy)}
+.steprow:last-child{border-bottom:0}
+.stepn{width:28px;height:28px;flex-shrink:0;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
+.steprow b{color:var(--green)}
+
+/* ================= СПЕЦИАЛЬНЫЕ СТИЛИ ДЛЯ ВТОРОГО СЛАЙДА ================= */
+.excel-slide{padding:0!important}
+.excel-slide .content{height:calc(100% - 52px);display:flex;flex-direction:column;gap:0}
+.slide-topbar{display:flex;align-items:center;gap:12px;background:var(--navy);color:#fff;padding:0 16px;height:40px;flex-shrink:0}
+.slide-topbar button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:6px 14px;font-weight:700;font-size:15px;cursor:pointer;min-height:32px}
+.slide-topbar button:hover{background:var(--light)}
+.slide-topbar h2{margin:0;font-size:18px;color:#fff}
+.excel-app{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:#eef2f6;color:#1f2937;padding:8px;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+
+/* ================= СТИЛИ EXCEL-СИМУЛЯТОРА (адаптированные) ================= */
+:root{
+  --excel-green:#1a7a4c;
+  --excel-blue:#14462e;
+  --excel-border:#bfdccd;
+  --grey-fill:#bfbfbf;
+}
+.excel-app *{box-sizing:border-box}
+.excel-app .top-layout{display:grid;grid-template-columns:1fr 370px;gap:14px;flex:1;min-height:0}
+.excel-app .excel-window{background:#fff;border:1px solid #cbd5e1;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.08);position:relative}
+.excel-app .titlebar{background:var(--excel-green);color:#fff;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.excel-app .ribbon-tabs{display:flex;background:#f3f4f6;border-bottom:1px solid #d1d5db;padding:0 10px;font-size:12.5px}
+.excel-app .ribbon-tab{padding:7px 14px;color:#4b5563;border-bottom:2px solid transparent}
+.excel-app .ribbon-tab.active{background:#fff;color:var(--excel-green);font-weight:600;border-bottom-color:var(--excel-green)}
+.excel-app .excel-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid var(--excel-border);align-items:center}
+.excel-app .tool-btn{border:1px solid #d1d5db;background:#fff;padding:5px 10px;border-radius:4px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all 0.15s;user-select:none}
+.excel-app .tool-btn:hover{background:#f3f4f6;border-color:#9ca3af}
+.excel-app .tool-btn.active{background:#e3f4ea;border-color:var(--excel-blue)}
+.excel-app .tool-btn.pulse{animation:btnPulse 0.8s ease 2;background:#fef08a!important;border-color:#eab308!important;box-shadow:0 0 0 3px rgba(234,179,8,0.45)}
+@keyframes btnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.excel-app .sep{width:1px;height:22px;background:#d1d5db;margin:0 3px}
+.excel-app .swatch{width:13px;height:13px;background:var(--grey-fill);border:1px solid #6b7280;display:inline-block}
+.excel-app .formula-bar{display:flex;align-items:center;border-bottom:1px solid var(--excel-border);background:#fff;font-size:13px}
+.excel-app .name-box{width:88px;padding:6px 8px;border-right:1px solid var(--excel-border);font-weight:600;color:#374151;text-align:center;background:#fafafa;font-size:12.5px}
+.excel-app .fx{padding:0 10px;color:#6b7280;font-style:italic;font-family:Georgia,serif}
+.excel-app .formula-input{flex:1;border:none;padding:6px 8px;font-family:Consolas,monospace;font-size:13px;outline:none;color:#111827;background:#fff}
+.excel-app .grid-scroll{flex:1;overflow:auto;position:relative;background:#fff}
+.excel-app table.sheet{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:100%}
+.excel-app table.sheet th{background:#f3f4f6;color:#4b5563;font-weight:500;font-size:12px;border:1px solid #d1d5db;height:26px;text-align:center;position:sticky;top:0;z-index:3}
+.excel-app table.sheet th.row-head{width:34px;position:sticky;left:0;z-index:4}
+.excel-app table.sheet td{border:1px solid #e2e8f0;height:36px;padding:0;position:relative;background:#fff;font-size:13px;vertical-align:middle;transition:background-color 0.25s ease}
+.excel-app table.sheet td.selected{outline:2px solid var(--excel-blue);outline-offset:-2px;z-index:2}
+.excel-app table.sheet td.range-selected{background-color:rgba(26,122,76,0.22)!important}
+.excel-app table.sheet td.range-edge-top{box-shadow:inset 0 2px 0 var(--excel-blue)}
+.excel-app table.sheet td.range-edge-bottom{box-shadow:inset 0 -2px 0 var(--excel-blue)}
+.excel-app table.sheet td.range-edge-left{border-left:2px solid var(--excel-blue)!important}
+.excel-app table.sheet td.range-edge-right{border-right:2px solid var(--excel-blue)!important}
+.excel-app table.sheet td.cell-grey{background-color:var(--grey-fill)!important}
+.excel-app table.sheet td.range-selected.cell-grey{background-color:#9ca3af!important}
+.excel-app table.sheet td.flash-calc{animation:calcFlash 1.1s ease}
+@keyframes calcFlash{0%{box-shadow:inset 0 0 0 999px rgba(34,197,94,0.6)}100%{box-shadow:inset 0 0 0 0 rgba(34,197,94,0)}}
+.excel-app table.sheet td.merge-flash{animation:mergeFlash 0.9s ease}
+@keyframes mergeFlash{0%{box-shadow:inset 0 0 0 999px rgba(59,130,246,0.65)}100%{box-shadow:inset 0 0 0 0 rgba(59,130,246,0)}}
+.excel-app table.sheet td.fill-flash{animation:fillFlash 0.7s ease}
+@keyframes fillFlash{0%{box-shadow:inset 0 0 0 999px rgba(234,179,8,0.75)}100%{box-shadow:inset 0 0 0 0 rgba(234,179,8,0)}}
+.excel-app .cell-content{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:2px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px}
+.excel-app .cell-content.wrap{white-space:normal;text-align:center;line-height:1.15;font-size:12.5px}
+.excel-app .bold{font-weight:700}
+.excel-app .italic{font-style:italic}
+.excel-app .title-font{font-size:15px;color:var(--excel-blue);font-weight:700}
+.excel-app .money-fmt{color:#065f46;font-weight:600}
+.excel-app .range-overlay{position:fixed;border:2px solid var(--excel-blue);background:rgba(26,122,76,0.16);pointer-events:none;z-index:500;display:none;border-radius:2px;transition:all 0.2s ease}
+.excel-app .sheet-tabs{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#f3f4f6;border-top:1px solid #d1d5db;font-size:12.5px}
+.excel-app .sheet-tab{padding:4px 16px;background:#fff;border:1px solid #cbd5e1;border-bottom:2px solid var(--excel-green);border-radius:4px 4px 0 0;font-weight:600;color:#111827;transition:all 0.3s;min-width:80px;text-align:center}
+.excel-app .sheet-tab.renaming{background:#fef08a;border-color:#eab308}
+.excel-app .virtual-cursor{position:fixed;width:22px;height:22px;pointer-events:none;z-index:9999;transition:left 0.32s cubic-bezier(0.22,1,0.36,1),top 0.32s cubic-bezier(0.22,1,0.36,1);display:none}
+.excel-app .virtual-cursor svg{width:22px;height:22px;filter:drop-shadow(1px 2px 2px rgba(0,0,0,0.45))}
+.excel-app .sidebar{background:#fff;border-radius:8px;border:1px solid #cbd5e1;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.06)}
+.excel-app .sidebar-head{background:var(--excel-blue);color:#fff;padding:11px 14px;font-weight:700;font-size:14px}
+.excel-app .controls{padding:10px 12px;border-bottom:1px solid #e5e7eb;display:flex;flex-wrap:wrap;gap:6px}
+.excel-app .btn{border:none;border-radius:6px;padding:7px 11px;font-size:12.5px;cursor:pointer;font-weight:600;transition:0.15s;display:flex;align-items:center;gap:4px}
+.excel-app .btn-primary{background:var(--excel-green);color:#fff}
+.excel-app .btn-primary:hover{background:var(--excel-blue)}
+.excel-app .btn-blue{background:var(--excel-blue);color:#fff}
+.excel-app .btn-blue:hover{background:#0e3d23}
+.excel-app .btn-gray{background:#e5e7eb;color:#374151}
+.excel-app .btn-gray:hover{background:#d1d5db}
+.excel-app .btn:disabled{opacity:0.5;cursor:not-allowed}
+.excel-app .steps-list{padding:8px 10px;border-bottom:1px solid #e5e7eb;overflow-y:auto;max-height:195px;background:#f9fafb}
+.excel-app .step-item{padding:6px 8px;border-radius:5px;font-size:12px;margin-bottom:4px;display:flex;gap:7px;align-items:flex-start;color:#6b7280;border:1px solid transparent}
+.excel-app .step-item.active{background:#e3f4ea;color:var(--excel-blue);font-weight:600;border-color:#bfdccd}
+.excel-app .step-item.done{color:#166534}
+.excel-app .step-dot{width:17px;height:17px;border-radius:50%;background:#d1d5db;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.excel-app .step-item.active .step-dot{background:var(--excel-blue)}
+.excel-app .step-item.done .step-dot{background:var(--excel-green)}
+.excel-app .results-card{margin:8px 10px;padding:9px 11px;border-radius:7px;background:#f0fdf4;border:1px solid #86efac;font-size:12px;display:none}
+.excel-app .results-card.show{display:block}
+.excel-app .results-card h4{margin:0 0 6px 0;color:#166534;font-size:12.5px;display:flex;align-items:center;gap:5px}
+.excel-app .results-card table{width:100%;border-collapse:collapse;font-size:11.5px}
+.excel-app .results-card td,.excel-app .results-card th{padding:3px 5px;border-bottom:1px solid #bbf7d0;text-align:left}
+.excel-app .results-card th{color:#15803d;font-weight:700}
+.excel-app .results-card .res-total{margin-top:6px;padding-top:6px;border-top:1.5px dashed #4ade80;color:#14532d;font-weight:700;font-size:12.5px}
+.excel-app .log-panel{flex:1;padding:10px 12px;overflow-y:auto;font-size:12px;line-height:1.45}
+.excel-app .log-title{font-weight:700;color:#374151;margin-bottom:6px;font-size:12px;text-transform:uppercase}
+.excel-app .log-entry{padding:6px 8px;border-left:3px solid #3b82f6;background:#f8fafc;margin-bottom:6px;border-radius:0 4px 4px 0;font-size:12px}
+.excel-app .log-entry.calc{border-left-color:var(--excel-green);background:#f0fdf4;font-family:Consolas,monospace;font-size:11.5px}
+.excel-app .log-entry.warn{border-left-color:#eab308;background:#fefce8}
+.excel-app .instruction-note{padding:8px 12px;background:#fffbeb;border-top:1px solid #fde68a;font-size:11.5px;color:#92400e}
+@media (max-width:980px){
+  .excel-app .top-layout{grid-template-columns:1fr;height:auto}
+}
+
+/* ================= КНОПКА "РЕШЕНИЕ" НА ПЕРВОМ СЛАЙДЕ ================= */
+.big-btn{
+  background:var(--blue);
+  color:#fff;
+  border:none;
+  border-radius:12px;
+  padding:14px 28px;
+  font-size:22px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 4px 12px #14462e33;
+  transition:.15s;
+  align-self:flex-start;
+  margin-top:6px;
+}
+.big-btn:hover{background:var(--navy);transform:translateY(-2px)}
+.big-btn:active{transform:translateY(0)}
+</style>
+</head>
+<body>
+<main id="stage">
+
+  <!-- ================= СЛАЙД 1: ДОМАШНЕЕ ЗАДАНИЕ ================= -->
+  <section class="slide active">
+    <h2>ДОМАШНЕЕ ЗАДАНИЕ</h2>
+    <div class="content">
+      <div class="split" style="flex:1">
+        <!-- Левая колонка: задание -->
+        <div class="tile" style="justify-content:space-between">
+          <div>
+            <h2>Практическая работа в Excel</h2>
+            <div class="callout" style="font-size:16px;padding:10px 14px;margin:8px 0">
+              Создайте таблицу для расчёта стоимости проживания в гостинице «Юрибей».
+            </div>
+            <div class="steps-small">
+              <div class="steprow"><span class="stepn">1</span><span>Переименуйте лист «Лист1» в «Задание 1».</span></div>
+              <div class="steprow"><span class="stepn">2</span><span>В ячейке <b>A2:I2</b> объедините ячейки и введите заголовок: <b>«РАСЧЕТ ПРОЖИВАНИЯ В ГОСТИНИЦЕ "ЮРИБЕЙ"»</b>.</span></div>
+              <div class="steprow"><span class="stepn">3</span><span>Заголовки столбцов: <b>A3</b> — дата въезда, <b>C3</b> — дата выезда, <b>E3</b> — количество человек, <b>G3</b> — стоимость номера. Установите ля ячеек с текстом - перенос текста по словам. (Формат ячеек -> выравнивание)</span></div>
+              <div class="steprow"><span class="stepn">4</span><span>Закрасьте серым строку <b>4</b> (ячейки <b>A4, C4, E4, G4</b>).</span></div>
+              <div class="steprow"><span class="stepn">5</span><span>В ячейке <b>A8:C8</b> объедините и введите подпись: <b>«общая сумма за проживание в гостинице»</b>.</span></div>
+              <div class="steprow"><span class="stepn">6</span><span>В ячейке <b>E8</b> закрасьте серым и введите формулу <b>=(C4-A4)*E4*G4</b>, установите денежный формат.</span></div>
+              <div class="steprow"><span class="stepn">7</span><span>Введите данные: <b>A4</b> = 01.06.2024, <b>C4</b> = 05.06.2024, <b>E4</b> = 2, <b>G4</b> = 2500.</span></div>
+            </div>
+          </div>
+          <button class="big-btn" onclick="goToSlide(1)">Решение →</button>
+        </div>
+
+        <!-- Правая колонка: образец таблицы -->
+        <div class="tile" style="justify-content:center;gap:12px">
+          <h2 style="text-align:center">Образец результата</h2>
+          <table class="basedtable" style="font-size:13px;width:100%">
+            <tr>
+              <th colspan="4" style="background:#e3f4ea;color:#14462e;font-size:14px">
+                РАСЧЕТ ПРОЖИВАНИЯ В ГОСТИНИЦЕ "ЮРИБЕЙ"
+              </th>
+            </tr>
+            <tr>
+              <th>дата въезда</th>
+              <th>дата выезда</th>
+              <th>количество человек</th>
+              <th>стоимость номера</th>
+            </tr>
+            <tr>
+              <td style="background:#bfbfbf">01.06.2024</td>
+              <td style="background:#bfbfbf">05.06.2024</td>
+              <td style="background:#bfbfbf">2</td>
+              <td style="background:#bfbfbf">2 500,00 ₽</td>
+            </tr>
+            <tr>
+              <td colspan="3" style="font-style:italic;font-weight:700;background:#fff">
+                общая сумма за проживание в гостинице
+              </td>
+              <td style="background:#bfbfbf;font-weight:700;color:#065f46">
+                20 000,00 ₽
+              </td>
+            </tr>
+          </table>
+          <div class="callout" style="font-size:15px;padding:8px 14px">
+            Серым выделены ячейки строки 4 и <b>E8</b>. Формула в <b>E8</b>: <b>=(C4-A4)*E4*G4</b>.
+          </div>
+        </div>
+      </div>
+    </div>    
+  </section>
+
+  <!-- ================= СЛАЙД 2: РЕШЕНИЕ (EXCEL-СИМУЛЯТОР) ================= -->
+  <section class="slide excel-slide">
+    <div class="content">
+      <div class="slide-topbar">
+        <button onclick="goToSlide(0)">← К заданию</button>
+        <h2>Решение: практическая работа Excel</h2>
+      </div>
+      <div class="excel-app">
+        <div class="top-layout">
+          <div class="excel-window" id="excelWindow">
+            <div class="titlebar">
+              <span>📊 Гостиница_Юрибей.xlsx — Microsoft Excel</span>
+              <span id="statusIndicator">● Режим готовности</span>
+            </div>
+            <div class="ribbon-tabs">
+              <div class="ribbon-tab active">Главная</div>
+              <div class="ribbon-tab">Вставка</div>
+              <div class="ribbon-tab">Формулы</div>
+              <div class="ribbon-tab">Данные</div>
+              <div class="ribbon-tab">Вид</div>
+            </div>
+            <div class="excel-toolbar">
+              <button class="tool-btn" id="btnBold" onclick="toggleFormat('bold')"><b>Ж</b> Жирный</button>
+              <button class="tool-btn" id="btnItalic" onclick="toggleFormat('italic')"><i>К</i> Курсив</button>
+              <div class="sep"></div>
+              <button class="tool-btn" id="btnMerge" onclick="mergeSelected()">🔗 Объединить ячейки</button>
+              <button class="tool-btn" id="btnWrap" onclick="toggleWrap()">↩ Перенос текста</button>
+              <button class="tool-btn" id="btnFillGrey" onclick="fillSelectedGrey()">
+                <span class="swatch"></span> Заливка серым
+              </button>
+              <div class="sep"></div>
+              <button class="tool-btn" id="btnFormatDate" onclick="applyFormat('date')">📅 Формат: Дата</button>
+              <button class="tool-btn" id="btnFormatMoney" onclick="applyFormat('money')">₽ Денежный</button>
+            </div>
+            <div class="formula-bar">
+              <div class="name-box" id="nameBox">A1</div>
+              <div class="fx">fx</div>
+              <input class="formula-input" id="formulaInput" placeholder="Значение или формула (например =(C4-A4)*E4*G4)" onkeydown="handleFormulaKey(event)">
+            </div>
+            <div class="grid-scroll" id="gridScroll">
+              <table class="sheet" id="sheetTable">
+                <thead>
+                  <tr>
+                    <th class="row-head"></th>
+                    <th style="width:130px">A</th>
+                    <th style="width:44px">B</th>
+                    <th style="width:130px">C</th>
+                    <th style="width:44px">D</th>
+                    <th style="width:140px">E</th>
+                    <th style="width:44px">F</th>
+                    <th style="width:130px">G</th>
+                    <th style="width:44px">H</th>
+                    <th style="width:130px">I</th>
+                  </tr>
+                </thead>
+                <tbody id="sheetBody"></tbody>
+              </table>
+            </div>
+            <div class="sheet-tabs">
+              <span style="color:#6b7280;">Листы:</span>
+              <div class="sheet-tab" id="sheetTab">Лист1</div>
+              <span style="color:#6b7280; font-size:11.5px; margin-left:auto;">
+                Столбцы B, D, F, H — обычные пустые столбцы между серыми ячейками
+              </span>
+            </div>
+          </div>
+          <div class="sidebar">
+            <div class="sidebar-head">🎓 Практическая работа №1</div>
+            <div class="controls">
+              <button class="btn btn-primary" id="btnPlay" onclick="startLiveDemo()">▶ Запустить в реальном времени</button>
+              <button class="btn btn-blue" id="btnStep" onclick="runNextStepManual()">⏭ Следующий шаг</button>
+              <button class="btn btn-gray" id="btnReset" onclick="resetAll()">🔄 Сброс</button>
+            </div>
+            <div class="steps-list" id="stepsList"></div>
+            <div class="results-card" id="resultsCard">
+              <h4>📌 Запись ячеек: входные данные и результат</h4>
+              <table>
+                <thead>
+                  <tr><th>Ячейка</th><th>Назначение</th><th>Значение</th></tr>
+                </thead>
+                <tbody id="resultsBody"></tbody>
+              </table>
+              <div class="res-total" id="resultsTotal"></div>
+            </div>
+            <div class="log-panel" id="logPanel">
+              <div class="log-title">Ход выполнения</div>
+              <div id="logContent">
+                <div class="log-entry">
+                  Нажмите <b>«▶ Запустить в реальном времени»</b>.
+                  Каждая заливка серым выполняется строго по шагам:
+                  <b>выделить ячейку → нажать кнопку «Заливка серым» → ячейка закрашивается</b>.
+                  В конце будут записаны входные ячейки и полученный результат.
+                </div>
+              </div>
+            </div>
+            <div class="instruction-note">
+              Можно редактировать вручную: выделяйте ячейки (Shift+клик — диапазон), двойной клик — ввод данных, формула пересчитывает итог в E8.
+            </div>
+          </div>
+        </div>
+        <div class="range-overlay" id="rangeOverlay"></div>
+        <div class="virtual-cursor" id="virtualCursor">
+          <svg viewBox="0 0 24 24"><path fill="#111" stroke="#fff" stroke-width="1.5" d="M4 2l16 9-7 2 4 7-3 1.5-4-7-5 5z"/></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ПАНЕЛЬ НАВИГАЦИИ ================= -->
+  <div class="toolbar">
+    <div class="motif"></div>
+    <button id="prev">← Назад</button>
+    <div class="progress"><b id="prog"></b></div>
+    <span class="count" id="count">1 / 2</span>
+    <button id="next" class="primary">Вперёд →</button>
+  </div>
+
+</main>
+
+<script>
+/* ================= НАВИГАЦИЯ ================= */
+(function(){
+  'use strict';
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const prog = document.getElementById('prog');
+  const count = document.getElementById('count');
+  let cur = 0;
+
+  function render(){
+    slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+    prev.disabled = cur === 0;
+    next.disabled = cur === slides.length - 1;
+    prog.style.width = ((cur + 1) / slides.length * 100) + '%';
+    count.textContent = (cur + 1) + ' / ' + slides.length;
+  }
+
+  prev.addEventListener('click', () => { if(cur > 0){ cur--; render(); } });
+  next.addEventListener('click', () => { if(cur < slides.length - 1){ cur++; render(); } });
+
+  window.goToSlide = function(i){
+    if(i >= 0 && i < slides.length){
+      cur = i;
+      render();
+      if(i === 1){
+        setTimeout(() => {
+          if(window.renderGrid) window.renderGrid();
+          if(window.updateRangeOverlay) window.updateRangeOverlay();
+        }, 60);
+      }
+    }
+  };
+
+  function fit(){
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'scale(' + s + ')';
+    stage.style.left = ((window.innerWidth - 1280 * s) / 2) + 'px';
+    stage.style.top  = ((window.innerHeight - 720 * s) / 2) + 'px';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+  render();
+})();
+</script>
+
+<script>
+/* ================= EXCEL-СИМУЛЯТОР (логика) ================= */
+const COLS = ['A','B','C','D','E','F','G','H','I'];
+const SPACER_COLS = ['B','D','F','H'];
+const ROWS_COUNT = 8;
+
+let cells = {};
+let mergedRanges = [];
+let selectedCell = { r: 1, c: 1 };
+let selectedRange = null;
+let isPlaying = false;
+let currentStepIndex = 0;
+let cancelFlag = false;
+
+function initCells() {
+  cells = {};
+  for (let r = 1; r <= ROWS_COUNT; r++) {
+    COLS.forEach(c => {
+      cells[c + r] = {
+        raw: '',
+        computed: null,
+        numericResult: 0,
+        fill: null,
+        bold: false,
+        italic: false,
+        wrap: false,
+        format: 'general',
+        isSpacer: SPACER_COLS.includes(c)
+      };
+    });
+  }
+}
+
+/* ================= ОТРИСОВКА ================= */
+function renderGrid() {
+  const tbody = document.getElementById('sheetBody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  for (let r = 1; r <= ROWS_COUNT; r++) {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th');
+    th.className = 'row-head';
+    th.textContent = r;
+    tr.appendChild(th);
+
+    const skipCells = new Set();
+
+    for (let ci = 0; ci < COLS.length; ci++) {
+      const col = COLS[ci];
+      const id = col + r;
+      if (skipCells.has(id)) continue;
+
+      const merge = mergedRanges.find(m => m.r1 === r && m.c1 === ci);
+      const td = document.createElement('td');
+      const cell = cells[id];
+
+      if (merge) {
+        td.colSpan = (merge.c2 - merge.c1 + 1);
+        for (let rr = merge.r1; rr <= merge.r2; rr++) {
+          for (let cc = merge.c1; cc <= merge.c2; cc++) {
+            if (!(rr === merge.r1 && cc === merge.c1)) {
+              skipCells.add(COLS[cc] + rr);
+            }
+          }
+        }
+        td.dataset.merged = 'true';
+      }
+
+      td.dataset.id = id;
+      td.dataset.row = r;
+      td.dataset.col = ci;
+
+      if (cell.fill === 'grey') td.classList.add('cell-grey');
+      if (selectedCell.r === r && selectedCell.c === ci) td.classList.add('selected');
+
+      if (selectedRange) {
+        const inRange = r >= selectedRange.r1 && r <= selectedRange.r2 &&
+                        ci >= selectedRange.c1 && ci <= selectedRange.c2;
+        if (inRange) {
+          td.classList.add('range-selected');
+          if (r === selectedRange.r1) td.classList.add('range-edge-top');
+          if (r === selectedRange.r2) td.classList.add('range-edge-bottom');
+          if (ci === selectedRange.c1) td.classList.add('range-edge-left');
+          if (ci === selectedRange.c2) td.classList.add('range-edge-right');
+        }
+      }
+
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'cell-content';
+      if (cell.wrap) contentDiv.classList.add('wrap');
+      if (cell.bold) contentDiv.classList.add('bold');
+      if (cell.italic) contentDiv.classList.add('italic');
+      if (id === 'A2') contentDiv.classList.add('title-font');
+      if (cell.format === 'money') contentDiv.classList.add('money-fmt');
+
+      const valToShow = cell.computed !== null ? cell.computed : cell.raw;
+      contentDiv.textContent = valToShow;
+      td.appendChild(contentDiv);
+
+      td.onclick = (e) => {
+        e.stopPropagation();
+        if (e.shiftKey) {
+          selectedRange = {
+            r1: Math.min(selectedCell.r, r),
+            c1: Math.min(selectedCell.c, ci),
+            r2: Math.max(selectedCell.r, r),
+            c2: Math.max(selectedCell.c, ci)
+          };
+          renderGrid();
+          updateFormulaBar();
+        } else {
+          selectCell(r, ci);
+        }
+      };
+
+      td.ondblclick = (e) => {
+        e.stopPropagation();
+        startInlineEdit(id, td, contentDiv);
+      };
+
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+
+  updateNameBox();
+  updateFormulaBar();
+  updateRangeOverlay();
+}
+
+function updateNameBox() {
+  const nb = document.getElementById('nameBox');
+  if (!nb) return;
+  if (selectedRange) {
+    const { r1, c1, r2, c2 } = selectedRange;
+    nb.textContent = `${COLS[c1]}${r1}:${COLS[c2]}${r2}`;
+  } else {
+    nb.textContent = COLS[selectedCell.c] + selectedCell.r;
+  }
+}
+
+function updateRangeOverlay() {
+  const ov = document.getElementById('rangeOverlay');
+  if (!ov) return;
+  if (!selectedRange) {
+    ov.style.display = 'none';
+    return;
+  }
+  const { r1, c1, r2, c2 } = selectedRange;
+  const startTd = document.querySelector(`td[data-id="${COLS[c1]}${r1}"]`);
+  const endTd = document.querySelector(`td[data-id="${COLS[c2]}${r2}"]`);
+  if (!startTd || !endTd) {
+    ov.style.display = 'none';
+    return;
+  }
+  const rect1 = startTd.getBoundingClientRect();
+  const rect2 = endTd.getBoundingClientRect();
+  ov.style.display = 'block';
+  ov.style.left = rect1.left + 'px';
+  ov.style.top = rect1.top + 'px';
+  ov.style.width = (rect2.right - rect1.left) + 'px';
+  ov.style.height = (rect2.bottom - rect1.top) + 'px';
+}
+
+function selectCell(r, c) {
+  selectedCell = { r, c };
+  selectedRange = null;
+  renderGrid();
+}
+
+function updateFormulaBar() {
+  const id = COLS[selectedCell.c] + selectedCell.r;
+  const cell = cells[id];
+  const input = document.getElementById('formulaInput');
+  if (input && cell) input.value = cell.raw;
+}
+
+document.getElementById('formulaInput').addEventListener('input', (e) => {
+  const id = COLS[selectedCell.c] + selectedCell.r;
+  if (!cells[id]) return;
+  setCellRaw(id, e.target.value);
+  recalcAll();
+  renderGrid();
+  updateResultsCardIfVisible();
+});
+
+function handleFormulaKey(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    recalcAll();
+    renderGrid();
+    flashCell(COLS[selectedCell.c] + selectedCell.r);
+    updateResultsCardIfVisible();
+  }
+}
+
+function startInlineEdit(id, td, contentDiv) {
+  if (td.dataset.merged === 'true') {
+    selectCell(parseInt(td.dataset.row), parseInt(td.dataset.col));
+    document.getElementById('formulaInput').focus();
+    return;
+  }
+  const cell = cells[id];
+  const input = document.createElement('input');
+  input.style.cssText = 'width:100%;height:100%;border:none;outline:none;background:transparent;text-align:center;font-size:13px;';
+  input.value = cell.raw;
+  contentDiv.textContent = '';
+  contentDiv.appendChild(input);
+  input.focus();
+  input.select();
+
+  const finish = () => {
+    setCellRaw(id, input.value);
+    recalcAll();
+    renderGrid();
+    flashCell(id);
+    updateResultsCardIfVisible();
+  };
+  input.onblur = finish;
+  input.onkeydown = (ev) => {
+    if (ev.key === 'Enter') { ev.preventDefault(); input.blur(); }
+    if (ev.key === 'Escape') { renderGrid(); }
+  };
+}
+
+/* ================= ФОРМАТИРОВАНИЕ ================= */
+function getSelectedIds() {
+  if (selectedRange) {
+    const ids = [];
+    for (let r = selectedRange.r1; r <= selectedRange.r2; r++) {
+      for (let c = selectedRange.c1; c <= selectedRange.c2; c++) {
+        ids.push(COLS[c] + r);
+      }
+    }
+    return ids;
+  }
+  return [COLS[selectedCell.c] + selectedCell.r];
+}
+
+function toggleFormat(prop) {
+  const ids = getSelectedIds();
+  const allHave = ids.every(id => cells[id] && cells[id][prop]);
+  ids.forEach(id => { if (cells[id]) cells[id][prop] = !allHave; });
+  renderGrid();
+}
+
+function toggleWrap() {
+  const ids = getSelectedIds();
+  const allHave = ids.every(id => cells[id] && cells[id].wrap);
+  ids.forEach(id => { if (cells[id]) cells[id].wrap = !allHave; });
+  renderGrid();
+}
+
+function fillSelectedGrey(onlyFill = true) {
+  const ids = getSelectedIds();
+  const allGrey = ids.every(id => cells[id] && cells[id].fill === 'grey');
+  const targetState = onlyFill ? 'grey' : (allGrey ? null : 'grey');
+  ids.forEach(id => {
+    if (cells[id] && !cells[id].isSpacer) {
+      cells[id].fill = targetState;
+    }
+  });
+  renderGrid();
+  ids.forEach(id => {
+    if (cells[id] && cells[id].fill === 'grey') {
+      const td = document.querySelector(`td[data-id="${id}"]`);
+      if (td) {
+        td.classList.remove('fill-flash');
+        void td.offsetWidth;
+        td.classList.add('fill-flash');
+      }
+    }
+  });
+  addLog('Нажата кнопка «Заливка серым» → выделенные ячейки закрашены (пустые столбцы B, D, F, H не закрашиваются).');
+}
+
+function applyFormat(fmt) {
+  const ids = getSelectedIds();
+  ids.forEach(id => { if (cells[id]) cells[id].format = fmt; });
+  recalcAll();
+  renderGrid();
+  updateResultsCardIfVisible();
+}
+
+function mergeSelected() {
+  if (!selectedRange) {
+    addLog('Сначала выделите диапазон (например, A2:I2 или A8:C8).', 'warn');
+    return;
+  }
+  const { r1, c1, r2, c2 } = selectedRange;
+  mergedRanges = mergedRanges.filter(m => !(m.r1 === r1 && m.c1 === c1 && m.r2 === r2 && m.c2 === c2));
+  mergedRanges.push({ r1, c1, r2, c2 });
+  selectedRange = null;
+  selectedCell = { r: r1, c: c1 };
+  renderGrid();
+  const td = document.querySelector(`td[data-id="${COLS[c1]}${r1}"]`);
+  if (td) {
+    td.classList.add('merge-flash');
+    setTimeout(() => td.classList.remove('merge-flash'), 900);
+  }
+}
+
+/* ================= ФОРМУЛЫ ================= */
+function setCellRaw(id, raw) {
+  if (!cells[id]) return;
+  cells[id].raw = raw;
+  if (!raw.startsWith('=')) cells[id].computed = null;
+}
+
+function parseDateToDays(str) {
+  if (!str) return NaN;
+  const parts = String(str).trim().split('.');
+  if (parts.length !== 3) return NaN;
+  const d = parseInt(parts[0], 10), m = parseInt(parts[1], 10), y = parseInt(parts[2], 10);
+  if (isNaN(d) || isNaN(m) || isNaN(y)) return NaN;
+  return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+}
+
+function getNumericValue(id) {
+  const cell = cells[id];
+  if (!cell) return 0;
+  if (cell.format === 'date' || /^\d{2}\.\d{2}\.\d{4}$/.test(cell.raw.trim())) {
+    const days = parseDateToDays(cell.raw.trim());
+    return isNaN(days) ? 0 : days;
+  }
+  const computed = cell.computed !== null ? cell.computed : cell.raw;
+  const cleaned = String(computed).replace(/[^\d.,\-]/g, '').replace(',', '.');
+  const num = parseFloat(cleaned);
+  return isNaN(num) ? 0 : num;
+}
+
+function formatMoney(num) {
+  return num.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+}
+
+function evaluateFormula(formula) {
+  let expr = formula.slice(1).trim();
+  const upper = expr.toUpperCase();
+
+  const sumMatch = upper.match(/^(СУММ|SUM)\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
+  if (sumMatch) {
+    const c1 = COLS.indexOf(sumMatch[2].match(/[A-Z]+/)[0]);
+    const r1 = parseInt(sumMatch[2].match(/\d+/)[0], 10);
+    const c2 = COLS.indexOf(sumMatch[3].match(/[A-Z]+/)[0]);
+    const r2 = parseInt(sumMatch[3].match(/\d+/)[0], 10);
+    let total = 0;
+    for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++) {
+      for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) {
+        total += getNumericValue(COLS[c] + r);
+      }
+    }
+    return { numeric: total, display: total };
+  }
+
+  expr = expr.replace(/\b([A-I])([1-8])\b/gi, (_, col, row) => getNumericValue(col.toUpperCase() + row));
+  expr = expr.replace(/,/g, '.');
+
+  try {
+    const val = Function('"use strict"; return (' + expr + ')')();
+    if (typeof val === 'number' && !isNaN(val)) {
+      return { numeric: val, display: Math.round(val * 100) / 100 };
+    }
+  } catch (e) {
+    return { numeric: 0, display: '#ОШИБКА!' };
+  }
+  return { numeric: 0, display: '#ОШИБКА!' };
+}
+
+function recalcAll() {
+  for (let r = 1; r <= ROWS_COUNT; r++) {
+    COLS.forEach(c => {
+      const id = c + r;
+      const cell = cells[id];
+      if (!cell) return;
+      if (!cell.raw.startsWith('=')) {
+        if (cell.format === 'money' && cell.raw !== '' && !isNaN(parseFloat(cell.raw.replace(',', '.')))) {
+          cell.computed = formatMoney(parseFloat(cell.raw.replace(',', '.')));
+        } else {
+          cell.computed = null;
+        }
+      }
+    });
+  }
+
+  for (let pass = 0; pass < 2; pass++) {
+    for (let r = 1; r <= ROWS_COUNT; r++) {
+      COLS.forEach(c => {
+        const id = c + r;
+        const cell = cells[id];
+        if (!cell || !cell.raw.startsWith('=')) return;
+        const res = evaluateFormula(cell.raw);
+        cell.numericResult = res.numeric;
+        cell.computed = cell.format === 'money' ? formatMoney(res.numeric) : res.display;
+      });
+    }
+  }
+}
+
+/* ================= КАРТОЧКА РЕЗУЛЬТАТОВ ================= */
+function updateResultsCard(finalize = false) {
+  const card = document.getElementById('resultsCard');
+  if (!card) return;
+  if (finalize) card.classList.add('show');
+
+  const rows = [
+    { cell: 'A4', purpose: 'Вход: дата въезда', val: cells['A4'].raw || '—' },
+    { cell: 'C4', purpose: 'Вход: дата выезда', val: cells['C4'].raw || '—' },
+    { cell: 'E4', purpose: 'Вход: количество человек', val: cells['E4'].raw || '—' },
+    { cell: 'G4', purpose: 'Вход: стоимость номера', val: cells['G4'].computed || cells['G4'].raw || '—' }
+  ];
+
+  const tbody = document.getElementById('resultsBody');
+  if (!tbody) return;
+  tbody.innerHTML = rows.map(r =>
+    `<tr><td><b>${r.cell}</b></td><td>${r.purpose}</td><td>${r.val}</td></tr>`
+  ).join('');
+
+  const totalCell = cells['E8'];
+  const formulaRaw = totalCell.raw || '=(C4-A4)*E4*G4';
+  const resultVal = totalCell.computed !== null ? totalCell.computed : '—';
+
+  const d1 = parseDateToDays(cells['A4'].raw);
+  const d2 = parseDateToDays(cells['C4'].raw);
+  const days = (!isNaN(d1) && !isNaN(d2)) ? Math.max(0, d2 - d1) : 0;
+  const people = getNumericValue('E4');
+  const price = getNumericValue('G4');
+
+  const totalDiv = document.getElementById('resultsTotal');
+  if (totalDiv) {
+    totalDiv.innerHTML = `
+      Ячейка результата <b>E8</b>: <code>${formulaRaw}</code><br>
+      Полученный результат: <b>${resultVal}</b><br>
+      <span style="font-weight:400;font-size:11px;color:#166534;">
+        (${days} сут. × ${people} чел. × ${formatMoney(price)})
+      </span>
+    `;
+  }
+}
+
+function updateResultsCardIfVisible() {
+  const card = document.getElementById('resultsCard');
+  if (card && card.classList.contains('show')) {
+    updateResultsCard(false);
+  }
+}
+
+/* ================= АНИМАЦИЯ ЗАЛИВКИ ================= */
+async function paintCellGreyAnimated(id, row, col) {
+  selectedRange = null;
+  selectedCell = { r: row, c: col };
+  renderGrid();
+  const td = document.querySelector(`td[data-id="${id}"]`);
+  await moveCursorToEl(td);
+  await sleep(450);
+
+  const btn = document.getElementById('btnFillGrey');
+  await moveCursorToEl(btn);
+  btn.classList.add('pulse');
+  await sleep(500);
+  btn.classList.remove('pulse');
+
+  cells[id].fill = 'grey';
+  renderGrid();
+  flashFill(id);
+  await sleep(380);
+}
+
+function flashFill(id) {
+  const td = document.querySelector(`td[data-id="${id}"]`);
+  if (!td) return;
+  td.classList.remove('fill-flash');
+  void td.offsetWidth;
+  td.classList.add('fill-flash');
+}
+
+/* ================= СЦЕНАРИЙ ================= */
+const STEPS = [
+  {
+    title: '1. Переименование «Лист1» → «Задание 1»',
+    desc: 'Двойной клик по ярлыку листа внизу и ввод названия.',
+    async run() {
+      const tab = document.getElementById('sheetTab');
+      tab.classList.add('renaming');
+      await moveCursorToEl(tab);
+      await sleep(300);
+      tab.textContent = '';
+      await typeTextOnElement(tab, 'Задание 1', 55);
+      await sleep(350);
+      tab.classList.remove('renaming');
+      addLog('Ярлык листа переименован: «Лист1» → «Задание 1».');
+      await sleep(350);
+    }
+  },
+  {
+    title: '2. Выделение A2:I2 → Объединить → Заголовок',
+    desc: 'Выделяем A2:I2, нажимаем «Объединить ячейки», затем печатаем заголовок.',
+    async run() {
+      selectedRange = { r1: 2, c1: 0, r2: 2, c2: 8 };
+      selectedCell = { r: 2, c: 0 };
+      renderGrid();
+      await moveCursorToEl(document.querySelector('td[data-id="A2"]'));
+      addLog('Выделен диапазон <b>A2:I2</b> (в поле имени: A2:I2).');
+      await sleep(900);
+
+      await clickToolbarBtn('btnMerge');
+      addLog('Нажата кнопка <b>«Объединить ячейки»</b> для A2:I2.');
+      await sleep(850);
+
+      await typeIntoCellAnimated('A2', 'РАСЧЕТ ПРОЖИВАНИЯ В ГОСТИНИЦЕ "ЮРИБЕЙ"', 22);
+      cells['A2'].bold = true;
+      renderGrid();
+      addLog('В объединённую ячейку <b>A2:I2</b> введён заголовок таблицы.');
+      await sleep(500);
+    }
+  },
+  {
+    title: '3. Заголовки столбцов (строка 3)',
+    desc: 'A3 — дата въезда, C3 — дата выезда, E3 — количество человек, G3 — стоимость номера.',
+    async run() {
+      const headers = [
+        { id: 'A3', text: 'дата въезда', col: 0 },
+        { id: 'C3', text: 'дата выезда', col: 2 },
+        { id: 'E3', text: 'количество человек', col: 4 },
+        { id: 'G3', text: 'стоимость номера', col: 6 }
+      ];
+      for (const h of headers) {
+        selectedRange = null;
+        selectedCell = { r: 3, c: h.col };
+        renderGrid();
+        cells[h.id].wrap = true;
+        cells[h.id].bold = true;
+        renderGrid();
+        await moveCursorToEl(document.querySelector(`td[data-id="${h.id}"]`));
+        await typeIntoCellAnimated(h.id, h.text, 28);
+      }
+      addLog('Введены заголовки столбцов в A3, C3, E3, G3 (столбцы B, D, F, H — пустые).');
+      await sleep(450);
+    }
+  },
+  {
+    title: '4. Залив серым строки 4 (по шагам)',
+    desc: 'Для каждой ячейки A4, C4, E4, G4: выделить ячейку → нажать «Заливка серым» → ячейка закрашивается.',
+    async run() {
+      const targets = [
+        { id: 'A4', r: 4, c: 0 },
+        { id: 'C4', r: 4, c: 2 },
+        { id: 'E4', r: 4, c: 4 },
+        { id: 'G4', r: 4, c: 6 }
+      ];
+      for (const t of targets) {
+        await paintCellGreyAnimated(t.id, t.r, t.c);
+      }
+      addLog('Закрашена единственная серая строка 4 (A4, C4, E4, G4). Пустые столбцы B4, D4, F4 остались белыми.');
+      await sleep(400);
+    }
+  },
+  {
+    title: '5. Выделение A8:C8 → Объединить → Подпись',
+    desc: 'Выделяем A8:C8, нажимаем «Объединить ячейки» и печатаем «общая сумма за проживание в гостинице».',
+    async run() {
+      selectedRange = { r1: 8, c1: 0, r2: 8, c2: 2 };
+      selectedCell = { r: 8, c: 0 };
+      renderGrid();
+      await moveCursorToEl(document.querySelector('td[data-id="A8"]'));
+      addLog('Выделен диапазон <b>A8:C8</b> (в поле имени: A8:C8).');
+      await sleep(900);
+
+      await clickToolbarBtn('btnMerge');
+      addLog('Нажата кнопка <b>«Объединить ячейки»</b> для A8:C8.');
+      await sleep(850);
+
+      cells['A8'].italic = true;
+      cells['A8'].bold = true;
+      cells['A8'].wrap = true;
+      await typeIntoCellAnimated('A8', 'общая сумма за проживание в гостинице', 24);
+      addLog('В объединённую ячейку <b>A8:C8</b> введена подпись «общая сумма за проживание в гостинице».');
+      await sleep(500);
+    }
+  },
+  {
+    title: '6. Залив E8 (шаг: выделить → заливка) и формула',
+    desc: 'Выделяем E8 → нажимаем «Заливка серым» → E8 серая. Вводим формулу =(C4-A4)*E4*G4.',
+    async run() {
+      await paintCellGreyAnimated('E8', 8, 4);
+      addLog('Ячейка <b>E8</b> выделена и закрашена серым (от подписи A8:C8 её отделяет пустой столбец D8).');
+
+      cells['E8'].format = 'money';
+      cells['E8'].bold = true;
+      renderGrid();
+      await sleep(400);
+
+      await typeIntoCellAnimated('E8', '=(C4-A4)*E4*G4', 38);
+      recalcAll();
+      renderGrid();
+      flashCell('E8');
+      addLog(`В ячейку E8 введена формула <b>=(C4-A4)*E4*G4</b>.`, 'calc');
+      await sleep(550);
+    }
+  },
+  {
+    title: '7. Ввод данных в строку 4 и запись результатов',
+    desc: 'Заполняем входные ячейки A4, C4, E4, G4. E8 пересчитывает итог. Записываем входные ячейки и результат.',
+    async run() {
+      selectedRange = null;
+      selectedCell = { r: 4, c: 0 };
+      renderGrid();
+      await moveCursorToEl(document.querySelector('td[data-id="A4"]'));
+      cells['A4'].format = 'date';
+      await typeIntoCellAnimated('A4', '01.06.2024', 35);
+      await sleep(220);
+
+      selectedCell = { r: 4, c: 2 };
+      renderGrid();
+      await moveCursorToEl(document.querySelector('td[data-id="C4"]'));
+      cells['C4'].format = 'date';
+      await typeIntoCellAnimated('C4', '05.06.2024', 35);
+      await sleep(220);
+
+      selectedCell = { r: 4, c: 4 };
+      renderGrid();
+      await moveCursorToEl(document.querySelector('td[data-id="E4"]'));
+      await typeIntoCellAnimated('E4', '2', 50);
+      await sleep(220);
+
+      selectedCell = { r: 4, c: 6 };
+      renderGrid();
+      await moveCursorToEl(document.querySelector('td[data-id="G4"]'));
+      cells['G4'].format = 'money';
+      await typeIntoCellAnimated('G4', '2500', 45);
+      recalcAll();
+      renderGrid();
+      flashCell('G4');
+      await sleep(350);
+
+      recalcAll();
+      renderGrid();
+      flashCell('E8');
+
+      selectedCell = { r: 8, c: 4 };
+      renderGrid();
+      await moveCursorToEl(document.querySelector('td[data-id="E8"]'));
+      await sleep(450);
+
+      updateResultsCard(true);
+      addLog(`<b>Входные данные:</b> A4 = 01.06.2024; C4 = 05.06.2024; E4 = 2; G4 = 2 500,00 ₽`, 'calc');
+      addLog(`<b>Результат:</b> E8 (=(C4-A4)*E4*G4) = <b>${cells['E8'].computed}</b> (4 сут. × 2 чел. × 2 500,00 ₽)`, 'calc');
+      addLog('✅ Таблица создана, входные данные введены, результаты зафиксированы.');
+      const si = document.getElementById('statusIndicator');
+      if (si) si.textContent = '✅ Выполнено';
+    }
+  }
+];
+
+/* ================= ВСПОМОГАТЕЛЬНЫЕ ================= */
+function sleep(ms) { return new Promise(res => setTimeout(res, ms)); }
+
+function addLog(text, type = '') {
+  const box = document.getElementById('logContent');
+  if (!box) return;
+  const div = document.createElement('div');
+  div.className = 'log-entry ' + type;
+  div.innerHTML = text;
+  box.appendChild(div);
+  box.parentElement.scrollTop = box.parentElement.scrollHeight;
+}
+
+function flashCell(id) {
+  const td = document.querySelector(`td[data-id="${id}"]`);
+  if (!td) return;
+  td.classList.remove('flash-calc');
+  void td.offsetWidth;
+  td.classList.add('flash-calc');
+}
+
+/* ============ ИСПРАВЛЕНО: курсор с учётом масштаба #stage ============ */
+async function moveCursorToEl(el) {
+  if (!el) return;
+  const cursor = document.getElementById('virtualCursor');
+  if (!cursor) return;
+  cursor.style.display = 'block';
+
+  const stage = document.getElementById('stage');
+  const stageRect = stage.getBoundingClientRect();
+  const rect = el.getBoundingClientRect();
+
+  // #stage имеет transform: scale(...), а курсор — position: fixed.
+  // По CSS-спецификации transform создаёт новый содержащий блок для
+  // fixed-потомков, поэтому left/top курсора задаются в ЛОКАЛЬНОЙ
+  // (немасштабированной) системе координат #stage.
+  // getBoundingClientRect() возвращает координаты в viewport-пространстве,
+  // поэтому переводим их в локальные координаты #stage делением на scale.
+  const scale = stageRect.width / stage.offsetWidth;
+
+  const localX = (rect.left + rect.width  / 2 - stageRect.left) / scale;
+  const localY = (rect.top  + rect.height / 2 - stageRect.top ) / scale;
+
+  // -4 — компенсация острия стрелки в SVG (остриё ≈(4,2) в viewBox 24x24)
+  cursor.style.left = (localX - 4) + 'px';
+  cursor.style.top  = (localY - 4) + 'px';
+
+  await sleep(320);
+}
+/* ===================================================================== */
+
+async function clickToolbarBtn(btnId) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  await moveCursorToEl(btn);
+  btn.classList.add('pulse');
+  await sleep(550);
+  btn.classList.remove('pulse');
+  if (btnId === 'btnMerge') mergeSelected();
+  if (btnId === 'btnFillGrey') fillSelectedGrey(true);
+  await sleep(250);
+}
+
+async function typeIntoCellAnimated(id, text, speed = 30) {
+  const cell = cells[id];
+  cell.raw = '';
+  cell.computed = null;
+  renderGrid();
+  for (let i = 0; i < text.length; i++) {
+    if (cancelFlag) break;
+    cell.raw += text[i];
+    const content = document.querySelector(`td[data-id="${id}"] .cell-content`);
+    if (content) content.textContent = cell.raw;
+    const fi = document.getElementById('formulaInput');
+    if (fi) fi.value = cell.raw;
+    await sleep(speed);
+  }
+  await sleep(140);
+}
+
+async function typeTextOnElement(el, text, speed = 50) {
+  for (let i = 0; i < text.length; i++) {
+    if (cancelFlag) break;
+    el.textContent += text[i];
+    await sleep(speed);
+  }
+}
+
+/* ================= УПРАВЛЕНИЕ ================= */
+function renderStepsList() {
+  const container = document.getElementById('stepsList');
+  if (!container) return;
+  container.innerHTML = '';
+  STEPS.forEach((st, idx) => {
+    const div = document.createElement('div');
+    div.className = 'step-item';
+    if (idx < currentStepIndex) div.classList.add('done');
+    if (idx === currentStepIndex && isPlaying) div.classList.add('active');
+    div.innerHTML = `<div class="step-dot">${idx < currentStepIndex ? '✓' : idx + 1}</div>
+                     <div><b>${st.title}</b><br><span style="font-weight:400;font-size:11px;">${st.desc}</span></div>`;
+    container.appendChild(div);
+  });
+}
+
+async function startLiveDemo() {
+  if (isPlaying) return;
+  if (currentStepIndex >= STEPS.length) resetAll();
+  isPlaying = true;
+  cancelFlag = false;
+  document.getElementById('btnPlay').disabled = true;
+  document.getElementById('btnStep').disabled = true;
+  const si = document.getElementById('statusIndicator');
+  if (si) si.textContent = '▶ Выполнение...';
+  renderStepsList();
+
+  while (currentStepIndex < STEPS.length && !cancelFlag) {
+    renderStepsList();
+    await STEPS[currentStepIndex].run();
+    if (cancelFlag) break;
+    currentStepIndex++;
+    renderStepsList();
+    await sleep(350);
+  }
+
+  isPlaying = false;
+  document.getElementById('btnPlay').disabled = false;
+  document.getElementById('btnStep').disabled = false;
+  renderStepsList();
+}
+
+async function runNextStepManual() {
+  if (isPlaying || currentStepIndex >= STEPS.length) return;
+  isPlaying = true;
+  renderStepsList();
+  const si = document.getElementById('statusIndicator');
+  if (si) si.textContent = `⏭ Шаг ${currentStepIndex + 1} из ${STEPS.length}`;
+  await STEPS[currentStepIndex].run();
+  currentStepIndex++;
+  isPlaying = false;
+  renderStepsList();
+  if (currentStepIndex >= STEPS.length) {
+    if (si) si.textContent = '✅ Выполнено';
+  }
+}
+
+function resetAll() {
+  cancelFlag = true;
+  isPlaying = false;
+  currentStepIndex = 0;
+  selectedRange = null;
+  mergedRanges = [];
+  selectedCell = { r: 1, c: 1 };
+
+  initCells();
+  recalcAll();
+  renderGrid();
+
+  const tab = document.getElementById('sheetTab');
+  if (tab) {
+    tab.textContent = 'Лист1';
+    tab.className = 'sheet-tab';
+  }
+  const bp = document.getElementById('btnPlay');
+  if (bp) bp.disabled = false;
+  const bs = document.getElementById('btnStep');
+  if (bs) bs.disabled = false;
+  const si = document.getElementById('statusIndicator');
+  if (si) si.textContent = '● Режим готовности';
+  const vc = document.getElementById('virtualCursor');
+  if (vc) vc.style.display = 'none';
+  const rc = document.getElementById('resultsCard');
+  if (rc) rc.classList.remove('show');
+  const lc = document.getElementById('logContent');
+  if (lc) {
+    lc.innerHTML = `
+      <div class="log-entry">
+        Сброшено в исходное состояние (<b>Лист1</b>). Нажмите <b>«▶ Запустить в реальном времени»</b>.
+      </div>`;
+  }
+  renderStepsList();
+}
+
+window.addEventListener('resize', updateRangeOverlay);
+initCells();
+renderGrid();
+renderStepsList();
+</script>
+<!-- Кнопка «К урокам» — вставлять перед </body> в каждом уроке -->
+<script>
+(function(){
+  if(window.__backBtnInjected) return;
+  window.__backBtnInjected = true;
+
+  function inject(){
+    if(document.getElementById('backToLessonsBtn')) return;
+
+    const style = document.createElement('style');
+    style.textContent = [
+      '#backToLessonsBtn{position:fixed;top:16px;right:16px;z-index:999999;',
+      'display:inline-flex;align-items:center;gap:8px;padding:10px 16px;',
+      'background:#1e40af;color:#fff;border:2px solid #3b82f6;border-radius:10px;',
+      'font-family:-apple-system,"Segoe UI",Roboto,sans-serif;',
+      'font-size:14px;font-weight:700;line-height:1;cursor:pointer;',
+      'text-decoration:none;box-shadow:0 4px 16px rgba(30,64,175,.4);',
+      'transition:transform .15s,background .15s,box-shadow .15s;opacity:.92;}',
+      '#backToLessonsBtn:hover{opacity:1;background:#2563eb;transform:translateY(-2px);',
+      'box-shadow:0 6px 20px rgba(30,64,175,.6);}',
+      '#backToLessonsBtn:focus-visible{outline:3px solid #fbbf24;outline-offset:2px;}',
+      '#backToLessonsBtn .arrow{font-size:16px;line-height:1;margin-top:-1px;}',
+      '@media(max-width:640px){#backToLessonsBtn{top:10px;right:10px;',
+      'padding:8px 12px;font-size:13px;}}',
+      '@media print{#backToLessonsBtn{display:none;}}'
+    ].join('');
+    document.head.appendChild(style);
+
+    const a = document.createElement('a');
+    a.id = 'backToLessonsBtn';
+    a.href = 'index.html?return=1';
+    a.title = 'Вернуться к списку уроков';
+    a.innerHTML = '<span class="arrow">←</span><span>К урокам</span>';
+    document.body.appendChild(a);
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', inject);
+  } else {
+    inject();
+  }
+})();
+</script>
+</body>
+</html>

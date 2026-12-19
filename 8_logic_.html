@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Информатика · Логика и логические операции</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#0876b2;--navy:#173d60;--cyan:#24b8dd;--bg:#f4f8f9;--light:#e4f4fa;--line:#c2dce9;--green:#148250;--red:#cb3e43;--ink:#263c4c}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#152b3a;color:var(--ink);font-family:Arial,'DejaVu Sans',sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid #f5b746;outline-offset:2px}
+#stage{position:absolute;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);overflow:hidden}
+.slide{position:absolute;inset:0;padding:42px 55px 104px 57px;display:none;border-left:15px solid #aeb8c0}
+.slide.active{display:block}
+.slide h1{font-size:39px;line-height:1.08;letter-spacing:.1px;margin:0 0 12px;color:var(--navy);border-bottom:4px solid var(--cyan);padding:0 0 15px}
+.content{height:520px;display:flex;flex-direction:column;gap:17px}
+.sub{position:absolute;left:57px;right:55px;bottom:65px;color:#517388;font-size:18px;font-weight:600}
+.toolbar{position:absolute;bottom:0;left:0;right:0;height:57px;display:flex;align-items:center;gap:10px;background:#aeb8c0;padding:5px 25px 5px 17px;z-index:10}
+.motif{width:150px;height:37px;flex-shrink:0;background:repeating-linear-gradient(90deg,#00a6d2 0 18px,#59c7e6 18px 31px);border:4px solid #59c7e6}
+.progress{height:7px;border-radius:10px;background:#d6dfe5;flex:1;overflow:hidden}
+.progress b{display:block;height:100%;background:var(--blue);transition:width .2s}
+.toolbar button{border:0;background:white;color:var(--navy);border-radius:7px;padding:9px 15px;font-weight:700;font-size:18px;min-height:43px}
+.toolbar button.primary{background:var(--blue);color:white}
+.toolbar button:disabled{opacity:.35;cursor:default}
+.toolbar .count{color:#233d51;font-size:19px;font-weight:700;min-width:70px;text-align:center}
+h2{margin:0;font-size:29px;color:var(--navy);line-height:1.16}
+h3{margin:0;font-size:26px;line-height:1.15}
+p{margin:8px 0;line-height:1.35;font-size:23px}
+.welcome{display:flex;align-items:center;justify-content:space-between;padding:42px 55px;background:linear-gradient(135deg,#0876b2,#174967);border-radius:18px;min-height:445px;color:white}
+.welcome h2{font-size:47px;color:white;line-height:1.19}
+.welcome p{font-size:27px;margin-top:28px}
+.tag{font-size:20px;letter-spacing:3px;font-weight:bold;color:#b2edff;margin-bottom:25px}
+.heroemoji{display:grid;place-items:center;width:315px;height:315px;font-size:210px;line-height:1;filter:drop-shadow(0 10px 14px #0c344c55)}
+.grid2,.grid3{display:grid;gap:16px;align-items:stretch}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{background:white;border:2px solid var(--line);border-radius:15px;padding:20px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.center{text-align:center;align-items:center}
+.tile p{font-size:23px}
+.callout{background:#e3f2fa;border-left:6px solid var(--blue);border-radius:9px;padding:15px 20px;font-size:25px;font-weight:bold;color:var(--navy);line-height:1.25}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
+.branch{font-size:37px;font-weight:bold;color:var(--blue)}
+.eqs{display:flex;flex-direction:column;gap:12px;justify-content:center}
+.eqrow{display:flex;align-items:center;gap:15px;padding:15px 19px;background:white;border:2px solid var(--line);border-radius:12px;font-size:27px;min-height:81px}
+.eqrow strong{flex:1;white-space:nowrap;color:var(--navy)}
+.answer{width:118px;height:54px;border:3px solid #92b4ca;border-radius:9px;background:#fff;text-align:center;color:var(--navy);font-weight:700;font-size:28px;padding:3px;transition:border-color .1s,background .1s}
+.answer.good{border-color:var(--green);background:#e9f8ee}
+.answer.bad{border-color:var(--red);background:#fff1f1}
+.answer::placeholder{color:#7b9aab;font-weight:400}
+.eqgrid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.eqgrid.two .eqrow{font-size:25px;min-height:77px;padding:10px 13px}
+.eqgrid.two .answer{height:48px;width:96px;font-size:25px}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:11px}
+.actions strong{font-size:28px;color:var(--navy)}
+.primary,.soft{border:2px solid #9cc7db;background:var(--light);color:var(--navy);padding:12px 19px;border-radius:9px;font-size:21px;font-weight:700;min-height:52px}
+.primary{border-color:var(--blue);background:var(--blue);color:#fff}
+.feedback{font-size:22px;font-weight:700;color:var(--navy);line-height:1.2}
+.feedback.good{color:var(--green)}
+.feedback.bad{color:var(--red)}
+table.tt{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:22px;color:var(--navy)}
+table.tt th{background:var(--blue);color:#fff;padding:9px 6px;font-size:22px;font-weight:700}
+table.tt td{border:1px solid var(--line);padding:7px 6px;text-align:center;font-weight:700}
+table.tt td.hl{background:#e9f8ee;color:var(--green)}
+.bigformula{font-size:32px;font-weight:700;line-height:1.3;color:var(--navy);margin:0}
+.keypad{position:absolute;z-index:50;right:25px;bottom:72px;width:315px;border:2px solid #81b0cb;border-radius:14px;background:#fff;box-shadow:0 10px 35px #19384d44;padding:12px;display:none}
+.keypad.open{display:block}
+.keyhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:var(--navy);font-size:19px;font-weight:bold}
+.keyhead button{border:0;background:#e3f2fa;border-radius:6px;font-size:23px;padding:3px 12px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.keys button{height:50px;border:1px solid #a4c6d9;border-radius:7px;background:#f3f8fb;color:var(--navy);font-size:26px;font-weight:bold}
+.keys button[data-key="done"]{background:var(--blue);color:white}
+.jump{position:absolute;inset:100px 115px 100px;background:white;border:3px solid var(--line);border-radius:18px;z-index:70;box-shadow:0 0 0 200px #152b3a66;padding:24px;display:none}
+.jump.open{display:block}
+.jump h2{margin-bottom:15px}
+.jumpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.jumpgrid button{min-height:43px;border:1px solid var(--line);background:var(--light);border-radius:6px;color:var(--navy);font-size:15px;text-align:left;padding:6px 9px}
+.jumpclose{position:absolute;right:24px;top:18px}
+
+/* --- дополнения для этого урока --- */
+.ovl{text-decoration:overline}
+.list{display:flex;flex-direction:column;gap:8px}
+.judgerow,.formularow{display:flex;align-items:center;gap:10px;background:white;border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:64px}
+.judgerow strong,.formularow strong{flex:1;font-size:21px;color:var(--navy);line-height:1.2}
+.jbtn,.fbtn{border:2px solid #9cc7db;background:var(--light);color:var(--navy);border-radius:8px;font-weight:700;padding:8px 12px;min-height:46px;font-size:18px}
+.fbtn{min-width:88px;font-size:20px}
+.jbtn.good,.fbtn.good,.errbtn.good{border-color:var(--green);background:#e9f8ee;color:var(--green)}
+.jbtn.bad,.fbtn.bad,.errbtn.bad{border-color:var(--red);background:#fff1f1;color:var(--red)}
+table.tt .answer{width:76px;height:46px;font-size:24px;border-width:2px}
+.errorrow strong{font-size:24px}
+.errbtn{font-size:20px;min-width:112px;padding:9px 12px;min-height:46px}
+</style>
+</head>
+<body>
+<main id="stage">
+
+<!-- ============ 1 ============ -->
+<section class="slide active" aria-label="1. Добро пожаловать">
+  <h1>Добро пожаловать!</h1>
+  <div class="content">
+    <div class="welcome">
+      <div>
+        <div class="tag">НОВЫЙ УРОК</div>
+        <h2>Логика и<br>логические<br>операции</h2>
+        <p>Учимся строить формулы и вычислять их значения.</p>
+      </div>
+      <div class="heroemoji">🧠</div>
+    </div>
+  </div>
+  <div class="sub">Информатика · 8 класс</div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="slide" aria-label="2. Простое и сложное высказывание">
+  <h1>Высказывание: простое и сложное</h1>
+  <div class="content">
+    <div class="callout">Высказывание — это повествовательное предложение, о котором можно однозначно сказать: истинно оно (1) или ложно (0).</div>
+    <div class="grid2" style="flex:1">
+      <div class="tile">
+        <h2>Простое</h2>
+        <p>Его нельзя разбить на части, каждая из которых сама была бы высказыванием.</p>
+        <p style="font-size:21px;color:#517388">«Москва — столица России»<br>«2 + 2 = 4»<br>«Идёт снег»</p>
+      </div>
+      <div class="tile">
+        <h2>Сложное</h2>
+        <p>Состоит из простых, соединённых логическими связками: НЕ, И, ИЛИ, ЕСЛИ…ТО, ТОГДА И ТОЛЬКО ТОГДА.</p>
+        <p style="font-size:21px;color:#517388">«Идёт дождь, И светит солнце»<br>«ЕСЛИ пойдёт дождь, ТО мы останемся дома»</p>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Информатика · 8 класс</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="slide" aria-label="3. Простое или сложное?">
+  <h1>Простое или сложное?</h1>
+  <div class="content">
+    <div class="callout">Определи, каким является каждое высказывание.</div>
+    <div class="list">
+      <div class="judgerow" data-ok="simple">
+        <strong>«На улице идёт снег»</strong>
+        <button class="jbtn" data-v="simple">Простое</button>
+        <button class="jbtn" data-v="compound">Сложное</button>
+        <span class="rowmark"></span>
+      </div>
+      <div class="judgerow" data-ok="compound">
+        <strong>«Я выучу уроки и пойду гулять»</strong>
+        <button class="jbtn" data-v="simple">Простое</button>
+        <button class="jbtn" data-v="compound">Сложное</button>
+        <span class="rowmark"></span>
+      </div>
+      <div class="judgerow" data-ok="simple">
+        <strong>«2 + 2 = 4»</strong>
+        <button class="jbtn" data-v="simple">Простое</button>
+        <button class="jbtn" data-v="compound">Сложное</button>
+        <span class="rowmark"></span>
+      </div>
+      <div class="judgerow" data-ok="compound">
+        <strong>«Если пойдёт дождь, то мы останемся дома»</strong>
+        <button class="jbtn" data-v="simple">Простое</button>
+        <button class="jbtn" data-v="compound">Сложное</button>
+        <span class="rowmark"></span>
+      </div>
+      <div class="judgerow" data-ok="simple">
+        <strong>«Кошка — домашнее животное»</strong>
+        <button class="jbtn" data-v="simple">Простое</button>
+        <button class="jbtn" data-v="compound">Сложное</button>
+        <span class="rowmark"></span>
+      </div>
+      <div class="judgerow" data-ok="compound">
+        <strong>«Неверно, что сегодня понедельник»</strong>
+        <button class="jbtn" data-v="simple">Простое</button>
+        <button class="jbtn" data-v="compound">Сложное</button>
+        <span class="rowmark"></span>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Информатика · 8 класс</div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="slide" aria-label="4. Отрицание">
+  <h1>Отрицание (инверсия)</h1>
+  <div class="content">
+    <div class="split">
+      <div class="tile" style="gap:8px">
+        <h3>Правило</h3>
+        <p>Отрицание <span class="ovl">A</span> истинно тогда, когда A ложно, и наоборот.</p>
+        <p style="font-size:21px;color:#517388">Обозначение: <span class="ovl">A</span> (черта сверху) или ¬A. Это унарная операция — у неё один операнд.</p>
+      </div>
+      <div class="tile" style="padding:14px">
+        <table class="tt">
+          <tr><th>A</th><th><span class="ovl">A</span></th></tr>
+          <tr><td>0</td><td class="hl">1</td></tr>
+          <tr><td>1</td><td>0</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="eqs" id="ex4">
+      <div class="eqrow"><strong><span class="ovl">0</span> =</strong><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong><span class="ovl">1</span> =</strong><input class="answer" data-ok="0" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>A = 0, тогда <span class="ovl">A</span> =</strong><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></div>
+    </div>
+    <div class="actions">
+      <button class="primary checkbtn" data-box="ex4" data-fb="fb4">Проверить</button>
+      <span class="feedback" id="fb4"></span>
+    </div>
+  </div>
+  <div class="sub">Информатика · 8 класс</div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="slide" aria-label="5. Конъюнкция">
+  <h1>Конъюнкция (И)</h1>
+  <div class="content">
+    <div class="split">
+      <div class="tile" style="gap:8px">
+        <h3>Правило</h3>
+        <p>A ∧ B истинно только тогда, когда истинны <b>оба</b> высказывания.</p>
+        <p style="font-size:21px;color:#517388">«Светит солнце И тепло» — верно, только если верно и то, и другое.</p>
+      </div>
+      <div class="tile" style="padding:14px">
+        <table class="tt">
+          <tr><th>A</th><th>B</th><th>A ∧ B</th></tr>
+          <tr><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>0</td><td>1</td><td>0</td></tr>
+          <tr><td>1</td><td>0</td><td>0</td></tr>
+          <tr><td>1</td><td>1</td><td class="hl">1</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="eqgrid two" id="ex5">
+      <div class="eqrow"><strong>1 ∧ 1 =</strong><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>1 ∧ 0 =</strong><input class="answer" data-ok="0" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>0 ∧ 0 =</strong><input class="answer" data-ok="0" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong><span class="ovl">1</span> ∧ 1 =</strong><input class="answer" data-ok="0" inputmode="numeric" maxlength="1" placeholder="?"></div>
+    </div>
+    <div class="actions">
+      <button class="primary checkbtn" data-box="ex5" data-fb="fb5">Проверить</button>
+      <span class="feedback" id="fb5"></span>
+    </div>
+  </div>
+  <div class="sub">Информатика · 8 класс</div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="slide" aria-label="6. Дизъюнкция">
+  <h1>Дизъюнкция (ИЛИ)</h1>
+  <div class="content">
+    <div class="split">
+      <div class="tile" style="gap:8px">
+        <h3>Правило</h3>
+        <p>A ∨ B истинно тогда, когда истинно <b>хотя бы одно</b> из высказываний.</p>
+        <p style="font-size:21px;color:#517388">«Дождь ИЛИ снег» — верно, если на улице есть хоть что-то из этого.</p>
+      </div>
+      <div class="tile" style="padding:14px">
+        <table class="tt">
+          <tr><th>A</th><th>B</th><th>A ∨ B</th></tr>
+          <tr><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>0</td><td>1</td><td class="hl">1</td></tr>
+          <tr><td>1</td><td>0</td><td class="hl">1</td></tr>
+          <tr><td>1</td><td>1</td><td class="hl">1</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="eqgrid two" id="ex6">
+      <div class="eqrow"><strong>1 ∨ 0 =</strong><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>0 ∨ 0 =</strong><input class="answer" data-ok="0" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>1 ∨ 1 =</strong><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong><span class="ovl">0</span> ∨ 0 =</strong><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></div>
+    </div>
+    <div class="actions">
+      <button class="primary checkbtn" data-box="ex6" data-fb="fb6">Проверить</button>
+      <span class="feedback" id="fb6"></span>
+    </div>
+  </div>
+  <div class="sub">Информатика · 8 класс</div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="slide" aria-label="7. Импликация">
+  <h1>Импликация (ЕСЛИ…ТО)</h1>
+  <div class="content">
+    <div class="split">
+      <div class="tile" style="gap:8px">
+        <h3>Правило</h3>
+        <p>A → B ложно <b>только</b> в одном случае: когда A истинно, а B ложно.</p>
+        <p style="font-size:21px;color:#517388">«Если пойдёт дождь, то я возьму зонт» — обещание нарушено только если дождь пошёл, а зонта нет.</p>
+      </div>
+      <div class="tile" style="padding:14px">
+        <table class="tt">
+          <tr><th>A</th><th>B</th><th>A → B</th></tr>
+          <tr><td>0</td><td>0</td><td class="hl">1</td></tr>
+          <tr><td>0</td><td>1</td><td class="hl">1</td></tr>
+          <tr><td>1</td><td>0</td><td>0</td></tr>
+          <tr><td>1</td><td>1</td><td class="hl">1</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="eqgrid two" id="ex7">
+      <div class="eqrow"><strong>1 → 0 =</strong><input class="answer" data-ok="0" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>0 → 1 =</strong><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>1 → 1 =</strong><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>0 → 0 =</strong><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></div>
+    </div>
+    <div class="actions">
+      <button class="primary checkbtn" data-box="ex7" data-fb="fb7">Проверить</button>
+      <span class="feedback" id="fb7"></span>
+    </div>
+  </div>
+  <div class="sub">Информатика · 8 класс</div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="slide" aria-label="8. Эквивалентность">
+  <h1>Эквивалентность (ТОГДА И ТОЛЬКО ТОГДА)</h1>
+  <div class="content">
+    <div class="split">
+      <div class="tile" style="gap:8px">
+        <h3>Правило</h3>
+        <p>A ↔ B истинно, когда значения A и B <b>совпадают</b>, и ложно, когда они различны.</p>
+        <p style="font-size:21px;color:#517388">«Число чётное тогда и только тогда, когда оно делится на 2».</p>
+      </div>
+      <div class="tile" style="padding:14px">
+        <table class="tt">
+          <tr><th>A</th><th>B</th><th>A ↔ B</th></tr>
+          <tr><td>0</td><td>0</td><td class="hl">1</td></tr>
+          <tr><td>0</td><td>1</td><td>0</td></tr>
+          <tr><td>1</td><td>0</td><td>0</td></tr>
+          <tr><td>1</td><td>1</td><td class="hl">1</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="eqgrid two" id="ex8">
+      <div class="eqrow"><strong>1 ↔ 1 =</strong><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>1 ↔ 0 =</strong><input class="answer" data-ok="0" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>0 ↔ 0 =</strong><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>0 ↔ 1 =</strong><input class="answer" data-ok="0" inputmode="numeric" maxlength="1" placeholder="?"></div>
+    </div>
+    <div class="actions">
+      <button class="primary checkbtn" data-box="ex8" data-fb="fb8">Проверить</button>
+      <span class="feedback" id="fb8"></span>
+    </div>
+  </div>
+  <div class="sub">Информатика · 8 класс</div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="slide" aria-label="9. Приоритет операций">
+  <h1>Приоритет операций</h1>
+  <div class="content">
+    <div class="grid2" style="flex:1">
+      <div class="tile" style="gap:6px">
+        <h3>Порядок выполнения</h3>
+        <p>1. Отрицание <span class="ovl">A</span></p>
+        <p>2. Конъюнкция A ∧ B</p>
+        <p>3. Дизъюнкция A ∨ B</p>
+        <p>4. Импликация A → B</p>
+        <p>5. Эквивалентность A ↔ B</p>
+        <p style="font-size:20px;color:#517388">Скобки меняют порядок действий.</p>
+      </div>
+      <div class="tile" style="gap:6px">
+        <h3>Пример</h3>
+        <p class="bigformula"><span class="ovl">A</span> ∨ B → C</p>
+        <p style="font-size:21px;color:#517388">при A = 0, B = 1, C = 0</p>
+        <p>1) <span class="ovl">A</span> = 1</p>
+        <p>2) 1 ∨ 1 = 1</p>
+        <p>3) 1 → 0 = 0</p>
+        <div class="callout" style="font-size:22px">Ответ: 0</div>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Информатика · 8 класс</div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="slide" aria-label="10. Составление формул">
+  <h1>Составление формул по высказываниям</h1>
+  <div class="content">
+    <div class="callout" style="font-size:22px">A — «идёт дождь», B — «на улице мокро», C — «светит солнце». Выбери подходящую формулу.</div>
+    <div class="list">
+      <div class="formularow">
+        <strong>«Идёт дождь, и на улице мокро»</strong>
+        <button class="fbtn" data-ok="1">A ∧ B</button>
+        <button class="fbtn">A ∨ B</button>
+        <button class="fbtn">A → B</button>
+        <span class="rowmark"></span>
+      </div>
+      <div class="formularow">
+        <strong>«Идёт дождь или светит солнце»</strong>
+        <button class="fbtn">A ∧ C</button>
+        <button class="fbtn" data-ok="1">A ∨ C</button>
+        <button class="fbtn">A → C</button>
+        <span class="rowmark"></span>
+      </div>
+      <div class="formularow">
+        <strong>«Если идёт дождь, то на улице мокро»</strong>
+        <button class="fbtn">A ↔ B</button>
+        <button class="fbtn">B → A</button>
+        <button class="fbtn" data-ok="1">A → B</button>
+        <span class="rowmark"></span>
+      </div>
+      <div class="formularow">
+        <strong>«На улице мокро тогда и только тогда, когда идёт дождь»</strong>
+        <button class="fbtn">A → B</button>
+        <button class="fbtn" data-ok="1">A ↔ B</button>
+        <button class="fbtn">A ∧ B</button>
+        <span class="rowmark"></span>
+      </div>
+      <div class="formularow">
+        <strong>«Неверно, что светит солнце»</strong>
+        <button class="fbtn">C</button>
+        <button class="fbtn" data-ok="1"><span class="ovl">C</span></button>
+        <button class="fbtn"><span class="ovl">A</span></button>
+        <span class="rowmark"></span>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Информатика · 8 класс</div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="slide" aria-label="11. Вычисление выражений">
+  <h1>Вычисление логических выражений</h1>
+  <div class="content">
+    <div class="callout">Дано: <b>A = 1</b>, <b>B = 0</b>, <b>C = 1</b>. Вычисли значения выражений.</div>
+    <div class="eqgrid two" id="ex11">
+      <div class="eqrow"><strong><span class="ovl">A</span> =</strong><input class="answer" data-ok="0" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>A ∧ B =</strong><input class="answer" data-ok="0" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>B ∨ C =</strong><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>A → B =</strong><input class="answer" data-ok="0" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>A ↔ C =</strong><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong><span class="ovl">B</span> ∧ (A ∨ C) =</strong><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></div>
+      <div class="eqrow"><strong>(A → B) ∨ C =</strong><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></div>
+    </div>
+    <div class="actions">
+      <button class="primary checkbtn" data-box="ex11" data-fb="fb11">Проверить</button>
+      <span class="feedback" id="fb11"></span>
+    </div>
+  </div>
+  <div class="sub">Информатика · 8 класс</div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="slide" aria-label="12. Таблица истинности">
+  <h1>Заполни таблицу истинности</h1>
+  <div class="content">
+    <div class="callout">Выражение: <b><span class="ovl">A</span> ∨ B</b>. Заполни столбцы <span class="ovl">A</span> и результата.</div>
+    <div class="tile" style="padding:16px">
+      <table class="tt" id="tt1">
+        <tr><th>A</th><th>B</th><th><span class="ovl">A</span></th><th><span class="ovl">A</span> ∨ B</th></tr>
+        <tr><td>0</td><td>0</td><td><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></td><td><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></td></tr>
+        <tr><td>0</td><td>1</td><td><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></td><td><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></td></tr>
+        <tr><td>1</td><td>0</td><td><input class="answer" data-ok="0" inputmode="numeric" maxlength="1" placeholder="?"></td><td><input class="answer" data-ok="0" inputmode="numeric" maxlength="1" placeholder="?"></td></tr>
+        <tr><td>1</td><td>1</td><td><input class="answer" data-ok="0" inputmode="numeric" maxlength="1" placeholder="?"></td><td><input class="answer" data-ok="1" inputmode="numeric" maxlength="1" placeholder="?"></td></tr>
+      </table>
+    </div>
+    <div class="actions">
+      <button class="primary checkbtn" data-box="tt1" data-fb="fbtt1">Проверить</button>
+      <span class="feedback" id="fbtt1"></span>
+    </div>
+  </div>
+  <div class="sub">Информатика · 8 класс</div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="slide" aria-label="13. Найди ошибки">
+  <h1>Найди ошибки</h1>
+  <div class="content">
+    <div class="callout">Проверь вычисления и отметь, верно оно или нет.</div>
+    <div class="errorlist">
+      <div class="errorrow" data-ok="1">
+        <div class="num">1</div>
+        <strong>A = 1, B = 1 &nbsp;→&nbsp; A ∧ B = 1</strong>
+        <button class="errbtn" data-v="1">Верно</button>
+        <button class="errbtn" data-v="0">Неверно</button>
+        <span class="rowmark"></span>
+      </div>
+      <div class="errorrow" data-ok="0">
+        <div class="num">2</div>
+        <strong>A = 0, B = 1 &nbsp;→&nbsp; A → B = 0</strong>
+        <button class="errbtn" data-v="1">Верно</button>
+        <button class="errbtn" data-v="0">Неверно</button>
+        <span class="rowmark"></span>
+      </div>
+      <div class="errorrow" data-ok="0">
+        <div class="num">3</div>
+        <strong>A = 1, B = 0 &nbsp;→&nbsp; A ↔ B = 1</strong>
+        <button class="errbtn" data-v="1">Верно</button>
+        <button class="errbtn" data-v="0">Неверно</button>
+        <span class="rowmark"></span>
+      </div>
+      <div class="errorrow" data-ok="1">
+        <div class="num">4</div>
+        <strong>A = 0, B = 0 &nbsp;→&nbsp; <span class="ovl">A</span> ∨ B = 1</strong>
+        <button class="errbtn" data-v="1">Верно</button>
+        <button class="errbtn" data-v="0">Неверно</button>
+        <span class="rowmark"></span>
+      </div>
+    </div>
+  </div>
+  <div class="sub">Информатика · 8 класс</div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="slide" aria-label="14. Итоги">
+  <h1>Подведём итоги</h1>
+  <div class="content">
+    <div class="grid3" style="flex:1">
+      <div class="tile center" style="gap:8px">
+        <div style="font-size:52px;line-height:1">📌</div>
+        <h3>Высказывание</h3>
+        <p style="font-size:20px">Простое нельзя разбить на части, сложное состоит из простых и логических связок</p>
+      </div>
+      <div class="tile center" style="gap:8px">
+        <div style="font-size:52px;line-height:1">⚙️</div>
+        <h3>Пять операций</h3>
+        <p style="font-size:20px">Отрицание, конъюнкция, дизъюнкция, импликация, эквивалентность</p>
+      </div>
+      <div class="tile center" style="gap:8px">
+        <div style="font-size:52px;line-height:1">🔢</div>
+        <h3>Порядок действий</h3>
+        <p style="font-size:20px">Отрицание → И → ИЛИ → ЕСЛИ…ТО → ТОГДА И ТОЛЬКО ТОГДА</p>
+      </div>
+    </div>
+    <div class="callout" style="font-size:22px">Домашнее задание: придумай два простых и два сложных высказывания, запиши для сложных формулы и построй таблицу истинности для выражения B → A.</div>
+  </div>
+  <div class="sub">Информатика · 8 класс</div>
+</section>
+
+<!-- ============ ТУЛБАР ============ -->
+<div class="toolbar">
+  <div class="motif"></div>
+  <button id="prev">← Назад</button>
+  <div class="progress"><b id="bar" style="width:7%"></b></div>
+  <span class="count" id="cnt">1 / 14</span>
+  <button class="primary" id="next">Вперёд →</button>
+  <button id="menuBtn">Меню</button>
+</div>
+
+<!-- ============ КЛАВИАТУРА ============ -->
+<div class="keypad" id="keypad">
+  <div class="keyhead"><span>Ввод ответа</span><button id="kpClose">✕</button></div>
+  <div class="keys">
+    <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+    <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+    <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+    <button data-key="back">⌫</button><button data-key="0">0</button><button data-key="done">Готово</button>
+  </div>
+</div>
+
+<!-- ============ МЕНЮ ПЕРЕХОДА ============ -->
+<div class="jump" id="jump">
+  <button class="jumpclose soft" id="jumpClose">✕ Закрыть</button>
+  <h2>Перейти к слайду</h2>
+  <div class="jumpgrid" id="jumpgrid"></div>
+</div>
+
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  var stage   = document.getElementById('stage');
+  var slides  = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var idx     = 0;
+
+  var bar     = document.getElementById('bar');
+  var cnt     = document.getElementById('cnt');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var jump    = document.getElementById('jump');
+  var jumpgrid= document.getElementById('jumpgrid');
+  var keypad  = document.getElementById('keypad');
+  var activeInp = null;
+
+  /* ---------- масштабирование ---------- */
+  function fit(){
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'scale(' + s + ')';
+    stage.style.left = Math.round((window.innerWidth  - 1280 * s) / 2) + 'px';
+    stage.style.top  = Math.round((window.innerHeight -  720 * s) / 2) + 'px';
+  }
+  window.addEventListener('resize', fit);
+
+  /* ---------- меню и клавиатура ---------- */
+  function openJump(){ jump.classList.add('open'); }
+  function closeJump(){ jump.classList.remove('open'); }
+  function closeKeypad(){
+    keypad.classList.remove('open');
+    if (activeInp) { activeInp.blur(); activeInp = null; }
+  }
+
+  /* ---------- навигация ---------- */
+  function go(i){
+    idx = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function(s, k){ s.classList.toggle('active', k === idx); });
+    cnt.textContent  = (idx + 1) + ' / ' + slides.length;
+    bar.style.width  = ((idx + 1) / slides.length * 100) + '%';
+    prevBtn.disabled = (idx === 0);
+    nextBtn.disabled = (idx === slides.length - 1);
+    closeJump();
+    closeKeypad();
+  }
+  window.go = go;
+
+  prevBtn.addEventListener('click', function(){ go(idx - 1); });
+  nextBtn.addEventListener('click', function(){ go(idx + 1); });
+  document.getElementById('menuBtn').addEventListener('click', openJump);
+  document.getElementById('jumpClose').addEventListener('click', closeJump);
+  document.getElementById('kpClose').addEventListener('click', closeKeypad);
+
+  document.addEventListener('keydown', function(e){
+    if (e.target.classList && e.target.classList.contains('answer')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(idx + 1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'PageUp')   { e.preventDefault(); go(idx - 1); }
+    if (e.key === 'Escape') { closeJump(); closeKeypad(); }
+  });
+
+  /* ---------- меню перехода ---------- */
+  slides.forEach(function(s, k){
+    var b = document.createElement('button');
+    b.textContent = (k + 1) + '. ' + (s.getAttribute('aria-label') || '');
+    b.addEventListener('click', function(){ go(k); });
+    jumpgrid.appendChild(b);
+  });
+
+  /* ---------- проверка ответов в полях ---------- */
+  function checkEqs(boxId, fbId){
+    var box = document.getElementById(boxId);
+    var ok = true, empty = false;
+    box.querySelectorAll('.answer').forEach(function(inp){
+      var v = inp.value.trim();
+      inp.classList.remove('good', 'bad');
+      if (v === '') { empty = true; return; }
+      if (v === inp.dataset.ok) { inp.classList.add('good'); }
+      else { inp.classList.add('bad'); ok = false; }
+    });
+    var fb = document.getElementById(fbId);
+    if (empty) {
+      fb.textContent = 'Впиши ответ во все поля.';
+      fb.className = 'feedback bad';
+      return;
+    }
+    if (ok) {
+      fb.textContent = 'Всё верно! 🎉';
+      fb.className = 'feedback good';
+    } else {
+      fb.textContent = 'Пока есть ошибки — проверь выделенные поля.';
+      fb.className = 'feedback bad';
+    }
+  }
+
+  document.querySelectorAll('.checkbtn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      checkEqs(btn.dataset.box, btn.dataset.fb);
+    });
+  });
+
+  /* ---------- простое / сложное ---------- */
+  document.querySelectorAll('.judgerow').forEach(function(row){
+    row.querySelectorAll('.jbtn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var ok = (btn.dataset.v === row.dataset.ok);
+        row.querySelectorAll('.jbtn').forEach(function(b){ b.classList.remove('good', 'bad'); });
+        btn.classList.add(ok ? 'good' : 'bad');
+        var m = row.querySelector('.rowmark');
+        m.textContent = ok ? '✓' : '✗';
+        m.className = 'rowmark ' + (ok ? 'good' : 'bad');
+      });
+    });
+  });
+
+  /* ---------- выбор формулы ---------- */
+  document.querySelectorAll('.formularow').forEach(function(row){
+    row.querySelectorAll('.fbtn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var ok = (btn.dataset.ok === '1');
+        row.querySelectorAll('.fbtn').forEach(function(b){ b.classList.remove('good', 'bad'); });
+        btn.classList.add(ok ? 'good' : 'bad');
+        var m = row.querySelector('.rowmark');
+        m.textContent = ok ? '✓' : '✗';
+        m.className = 'rowmark ' + (ok ? 'good' : 'bad');
+      });
+    });
+  });
+
+  /* ---------- найди ошибки ---------- */
+  document.querySelectorAll('.errorrow').forEach(function(row){
+    row.querySelectorAll('.errbtn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var ok = (btn.dataset.v === row.dataset.ok);
+        row.querySelectorAll('.errbtn').forEach(function(b){ b.classList.remove('good', 'bad'); });
+        btn.classList.add(ok ? 'good' : 'bad');
+        var m = row.querySelector('.rowmark');
+        m.textContent = ok ? '✓' : '✗';
+        m.className = 'rowmark ' + (ok ? 'good' : 'bad');
+      });
+    });
+  });
+
+  /* ---------- поля ответов и клавиатура ---------- */
+  document.querySelectorAll('.answer').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      inp.value = inp.value.replace(/[^01]/g, '').slice(-1);
+      inp.classList.remove('good', 'bad');
+    });
+    inp.addEventListener('focus', function(){
+      activeInp = inp;
+      keypad.classList.add('open');
+    });
+  });
+
+  keypad.querySelectorAll('.keys button').forEach(function(b){
+    b.addEventListener('click', function(){
+      if (!activeInp) return;
+      var k = b.dataset.key;
+      if (k === 'done') { closeKeypad(); return; }
+      if (k === 'back') { activeInp.value = activeInp.value.slice(0, -1); }
+      else { activeInp.value = (activeInp.value + k).slice(-1); }
+      activeInp.classList.remove('good', 'bad');
+      activeInp.focus();
+    });
+  });
+
+  /* ---------- старт ---------- */
+  fit();
+  go(0);
+})();
+</script>
+</body>
+</html>
