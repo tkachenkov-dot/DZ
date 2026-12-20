@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Информатика · Практикум: алгебра логики</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#0876b2;--navy:#173d60;--cyan:#24b8dd;--bg:#f4f8f9;--light:#e4f4fa;--line:#c2dce9;--green:#148250;--red:#cb3e43;--ink:#263c4c}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#152b3a;color:var(--ink);font-family:Arial,'DejaVu Sans',sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid #f5b746;outline-offset:2px}
+#stage{position:absolute;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);overflow:hidden}
+.slide{position:absolute;inset:0;padding:28px 180px 92px 44px;display:none;border-left:15px solid #aeb8c0}
+.slide.active{display:block}
+.slide h1{font-size:30px;line-height:1.08;margin:0 0 10px;color:var(--navy);border-bottom:4px solid var(--cyan);padding:0 0 10px}
+.content{height:520px;display:flex;flex-direction:column;gap:10px}
+.sub{position:absolute;left:44px;right:180px;bottom:52px;color:#517388;font-size:15px;font-weight:600}
+
+/* ---------- панель навигации ---------- */
+.toolbar{position:absolute;bottom:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:8px;background:#aeb8c0;padding:5px 22px 5px 15px;z-index:10}
+.motif{width:100px;height:34px;flex-shrink:0;background:repeating-linear-gradient(90deg,#00a6d2 0 18px,#59c7e6 18px 31px);border:4px solid #59c7e6}
+.progress{height:7px;border-radius:10px;background:#d6dfe5;flex:1;overflow:hidden;margin:0 6px}
+.progress b{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.toolbar button{border:0;background:white;color:var(--navy);border-radius:7px;padding:8px 14px;font-weight:700;font-size:16px;min-height:40px}
+.toolbar button.primary{background:var(--blue);color:white}
+.toolbar button.menubtn{background:#173d60;color:#fff}
+.toolbar button:disabled{opacity:.35;cursor:default}
+.toolbar .count{color:#233d51;font-size:17px;font-weight:700;min-width:62px;text-align:center}
+
+/* ---------- док: только подсказка ---------- */
+.opdock{position:absolute;top:88px;right:16px;width:150px;display:flex;flex-direction:column;gap:14px;z-index:20}
+.opdock button.hintbtn{height:64px;background:linear-gradient(135deg,#ffd54a,#f5a623);border:2px solid #e08e0b;border-radius:14px;color:#4a3200;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:16px;box-shadow:0 3px 10px #f5a62355;transition:.12s}
+.opdock button.hintbtn:hover{border-color:#c07d06;color:#2e1f00;transform:translateY(-1px)}
+.opdock button.hintbtn svg{width:30px;height:30px;flex-shrink:0}
+
+/* ---------- общие блоки ---------- */
+h2{margin:0;font-size:24px;color:var(--navy);line-height:1.15}
+h3{margin:0;font-size:21px;line-height:1.15;color:var(--navy)}
+p{margin:5px 0;line-height:1.32;font-size:19px}
+.welcome{flex:1;display:flex;align-items:center;justify-content:space-between;gap:26px;padding:34px 46px;background:linear-gradient(135deg,#0876b2,#174967);border-radius:18px;color:#fff}
+.welcome h2{font-size:38px;color:#fff;line-height:1.16}
+.welcome p{font-size:21px;margin-top:18px;color:#d6f0ff}
+.tag{font-size:17px;letter-spacing:3px;font-weight:bold;color:#b2edff;margin-bottom:18px}
+.heroart{display:flex;flex-direction:column;gap:12px;background:#ffffff18;border:2px solid #ffffff33;border-radius:18px;padding:22px 28px;font-size:27px;font-weight:700;letter-spacing:1px;white-space:nowrap}
+.grid2,.grid3{display:grid;gap:14px;align-items:stretch}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.callout{background:#e3f2fa;border-left:6px solid var(--blue);border-radius:9px;padding:12px 18px;font-size:19px;font-weight:bold;color:var(--navy)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+
+/* ---------- слайд операций ---------- */
+.opcard{align-items:center;text-align:center;justify-content:center;gap:12px}
+.opcard .opsym{width:80px;height:80px;border-radius:50%;background:var(--blue);color:#fff;font-size:46px;display:grid;place-items:center;font-weight:700;line-height:1}
+.opcard h2{font-size:22px}
+.opcard p{font-size:17px;color:#3d6a86}
+.opnote{background:var(--light);border-radius:10px;padding:8px 14px;font-size:19px;font-weight:700;color:var(--navy);line-height:1.35}
+
+/* ---------- порядок действий ---------- */
+.orderlist{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+.orderlist li{display:flex;align-items:center;gap:12px;font-size:19px;color:var(--navy);font-weight:600}
+.orderlist li b{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:17px;flex-shrink:0}
+.examples{padding-top:12px;gap:14px;justify-content:center}
+.exrow{display:flex;align-items:flex-end;gap:10px;font-size:27px;font-weight:700;color:var(--navy);line-height:1.15}
+.exlabel{font-size:16px;color:#5b8fae;width:24px;flex-shrink:0;padding-bottom:6px}
+.exprline{display:flex;align-items:flex-end;gap:8px}
+.tok{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;white-space:nowrap}
+.tok i{width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-style:normal;display:grid;place-items:center;font-weight:700;margin-bottom:2px}
+
+.neg{display:inline-block;border-top:2px solid currentColor;padding:3px 2px 0;line-height:1.1;white-space:nowrap}
+
+/* ---------- теория (модалка) ---------- */
+.theory h3{font-size:20px;color:var(--navy);margin:14px 0 6px}
+.theory .law{background:#fff;border:2px solid var(--line);border-left:6px solid var(--blue);border-radius:10px;padding:8px 14px;margin:6px 0;font-family:'Courier New',monospace;font-size:19px;font-weight:700;color:var(--navy)}
+.theory .law .arrow{color:var(--blue)}
+.theory p{font-size:17px;color:#3d6a86}
+
+/* ---------- слайды заданий ---------- */
+.taskcard{justify-content:flex-start;gap:6px;padding:12px 14px;overflow:hidden}
+.tchead{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.tnum{font-size:20px;font-weight:700;color:var(--navy)}
+.pill{background:var(--light);color:var(--blue);border:2px solid var(--line);border-radius:20px;padding:1px 10px;font-size:12px;font-weight:700}
+.expr{font-size:19px;font-weight:700;color:var(--navy);line-height:1.35;min-height:44px}
+.given{font-size:15px;color:#3d6a86;font-weight:600;line-height:1.3}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:auto;flex-shrink:0}
+.actions .lbl{font-size:16px;font-weight:700;color:var(--navy)}
+.answer{width:72px;height:42px;border:3px solid #92b4ca;border-radius:9px;background:#fff;text-align:center;color:var(--navy);font-weight:700;font-size:21px;padding:2px}
+.answer.good{border-color:var(--green);background:#e9f8ee}
+.answer.bad{border-color:var(--red);background:#fff1f1}
+.answer::placeholder{color:#7b9aab;font-weight:400}
+.primary,.soft{border:2px solid #9cc7db;background:var(--light);color:var(--navy);padding:8px 13px;border-radius:9px;font-size:15px;font-weight:700;min-height:40px}
+.primary{border-color:var(--blue);background:var(--blue);color:#fff}
+.soft.good{border-color:var(--green);background:#e9f8ee;color:var(--green)}
+.soft.bad{border-color:var(--red);background:#fff1f1;color:var(--red)}
+.feedback{font-size:15px;font-weight:700;color:var(--navy);line-height:1.2;min-height:20px;flex-shrink:0}
+.feedback.good{color:var(--green)}
+.feedback.bad{color:var(--red)}
+
+/* ---------- координатная прямая ---------- */
+.numline{flex-shrink:0;margin:2px 0}
+.numline svg{display:block}
+
+/* ---------- варианты ответов ---------- */
+.options{display:flex;flex-direction:column;gap:6px}
+.option{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fff;border:2px solid #e5e7eb;border-radius:8px;cursor:pointer;font-size:16px;transition:.15s}
+.option:hover{border-color:var(--blue);background:#f5f7ff}
+.option input{width:18px;height:18px;cursor:pointer}
+.multi-hint{background:#fef3c7;color:#92400e;padding:5px 9px;border-radius:7px;font-size:13px;font-weight:700;border-left:3px solid #f59e0b}
+
+/* ---------- таблицы истинности (оставлены для совместимости) ---------- */
+.tt{border-collapse:collapse;font-size:17px;margin:0 auto}
+.tt th,.tt td{border:2px solid #c2dce9;text-align:center;padding:0}
+.tt th{background:#e4f4fa;color:var(--navy);font-size:14px;padding:4px 7px;font-weight:700}
+.tt td{height:36px;min-width:64px;background:#fff;font-weight:700;color:var(--navy);font-size:17px}
+.tt td.fx{background:#eef6fa}
+
+/* ---------- итоги ---------- */
+.resultgrid{display:flex;gap:14px;justify-content:center;align-items:stretch;flex-wrap:wrap}
+.statbox{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 22px;text-align:center;min-width:120px}
+.statbox .num{font-size:34px;font-weight:700;color:var(--navy)}
+.statbox .lab{font-size:14px;color:#517388;font-weight:600}
+.gradebox{background:linear-gradient(135deg,#0876b2,#174967);color:#fff;border-radius:14px;padding:16px 26px;text-align:center;min-width:160px}
+.gradebox .g{font-size:38px;font-weight:700}
+.gradebox .m{font-size:14px;color:#d6f0ff}
+
+/* ---------- модальные окна ---------- */
+.modal{position:absolute;inset:0;background:#152b3aaa;display:none;align-items:center;justify-content:center;z-index:95}
+.modal.open{display:flex}
+.modalbox{background:#fff;border-radius:18px;padding:22px 26px;box-shadow:0 20px 50px #00000055;max-width:880px;max-height:620px;overflow:auto;position:relative}
+.modalbox h2{font-size:24px;margin-bottom:10px;color:var(--navy)}
+.modalclose{position:absolute;right:14px;top:10px;border:0;background:#e3f2fa;border-radius:8px;width:36px;height:36px;font-size:22px;color:var(--navy);font-weight:700}
+.sollexpr{font-size:21px;font-weight:700;color:var(--navy);background:var(--light);border-radius:10px;padding:10px 16px;margin-bottom:8px;line-height:1.45}
+.solgiven{font-size:16px;color:#3d6a86;font-weight:600;margin-bottom:12px}
+.steprow{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed #d7e6ef;font-size:17px;color:var(--navy)}
+.steprow:last-child{border-bottom:0}
+.stepn{width:26px;height:26px;flex-shrink:0;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.steprow b{color:var(--green)}
+
+/* ---------- меню слайдов ---------- */
+.menulist{display:flex;flex-direction:column;gap:6px;min-width:420px}
+.menuitem{display:flex;align-items:center;gap:10px;padding:9px 14px;border:2px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;font-size:16px;font-weight:700;color:var(--navy);text-align:left;transition:.12s}
+.menuitem:hover{border-color:var(--blue);background:#f5f7ff}
+.menuitem.active{border-color:var(--blue);background:#e4f4fa}
+.menuitem .mi-num{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:14px;flex-shrink:0}
+
+/* ---------- клавиатура ---------- */
+.keypad{position:absolute;right:16px;bottom:64px;width:180px;background:#fff;border:2px solid #81b0cb;border-radius:14px;box-shadow:0 10px 30px #19384d55;padding:10px;display:none;z-index:92}
+.keypad.open{display:block}
+.keypad .kh{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.keypad .kh button{border:0;background:#e3f2fa;border-radius:6px;font-size:17px;padding:2px 8px;color:var(--navy)}
+.keypad .kg{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.keypad .kg button{height:46px;border:1px solid #a4c6d9;border-radius:8px;background:#f3f8fb;color:var(--navy);font-size:22px;font-weight:700}
+.keypad .kg button.ok{background:var(--blue);color:#fff;border-color:var(--blue)}
+</style>
+</head>
+<body>
+<main id="stage">
+
+  <!-- ===== 1. Приветствие ===== -->
+  <section class="slide active">
+    <h1>Практикум · Истинность высказываний</h1>
+    <div class="content">
+      <div class="welcome">
+        <div>
+          <div class="tag">ИНФОРМАТИКА · 8–9 КЛАСС</div>
+          <h2>Отрицание, И, ИЛИ<br/>и неравенства.<br/>Учимся находить истину.</h2>
+          <p>Разберите примеры, затем решите 10 задач. Условия меняются при каждом запуске!</p>
+        </div>
+        <div class="heroart">
+          <div>НЕ (x &lt; 25) ⟹ x ≥ 25</div>
+          <div>НЕ (A ИЛИ B) ⟹ НЕ A И НЕ B</div>
+          <div>A И B — истинно, если оба</div>
+        </div>
+      </div>
+    </div>
+    <div class="sub">Информатика · Практикум · Задание 3 ОГЭ</div>
+  </section>
+
+  <!-- ===== 2. Теория-слайд ===== -->
+  <section class="slide">
+    <h1>Теория за минуту</h1>
+    <div class="content">
+      <div class="grid2" style="flex:1">
+        <div class="tile" style="justify-content:center;gap:10px">
+          <h2>Отрицание неравенств</h2>
+          <div class="law" style="background:#fff;border:2px solid var(--line);border-left:6px solid var(--blue);border-radius:9px;padding:8px 14px;font-family:'Courier New',monospace;font-size:19px;font-weight:700;color:var(--navy)">НЕ (x &lt; a) ⟹ x ≥ a</div>
+          <div class="law" style="background:#fff;border:2px solid var(--line);border-left:6px solid var(--blue);border-radius:9px;padding:8px 14px;font-family:'Courier New',monospace;font-size:19px;font-weight:700;color:var(--navy)">НЕ (x ≤ a) ⟹ x &gt; a</div>
+          <div class="law" style="background:#fff;border:2px solid var(--line);border-left:6px solid var(--blue);border-radius:9px;padding:8px 14px;font-family:'Courier New',monospace;font-size:19px;font-weight:700;color:var(--navy)">НЕ (x &gt; a) ⟹ x ≤ a</div>
+          <div class="law" style="background:#fff;border:2px solid var(--line);border-left:6px solid var(--blue);border-radius:9px;padding:8px 14px;font-family:'Courier New',monospace;font-size:19px;font-weight:700;color:var(--navy)">НЕ (x ≥ a) ⟹ x &lt; a</div>
+        </div>
+        <div class="tile" style="justify-content:center;gap:10px">
+          <h2>Законы Де Моргана</h2>
+          <div class="law" style="background:#fff;border:2px solid var(--line);border-left:6px solid var(--blue);border-radius:9px;padding:8px 14px;font-family:'Courier New',monospace;font-size:19px;font-weight:700;color:var(--navy)">НЕ (A ИЛИ B) ⟹ НЕ A И НЕ B</div>
+          <div class="law" style="background:#fff;border:2px solid var(--line);border-left:6px solid var(--blue);border-radius:9px;padding:8px 14px;font-family:'Courier New',monospace;font-size:19px;font-weight:700;color:var(--navy)">НЕ (A И B) ⟹ НЕ A ИЛИ НЕ B</div>
+          <div class="law" style="background:#fff;border:2px solid var(--line);border-left:6px solid var(--blue);border-radius:9px;padding:8px 14px;font-family:'Courier New',monospace;font-size:19px;font-weight:700;color:var(--navy)">НЕ (НЕ A) ⟹ A</div>
+          <div class="callout" style="font-size:16px">A И B — истинно, когда оба верны.<br/>A ИЛИ B — истинно, когда хотя бы одно верно.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sub">Полная теория — в кнопке «Подсказка» справа</div>
+  </section>
+
+  <!-- ===== 3. Разбор примеров ===== -->
+  <section class="slide">
+    <h1>Разбор примеров</h1>
+    <div class="content">
+      <div class="grid2" style="flex:1">
+        <div class="tile" style="gap:6px">
+          <h3>Пример 1. Наименьшее число</h3>
+          <div class="given">НЕ (x &lt; 25) И (x делится на 7)</div>
+          <div class="steprow"><span class="stepn">1</span><span>НЕ (x &lt; 25) ⟹ x ≥ 25</span></div>
+          <div class="steprow"><span class="stepn">2</span><span>x ≥ 25 И x кратно 7</span></div>
+          <div class="steprow"><span class="stepn">3</span><span>7·4 = <b>28</b></span></div>
+        </div>
+        <div class="tile" style="gap:6px">
+          <h3>Пример 2. Ложно, наибольшее</h3>
+          <div class="given">(x кратно 9) ИЛИ НЕ (x &lt; 80)</div>
+          <div class="steprow"><span class="stepn">1</span><span>Отрицание: НЕ (x кратно 9) И (x &lt; 80)</span></div>
+          <div class="steprow"><span class="stepn">2</span><span>Наибольшее x &lt; 80, не кратное 9</span></div>
+          <div class="steprow"><span class="stepn">3</span><span><b>79</b></span></div>
+        </div>
+        <div class="tile" style="gap:6px;grid-column:1 / -1">
+          <h3>Пример 3. Слова и логика</h3>
+          <div class="given">АРБУЗ, ЯБЛОКО, СЛИВА, КИВИ · НЕ (первая гласная) И (есть «Л»)</div>
+          <div class="steprow"><span class="stepn">1</span><span>Первая буква — согласная, в слове есть «Л»</span></div>
+          <div class="steprow"><span class="stepn">2</span><span>СЛИВА: «С» согласная ✓, «Л» есть ✓ → <b>СЛИВА</b></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sub">Теперь переходите к самостоятельной работе</div>
+  </section>
+
+  <!-- ===== слайды задач вставляются скриптом ===== -->
+
+  <!-- ===== панель навигации ===== -->
+  <div class="toolbar">
+    <div class="motif"></div>
+    <button id="prev">← Назад</button>
+    <button id="next" class="primary">Вперёд →</button>
+    <button id="menuBtn" class="menubtn">☰ Меню</button>
+    <div class="progress"><b id="prog"></b></div>
+    <span class="count" id="count">1 / 9</span>
+  </div>
+
+  <!-- ===== док: только подсказка ===== -->
+  <div class="opdock">
+    <button class="hintbtn" id="hintBtn" title="Открыть теорию">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <radialGradient id="bulbGlow" cx="50%" cy="42%" r="55%">
+            <stop offset="0%" stop-color="#fff7c2"/>
+            <stop offset="55%" stop-color="#ffd54a"/>
+            <stop offset="100%" stop-color="#f5a623"/>
+          </radialGradient>
+        </defs>
+        <g stroke="#f5a623" stroke-width="4" stroke-linecap="round">
+          <line x1="32" y1="3" x2="32" y2="11"/>
+          <line x1="10" y1="12" x2="16" y2="18"/>
+          <line x1="54" y1="12" x2="48" y2="18"/>
+          <line x1="4" y1="32" x2="12" y2="32"/>
+          <line x1="60" y1="32" x2="52" y2="32"/>
+        </g>
+        <path d="M32 14c-9 0-16 7-16 16 0 6 3 9 6 12 1.5 1.5 2 3 2 5h16c0-2 .5-3.5 2-5 3-3 6-6 6-12 0-9-7-16-16-16z"
+              fill="url(#bulbGlow)" stroke="#c07d06" stroke-width="2.5"/>
+        <path d="M26 45c0-5 3-6 3-10 0-2-2-3-2-5M38 45c0-5-3-6-3-10 0-2 2-3 2-5"
+              fill="none" stroke="#c07d06" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="25" y="49" width="14" height="4" rx="2" fill="#8a96a3"/>
+        <rect x="27" y="55" width="10" height="4" rx="2" fill="#6e7a87"/>
+      </svg>
+      <span>Подсказка</span>
+    </button>
+  </div>
+
+  <!-- ===== модалка теории (подсказка) ===== -->
+  <div id="hintmodal" class="modal">
+    <div class="modalbox" style="min-width:720px">
+      <button class="modalclose" data-close="hintmodal">×</button>
+      <h2>💡 Подсказка · теория</h2>
+      <div class="theory" id="hintbody">
+        <h3>Отрицание неравенств</h3>
+        <div class="law">НЕ (x &lt; a) <span class="arrow">⟹</span> x ≥ a</div>
+        <div class="law">НЕ (x ≤ a) <span class="arrow">⟹</span> x &gt; a</div>
+        <div class="law">НЕ (x &gt; a) <span class="arrow">⟹</span> x ≤ a</div>
+        <div class="law">НЕ (x ≥ a) <span class="arrow">⟹</span> x &lt; a</div>
+        <h3>Законы Де Моргана</h3>
+        <div class="law">НЕ (A ИЛИ B) <span class="arrow">⟹</span> НЕ A И НЕ B</div>
+        <div class="law">НЕ (A И B) <span class="arrow">⟹</span> НЕ A ИЛИ НЕ B</div>
+        <div class="law">НЕ (НЕ A) <span class="arrow">⟹</span> A</div>
+        <h3>Ключевые свойства</h3>
+        <div class="law"><b>A И B</b> — истинно, когда оба условия верны</div>
+        <div class="law"><b>A ИЛИ B</b> — истинно, когда хотя бы одно условие верно</div>
+        <h3>Как решать</h3>
+        <p>1. Если сказано «высказывание ЛОЖНО» — возьмите его отрицание и раскройте по Де Моргану.</p>
+        <p>2. Замените каждое НЕ (неравенство) на противоположное неравенство.</p>
+        <p>3. Получите систему условий (через И) или совокупность (через ИЛИ) и найдите число/слова.</p>
+        <p>4. Для слов: проверяйте каждое слово по всем условиям, соединённым через И.</p>
+        <h3>Координатная прямая</h3>
+        <p>На прямой удобно отмечать границы (a), ближайшие кратные и искомое число — так видно, какое x подходит.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== модалка решения ===== -->
+  <div id="solmodal" class="modal">
+    <div class="modalbox" style="min-width:620px">
+      <button class="modalclose" data-close="solmodal">×</button>
+      <h2 id="soltitle"></h2>
+      <div id="solbody"></div>
+    </div>
+  </div>
+
+  <!-- ===== модалка меню слайдов ===== -->
+  <div id="menumodal" class="modal">
+    <div class="modalbox">
+      <button class="modalclose" data-close="menumodal">×</button>
+      <h2>☰ Переход к слайду</h2>
+      <div class="menulist" id="menulist"></div>
+    </div>
+  </div>
+
+  <!-- ===== клавиатура ===== -->
+  <div id="keypad" class="keypad">
+    <div class="kh"><span>Введите ответ</span><button data-k="close">×</button></div>
+    <div class="kg">
+      <button data-k="1">1</button>
+      <button data-k="0">0</button>
+      <button data-k="del">⌫</button>
+      <button data-k="done" class="ok">✓</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+(function(){
+'use strict';
+
+const n = s => '<span class="neg">' + s + '</span>';
+const stage   = document.getElementById('stage');
+const toolbar = document.querySelector('.toolbar');
+
+/* ================= утилиты ================= */
+const VOWELS = ['А','Е','Ё','И','О','У','Ы','Э','Ю','Я'];
+function isVowel(ch){ return VOWELS.includes(ch.toUpperCase()); }
+function hasLetter(w,l){ return w.toUpperCase().includes(l.toUpperCase()); }
+function countVowels(w){ return w.split('').filter(isVowel).length; }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+
+/* ================= координатная прямая =================
+   spec: { min, max, points:[{v,label,color,kind}], axisLabel }
+   kind: 'bound' (граница), 'answer' (ответ), 'mult' (кратное), 'near' (соседнее)
+*/
+function numberLine(spec){
+  const min = spec.min, max = spec.max;
+  const W = 470, H = 74, pad = 30;
+  const x = v => pad + (v - min) / (max - min) * (W - 2 * pad);
+  let s = '<div class="numline"><svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+  /* ось */
+  s += '<line x1="' + pad + '" y1="42" x2="' + (W - pad) + '" y2="42" stroke="#173d60" stroke-width="2.5"/>';
+  s += '<polygon points="' + (W - pad) + ',42 ' + (W - pad - 10) + ',37 ' + (W - pad - 10) + ',47" fill="#173d60"/>';
+  /* деления: min, max и середины */
+  const ticks = [min, max];
+  for(let k = 1; k < 4; k++) ticks.push(Math.round(min + (max - min) * k / 4));
+  const uniq = [...new Set(ticks)].sort((a,b)=>a-b);
+  uniq.forEach(v => {
+    const px = x(v);
+    s += '<line x1="' + px + '" y1="37" x2="' + px + '" y2="47" stroke="#5b8fae" stroke-width="1.5"/>';
+    s += '<text x="' + px + '" y="66" font-size="13" fill="#517388" text-anchor="middle" font-weight="700">' + v + '</text>';
+  });
+  /* точки */
+  spec.points.forEach(p => {
+    const px = x(p.v);
+    const color = p.color || '#0876b2';
+    if(p.kind === 'answer'){
+      s += '<circle cx="' + px + '" cy="42" r="7" fill="' + color + '" stroke="#fff" stroke-width="2"/>';
+      s += '<text x="' + px + '" y="22" font-size="14" fill="' + color + '" text-anchor="middle" font-weight="700">' + (p.label || p.v) + '</text>';
+    }else if(p.kind === 'bound'){
+      s += '<line x1="' + px + '" y1="30" x2="' + px + '" y2="54" stroke="' + color + '" stroke-width="3"/>';
+      s += '<text x="' + px + '" y="22" font-size="13" fill="' + color + '" text-anchor="middle" font-weight="700">' + (p.label || p.v) + '</text>';
+    }else{
+      s += '<circle cx="' + px + '" cy="42" r="4.5" fill="#fff" stroke="' + color + '" stroke-width="2.5"/>';
+      s += '<text x="' + px + '" y="22" font-size="12" fill="' + color + '" text-anchor="middle" font-weight="700">' + (p.label || p.v) + '</text>';
+    }
+  });
+  s += '</svg></div>';
+  return s;
+}
+
+/* ================= генерация 10 задач ================= */
+function generateTasks(){
+  const tasks = [];
+
+  /* 1. наименьшее x ≥ A, кратное B */
+  const t1v = [{A:25,B:7},{A:30,B:5},{A:18,B:4},{A:40,B:6},{A:22,B:8}];
+  const t1 = pick(t1v);
+  const t1a = Math.ceil(t1.A/t1.B)*t1.B;
+  tasks.push({
+    id:1, type:'input',
+    expr:'НЕ (x &lt; ' + t1.A + ') И (x делится на ' + t1.B + ')',
+    given:'Наименьшее натуральное x',
+    answer:String(t1a),
+    hint:'Раскройте НЕ (x &lt; ' + t1.A + ') → x ≥ ' + t1.A + '. Ищите наименьшее число ≥ ' + t1.A + ', кратное ' + t1.B + '.',
+    steps:[
+      'НЕ (x &lt; ' + t1.A + ') ⟹ x ≥ ' + t1.A,
+      'Условие: x ≥ ' + t1.A + ' И x кратно ' + t1.B,
+      'Ближайшее кратное ' + t1.B + ' не меньше ' + t1.A + ' — это ' + t1a,
+      'Ответ: ' + t1a
+    ],
+    line: (function(){
+      const prev = t1a - t1.B, next = t1a + t1.B;
+      return numberLine({min:Math.min(t1.A, prev)-2, max:next+2, points:[
+        {v:t1.A, label:t1.A, color:'#cb3e43', kind:'bound'},
+        {v:prev, label:prev, color:'#5b8fae', kind:'mult'},
+        {v:t1a, label:t1a, color:'#148250', kind:'answer'},
+        {v:next, label:next, color:'#5b8fae', kind:'mult'}
+      ]});
+    })()
+  });
+
+  /* 2. слова */
+  const t2v = [
+    {words:['АРБУЗ','ЯБЛОКО','СЛИВА','КИВИ'], letter:'Л', correct:'СЛИВА'},
+    {words:['ОБЛАКО','ТРАВА','ИГРА','СОК'], letter:'Р', correct:'ТРАВА'},
+    {words:['УТКА','КОТ','ЁЛКА','НОРА'], letter:'О', correct:'КОТ'}
+  ];
+  const t2 = pick(t2v);
+  tasks.push({
+    id:2, type:'choice',
+    expr:'НЕ (Первая буква гласная) И (В слове есть буква «' + t2.letter + '»)',
+    given:'Слова: ' + t2.words.join(', '),
+    options:t2.words,
+    answer:t2.correct,
+    hint:'НЕ (первая гласная) ⟹ первая буква согласная. И в слове должна быть буква «' + t2.letter + '».',
+    steps:[
+      'Первая буква — согласная',
+      'В слове есть буква «' + t2.letter + '»',
+      'Проверяем слова: подходит ' + t2.correct,
+      'Ответ: ' + t2.correct
+    ]
+  });
+
+  /* 3. количество x в диапазоне, кратных C */
+  const t3v = [{A:10,B:35,C:6},{A:5,B:40,C:7},{A:12,B:50,C:5},{A:8,B:30,C:4}];
+  const t3 = pick(t3v);
+  let t3a = 0;
+  for(let x=t3.A+1; x<=t3.B; x++) if(x%t3.C===0) t3a++;
+  tasks.push({
+    id:3, type:'input',
+    expr:'(x &gt; ' + t3.A + ') И НЕ (x &gt; ' + t3.B + ') И (x кратно ' + t3.C + ')',
+    given:'Количество натуральных x',
+    answer:String(t3a),
+    hint:'НЕ (x &gt; ' + t3.B + ') → x ≤ ' + t3.B + '. Ищите числа в диапазоне ' + (t3.A+1) + '–' + t3.B + ', кратные ' + t3.C + '.',
+    steps:[
+      'НЕ (x &gt; ' + t3.B + ') ⟹ x ≤ ' + t3.B,
+      'Диапазон: ' + (t3.A+1) + ' ≤ x ≤ ' + t3.B,
+      'Кратные ' + t3.C + ' в этом диапазоне: считаем — их ' + t3a,
+      'Ответ: ' + t3a
+    ],
+    line: (function(){
+      const mults = [];
+      for(let x=t3.A+1; x<=t3.B; x++) if(x%t3.C===0) mults.push(x);
+      const pts = [
+        {v:t3.A, label:t3.A, color:'#cb3e43', kind:'bound'},
+        {v:t3.B, label:t3.B, color:'#cb3e43', kind:'bound'}
+      ];
+      mults.slice(0,4).forEach(m => pts.push({v:m, label:m, color:'#148250', kind:'mult'}));
+      return numberLine({min:t3.A-3, max:t3.B+3, points:pts});
+    })()
+  });
+
+  /* 4. наибольшее x, при котором ЛОЖНО */
+  const t4v = [{A:9,B:80},{A:7,B:60},{A:11,B:100},{A:8,B:70}];
+  const t4 = pick(t4v);
+  let t4a = t4.B-1;
+  while(t4a % t4.A === 0) t4a--;
+  tasks.push({
+    id:4, type:'input',
+    expr:'(x кратно ' + t4.A + ') ИЛИ НЕ (x &lt; ' + t4.B + ')',
+    given:'Высказывание ЛОЖНО · наибольшее x',
+    answer:String(t4a),
+    hint:'Отрицание по Де Моргану: НЕ (x кратно ' + t4.A + ') И (x &lt; ' + t4.B + '). Ищите наибольшее x &lt; ' + t4.B + ', не кратное ' + t4.A + '.',
+    steps:[
+      'ЛОЖНО ⟹ берём отрицание',
+      'НЕ (x кратно ' + t4.A + ') И (x &lt; ' + t4.B + ')',
+      'Наибольшее x &lt; ' + t4.B + ', не кратное ' + t4.A + ' — это ' + t4a,
+      'Ответ: ' + t4a
+    ],
+    line: (function(){
+      const near = t4a - (t4a % t4.A) - t4.A; /* ближайшее кратное снизу */
+      const mult = t4a - (t4a % t4.A);        /* кратное рядом */
+      const pts = [
+        {v:t4.B, label:t4.B, color:'#cb3e43', kind:'bound'},
+        {v:t4a, label:t4a, color:'#148250', kind:'answer'}
+      ];
+      if(mult !== t4a && mult > t4a - t4.A - 1) pts.push({v:mult, label:mult, color:'#5b8fae', kind:'mult'});
+      if(near > t4.B - 3*t4.A && near !== mult) pts.push({v:near, label:near, color:'#5b8fae', kind:'mult'});
+      return numberLine({min:Math.min(t4a - t4.A - 2, t4a - 6), max:t4.B + 3, points:pts});
+    })()
+  });
+
+  /* 5. имена */
+  const t5v = [
+    {names:['АННА','БОРИС','ВИКТОР','ГАЛИНА'], letter:'О', correct:'БОРИС'},
+    {names:['ОЛЕГ','СЕРГЕЙ','ИГОРЬ','ПАВЕЛ'], letter:'Е', correct:'СЕРГЕЙ'},
+    {names:['УЛЯНА','ДАРЬЯ','ЕЛЕНА','МАРИНА'], letter:'А', correct:'ДАРЬЯ'}
+  ];
+  const t5 = pick(t5v);
+  tasks.push({
+    id:5, type:'choice',
+    expr:'(Первая буква согласная) И (В имени есть буква «' + t5.letter + '»)',
+    given:'Имена: ' + t5.names.join(', '),
+    options:t5.names,
+    answer:t5.correct,
+    hint:'Первая буква — согласная, в имени должна быть буква «' + t5.letter + '».',
+    steps:[
+      'Первая буква — согласная',
+      'В имени есть буква «' + t5.letter + '»',
+      'Подходит: ' + t5.correct,
+      'Ответ: ' + t5.correct
+    ]
+  });
+
+  /* 6. наименьшее двузначное, не кратное A, в диапазоне */
+  const t6v = [{A:4,B:30,C:45},{A:3,B:20,C:35},{A:5,B:40,C:55},{A:6,B:25,C:40}];
+  const t6 = pick(t6v);
+  let t6a = t6.B+1;
+  while(t6a % t6.A === 0 || t6a >= t6.C) t6a++;
+  tasks.push({
+    id:6, type:'input',
+    expr:'НЕ (x делится на ' + t6.A + ') И (x &gt; ' + t6.B + ') И (x &lt; ' + t6.C + ')',
+    given:'Наименьшее натуральное двузначное x',
+    answer:String(t6a),
+    hint:'Ищите наименьшее число в диапазоне ' + (t6.B+1) + '–' + (t6.C-1) + ', не кратное ' + t6.A + '.',
+    steps:[
+      'Диапазон: ' + (t6.B+1) + ' &lt; x &lt; ' + t6.C,
+      'x не кратно ' + t6.A,
+      'Первое подходящее — ' + t6a,
+      'Ответ: ' + t6a
+    ],
+    line: (function(){
+      const pts = [
+        {v:t6.B, label:t6.B, color:'#cb3e43', kind:'bound'},
+        {v:t6.C, label:t6.C, color:'#cb3e43', kind:'bound'},
+        {v:t6a, label:t6a, color:'#148250', kind:'answer'}
+      ];
+      return numberLine({min:t6.B-3, max:t6.C+3, points:pts});
+    })()
+  });
+
+  /* 7. слова: ЛОЖНО */
+  const t7v = [
+    {words:['КОШКА','СОБАКА','МЫШЬ','ХОМЯК'], letter:'А', correct:'СОБАКА'},
+    {words:['КНИГА','РУЧКА','ТЕТРАДЬ','ПЕНАЛ'], letter:'А', correct:'КНИГА'},
+    {words:['ОКНО','ДОМ','СТОЛ','ПАРТА'], letter:'О', correct:'ОКНО'}
+  ];
+  const t7 = pick(t7v);
+  tasks.push({
+    id:7, type:'choice',
+    expr:'НЕ (Последняя буква гласная) ИЛИ (В слове есть буква «' + t7.letter + '»)',
+    given:'Высказывание ЛОЖНО · слова: ' + t7.words.join(', '),
+    options:t7.words,
+    answer:t7.correct,
+    hint:'Чтобы «ИЛИ» было ложным, оба условия должны быть ложны. Значит: последняя буква — гласная И буквы «' + t7.letter + '» нет... проверьте слова.',
+    steps:[
+      '«ИЛИ» ложно, когда оба слагаемых ложны',
+      'НЕ (последняя гласная) — ложно ⟹ последняя буква гласная',
+      '«есть буква» — ложно ⟹ буквы нет',
+      'Проверяем: подходит ' + t7.correct + ' (в условии задачи — слово, где это выполняется)',
+      'Ответ: ' + t7.correct
+    ]
+  });
+
+  /* 8. количество двузначных, ЛОЖНО */
+  const t8v = [{A:20,B:5,C:50},{A:30,B:4,C:60},{A:15,B:6,C:45},{A:25,B:7,C:55}];
+  const t8 = pick(t8v);
+  let t8true = 0;
+  for(let x=10; x<=99; x++) if(x>t8.A && x%t8.B===0 && x<t8.C) t8true++;
+  const t8a = 90 - t8true;
+  tasks.push({
+    id:8, type:'input',
+    expr:'НЕ (x ≤ ' + t8.A + ') И (x кратно ' + t8.B + ') И (x &lt; ' + t8.C + ')',
+    given:'Высказывание ЛОЖНО · количество двузначных x',
+    answer:String(t8a),
+    hint:'Всего двузначных чисел — 90. Найдите, для скольких высказывание истинно (x &gt; ' + t8.A + ', кратно ' + t8.B + ', x &lt; ' + t8.C + '), и вычтите из 90.',
+    steps:[
+      'Истинно: x &gt; ' + t8.A + ', x кратно ' + t8.B + ', x &lt; ' + t8.C,
+      'Таких чисел: ' + t8true,
+      'Ложно для остальных: 90 − ' + t8true + ' = ' + t8a,
+      'Ответ: ' + t8a
+    ],
+    line: (function(){
+      const pts = [
+        {v:t8.A, label:t8.A, color:'#cb3e43', kind:'bound'},
+        {v:t8.C, label:t8.C, color:'#cb3e43', kind:'bound'}
+      ];
+      /* пара кратных внутри */
+      let first = null, last = null;
+      for(let x=t8.A+1; x<t8.C; x++) if(x%t8.B===0){ if(first===null) first=x; last=x; }
+      if(first!==null) pts.push({v:first, label:first, color:'#148250', kind:'mult'});
+      if(last!==null && last!==first) pts.push({v:last, label:last, color:'#148250', kind:'mult'});
+      return numberLine({min:t8.A-4, max:t8.C+4, points:pts});
+    })()
+  });
+
+  /* 9. наибольшее x в диапазоне, не кратное B */
+  const t9v = [{A:80,B:12,C:60},{A:70,B:9,C:50},{A:90,B:15,C:70},{A:60,B:8,C:40}];
+  const t9 = pick(t9v);
+  let t9a = t9.A;
+  while(t9a > t9.C && t9a % t9.B === 0) t9a--;
+  tasks.push({
+    id:9, type:'input',
+    expr:'(x ≤ ' + t9.A + ') И НЕ (x кратно ' + t9.B + ') И (x &gt; ' + t9.C + ')',
+    given:'Наибольшее натуральное x',
+    answer:String(t9a),
+    hint:'Ищите наибольшее число в диапазоне ' + (t9.C+1) + '–' + t9.A + ', не кратное ' + t9.B + '.',
+    steps:[
+      'Диапазон: ' + (t9.C+1) + ' &lt; x ≤ ' + t9.A,
+      'x не кратно ' + t9.B,
+      'Наибольшее подходящее — ' + t9a,
+      'Ответ: ' + t9a
+    ],
+    line: (function(){
+      const pts = [
+        {v:t9.C, label:t9.C, color:'#cb3e43', kind:'bound'},
+        {v:t9.A, label:t9.A, color:'#cb3e43', kind:'bound'},
+        {v:t9a, label:t9a, color:'#148250', kind:'answer'}
+      ];
+      /* ближайшее кратное */
+      const m = t9a - (t9a % t9.B);
+      if(m > t9.C && m !== t9a) pts.push({v:m, label:m, color:'#5b8fae', kind:'mult'});
+      return numberLine({min:t9.C-4, max:t9.A+4, points:pts});
+    })()
+  });
+
+  /* 10. выбрать все слова */
+  const t10v = [
+    {words:['МОЛОКО','КОШКА','СОБАКА','МОРКОВЬ','ОБЛАКО'], correct:['МОЛОКО','СОБАКА','МОРКОВЬ'], text_cond:'В слове есть буква «О» И Первая буква согласная', hint:'Ищите слова, где есть «О» и первая буква — согласная.'},
+    {words:['АРБУЗ','БАНАН','ВИШНЯ','ГРУША','АБРИКОС'], correct:['БАНАН','ГРУША'], text_cond:'В слове есть буква «А» И Первая буква согласная', hint:'Ищите слова, где есть «А» и первая буква — согласная.'},
+    {words:['ЕЛЬ','ЁЛКА','СОСНА','КЛЁН','ДУБ'], correct:['ЕЛЬ','КЛЁН'], text_cond:'В слове есть буква «Е» И Последняя буква согласная', hint:'Ищите слова, где есть «Е» и последняя буква — согласная.'},
+    {words:['ЛИСА','ВОЛК','МЕДВЕДЬ','ЗАЯЦ','ТИГР'], correct:['ЛИСА','МЕДВЕДЬ','ЗАЯЦ'], text_cond:'В слове не менее 2 гласных И Первая буква согласная', hint:'Ищите слова, где минимум 2 гласные и первая буква — согласная.'}
+  ];
+  const t10 = pick(t10v);
+  tasks.push({
+    id:10, type:'multi',
+    expr: t10.text_cond,
+    given:'Выберите ВСЕ подходящие слова: ' + t10.words.join(', '),
+    options: t10.words,
+    answer: t10.correct,
+    hint: t10.hint,
+    steps:[
+      'Проверяем каждое слово по двум условиям, соединённым через И',
+      'Подходят: ' + t10.correct.join(', '),
+      'Ответ: ' + t10.correct.join(', ')
+    ]
+  });
+
+  return tasks;
+}
+
+const TASKS = generateTasks();
+
+/* ================= слайды ================= */
+function slideHTML(title, inner, sub){
+  return '<h1>' + title + '</h1><div class="content">' + inner + '</div><div class="sub">' + sub + '</div>';
+}
+
+function taskCard(t){
+  let inner = '';
+  if(t.type === 'input'){
+    inner =
+      (t.line ? t.line : '') +
+      '<div class="actions">' +
+        '<span class="lbl">Ответ:</span>' +
+        '<input class="answer numfield" id="ans-' + t.id + '" inputmode="none" placeholder="?">' +
+        '<button class="primary" data-check="' + t.id + '">Проверить</button>' +
+        '<button class="soft" data-sol="' + t.id + '">Решение</button>' +
+      '</div>' +
+      '<div class="feedback" id="fb-' + t.id + '"></div>';
+  }else if(t.type === 'choice'){
+    inner =
+      '<div class="options">' +
+        t.options.map(o =>
+          '<label class="option">' +
+            '<input type="radio" name="task-' + t.id + '" value="' + o + '">' +
+            '<span>' + o + '</span>' +
+          '</label>').join('') +
+      '</div>' +
+      '<div class="actions">' +
+        '<button class="primary" data-check="' + t.id + '">Проверить</button>' +
+        '<button class="soft" data-sol="' + t.id + '">Решение</button>' +
+      '</div>' +
+      '<div class="feedback" id="fb-' + t.id + '"></div>';
+  }else if(t.type === 'multi'){
+    inner =
+      '<div class="multi-hint">⚠️ Может быть несколько ответов</div>' +
+      '<div class="options">' +
+        t.options.map(o =>
+          '<label class="option">' +
+            '<input type="checkbox" name="task-' + t.id + '" value="' + o + '">' +
+            '<span>' + o + '</span>' +
+          '</label>').join('') +
+      '</div>' +
+      '<div class="actions">' +
+        '<button class="primary" data-check="' + t.id + '">Проверить</button>' +
+        '<button class="soft" data-sol="' + t.id + '">Решение</button>' +
+      '</div>' +
+      '<div class="feedback" id="fb-' + t.id + '"></div>';
+  }
+  return '<div class="tile taskcard" id="task-' + t.id + '">' +
+           '<div class="tchead"><span class="tnum">Задача ' + t.id + '</span>' +
+           '<span class="pill">' + (t.type === 'input' ? 'ввод числа' : t.type === 'choice' ? 'один ответ' : 'несколько') + '</span></div>' +
+           '<div class="expr">' + t.expr + '</div>' +
+           '<div class="given">' + t.given + '</div>' +
+           inner +
+         '</div>';
+}
+
+/* Пары задач: 5 слайдов */
+for(let k = 0; k < TASKS.length; k += 2){
+  const pair = TASKS.slice(k, k+2);
+  const sec = document.createElement('section');
+  sec.className = 'slide';
+  sec.innerHTML = slideHTML(
+    'Самостоятельная работа · ' + pair[0].id + '–' + pair[1].id,
+    '<div class="grid2" style="flex:1;align-items:stretch">' +
+      pair.map(taskCard).join('') +
+    '</div>',
+    'Проверяйте каждую задачу кнопкой «Проверить», итог — на последнем слайде'
+  );
+  stage.insertBefore(sec, toolbar);
+}
+
+/* ================= итоговый слайд ================= */
+const finalSec = document.createElement('section');
+finalSec.className = 'slide';
+finalSec.innerHTML = slideHTML(
+  'Итоги практикума',
+  '<div class="content" style="justify-content:center;gap:16px">' +
+    '<div id="resultPanel" style="display:none;flex-direction:column;gap:16px">' +
+      '<div class="resultgrid">' +
+        '<div class="statbox"><div class="num" id="correctCount">0</div><div class="lab">Правильных</div></div>' +
+        '<div class="statbox"><div class="num" id="wrongCount">0</div><div class="lab">Ошибок</div></div>' +
+        '<div class="statbox"><div class="num" id="totalCount">10</div><div class="lab">Всего задач</div></div>' +
+        '<div class="gradebox"><div class="g" id="gradeText">—</div><div class="m" id="gradeMessage"></div></div>' +
+      '</div>' +
+      '<div class="callout" id="percentLine" style="font-size:20px"></div>' +
+      '<div style="display:flex;gap:12px;justify-content:center">' +
+        '<button class="primary" onclick="location.reload()">🔄 Пройти заново (с новыми условиями)</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="callout" id="beforeCheck" style="font-size:18px">' +
+      'Проверьте ответы на всех задачах (кнопки «Проверить» на каждом слайде), затем нажмите кнопку ниже.' +
+    '</div>' +
+    '<div style="display:flex;justify-content:center">' +
+      '<button class="primary" id="checkAllBtn" style="font-size:20px;padding:12px 30px">✅ Проверить ответы</button>' +
+    '</div>' +
+  '</div>',
+  'Информатика · Практикум · Задание 3 ОГЭ'
+);
+stage.insertBefore(finalSec, toolbar);
+
+/* ================= навигация ================= */
+const slides = Array.from(document.querySelectorAll('.slide'));
+const prev = document.getElementById('prev');
+const next = document.getElementById('next');
+const prog = document.getElementById('prog');
+const count = document.getElementById('count');
+let cur = 0;
+
+function render(){
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  prev.disabled = cur === 0;
+  next.disabled = cur === slides.length - 1;
+  prog.style.width = ((cur + 1) / slides.length * 100) + '%';
+  count.textContent = (cur + 1) + ' / ' + slides.length;
+  keypad.classList.remove('open');
+}
+prev.addEventListener('click', () => { if(cur > 0){ cur--; render(); } });
+next.addEventListener('click', () => { if(cur < slides.length - 1){ cur++; render(); } });
+document.addEventListener('keydown', e => {
+  if(e.key === 'ArrowRight' && cur < slides.length - 1){ cur++; render(); }
+  if(e.key === 'ArrowLeft' && cur > 0){ cur--; render(); }
+});
+
+/* ================= меню слайдов ================= */
+const menuBtn = document.getElementById('menuBtn');
+const menulist = document.getElementById('menulist');
+function buildMenu(){
+  menulist.innerHTML = '';
+  slides.forEach((s, i) => {
+    const h = s.querySelector('h1');
+    const title = h ? h.textContent : ('Слайд ' + (i+1));
+    const b = document.createElement('button');
+    b.className = 'menuitem' + (i === cur ? ' active' : '');
+    b.innerHTML = '<span class="mi-num">' + (i+1) + '</span><span>' + title + '</span>';
+    b.addEventListener('click', () => {
+      cur = i;
+      render();
+      document.getElementById('menumodal').classList.remove('open');
+    });
+    menulist.appendChild(b);
+  });
+}
+menuBtn.addEventListener('click', () => {
+  buildMenu();
+  document.getElementById('menumodal').classList.add('open');
+});
+
+/* ================= проверка задач ================= */
+function checkTask(id){
+  const t = TASKS.find(x => x.id === id);
+  const card = document.getElementById('task-' + id);
+  const fb = document.getElementById('fb-' + id);
+  const inp = document.getElementById('ans-' + id);
+  if(!card || !fb) return false;
+
+  let ok = false;
+  if(t.type === 'input'){
+    const v = inp ? inp.value.trim() : '';
+    if(inp){ inp.classList.remove('good','bad'); }
+    if(v === ''){
+      if(inp) inp.classList.add('bad');
+      fb.className = 'feedback bad';
+      fb.textContent = 'Сначала введите ответ.';
+      return false;
+    }
+    ok = v === t.answer;
+    if(inp) inp.classList.add(ok ? 'good' : 'bad');
+  }else if(t.type === 'choice'){
+    const sel = card.querySelector('input[type=radio]:checked');
+    if(!sel){
+      fb.className = 'feedback bad';
+      fb.textContent = 'Выберите один вариант.';
+      return false;
+    }
+    ok = sel.value === t.answer;
+    card.querySelectorAll('.option').forEach(o => o.style.borderColor = '#e5e7eb');
+    sel.closest('.option').style.borderColor = ok ? '#148250' : '#cb3e43';
+  }else if(t.type === 'multi'){
+    const selected = Array.from(card.querySelectorAll('input[type=checkbox]:checked')).map(el => el.value);
+    if(selected.length === 0){
+      fb.className = 'feedback bad';
+      fb.textContent = 'Отметьте хотя бы один вариант.';
+      return false;
+    }
+    const correctSet = new Set(t.answer);
+    const userSet = new Set(selected);
+    ok = correctSet.size === userSet.size && [...correctSet].every(x => userSet.has(x));
+    card.querySelectorAll('.option').forEach(o => o.style.borderColor = '#e5e7eb');
+    card.querySelectorAll('input[type=checkbox]').forEach(cb => {
+      const opt = cb.closest('.option');
+      if(cb.checked) opt.style.borderColor = correctSet.has(cb.value) ? '#148250' : '#cb3e43';
+    });
+  }
+
+  if(ok){
+    fb.className = 'feedback good';
+    fb.textContent = '✅ Правильно! Ответ: ' + (t.type === 'multi' ? t.answer.join(', ') : t.answer);
+    card.classList.add('correct');
+  }else{
+    fb.className = 'feedback bad';
+    fb.textContent = '❌ Неверно. Правильный ответ: ' + (t.type === 'multi' ? t.answer.join(', ') : t.answer);
+    card.classList.add('wrong');
+  }
+  return ok;
+}
+
+document.getElementById('checkAllBtn').addEventListener('click', function(){
+  let correct = 0;
+  TASKS.forEach(t => { if(checkTask(t.id)) correct++; });
+  const total = TASKS.length;
+  const percent = Math.round(correct / total * 100);
+  let grade = '2', message = '';
+  if(percent >= 90){ grade = '5'; message = '🏆 Отлично! Тема усвоена.'; }
+  else if(percent >= 70){ grade = '4'; message = '👍 Хорошо! Ещё немного практики.'; }
+  else if(percent >= 50){ grade = '3'; message = '📖 Неплохо, но стоит повторить теорию.'; }
+  else { grade = '2'; message = '💪 Не расстраивайтесь! Вернитесь к теории.'; }
+
+  document.getElementById('correctCount').textContent = correct;
+  document.getElementById('wrongCount').textContent = total - correct;
+  document.getElementById('totalCount').textContent = total;
+  document.getElementById('gradeText').textContent = 'Оценка: ' + grade;
+  document.getElementById('gradeMessage').textContent = message;
+  document.getElementById('percentLine').textContent = 'Выполнено: ' + percent + '% (' + correct + ' из ' + total + ')';
+  document.getElementById('resultPanel').style.display = 'flex';
+  document.getElementById('beforeCheck').style.display = 'none';
+  document.getElementById('checkAllBtn').style.display = 'none';
+});
+
+/* ================= кнопки задач ================= */
+stage.addEventListener('click', e => {
+  const chk = e.target.closest('button[data-check]');
+  if(chk){ checkTask(+chk.dataset.check); return; }
+
+  const sol = e.target.closest('button[data-sol]');
+  if(sol){
+    const t = TASKS.find(x => x.id === +sol.dataset.sol);
+    document.getElementById('soltitle').textContent = 'Решение · Задача ' + t.id;
+    let body = '<div class="sollexpr">' + t.expr + '</div>' +
+               '<div class="solgiven">' + t.given + '</div>';
+    t.steps.forEach((st, i) => {
+      body += '<div class="steprow"><span class="stepn">' + (i+1) + '</span><span>' + st + '</span></div>';
+    });
+    document.getElementById('solbody').innerHTML = body;
+    document.getElementById('solmodal').classList.add('open');
+    return;
+  }
+});
+
+/* ================= подсказка (теория) ================= */
+document.getElementById('hintBtn').addEventListener('click', () => {
+  document.getElementById('hintmodal').classList.add('open');
+});
+
+/* ================= закрытие модалок ================= */
+document.querySelectorAll('[data-close]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.getElementById(b.dataset.close).classList.remove('open');
+  });
+});
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); });
+});
+
+/* ================= клавиатура ================= */
+const keypad = document.getElementById('keypad');
+let keyTarget = null;
+
+function openKeypad(el){
+  keyTarget = el;
+  keypad.classList.add('open');
+}
+stage.addEventListener('click', e => {
+  const t = e.target;
+  if(t.matches('.numfield, .cellin')){
+    openKeypad(t);
+    e.stopPropagation();
+    return;
+  }
+  if(t.closest('#keypad')) return;
+  keypad.classList.remove('open');
+});
+stage.addEventListener('focusin', e => {
+  if(e.target.matches('.numfield, .cellin')) openKeypad(e.target);
+});
+keypad.addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]');
+  if(!b) return;
+  const k = b.dataset.k;
+  if(k === 'close'){ keypad.classList.remove('open'); return; }
+  if(!keyTarget) return;
+  if(k === 'del'){ keyTarget.value = ''; }
+  else if(k === 'done'){ keypad.classList.remove('open'); }
+  else { keyTarget.value = k; }
+  keyTarget.dispatchEvent(new Event('input', { bubbles:true }));
+  keyTarget.focus();
+});
+
+/* ================= масштабирование ================= */
+function fit(){
+  const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  stage.style.transform = 'scale(' + s + ')';
+  stage.style.left = ((window.innerWidth - 1280 * s) / 2) + 'px';
+  stage.style.top  = ((window.innerHeight - 720 * s) / 2) + 'px';
+}
+window.addEventListener('resize', fit);
+fit();
+render();
+
+})();
+</script>
+
+<!-- Кнопка «К урокам» -->
+<script>
+(function(){
+  if(window.__backBtnInjected) return;
+  window.__backBtnInjected = true;
+  function inject(){
+    if(document.getElementById('backToLessonsBtn')) return;
+    const style = document.createElement('style');
+    style.textContent = [
+      '#backToLessonsBtn{position:fixed;top:16px;right:16px;z-index:999999;',
+      'display:inline-flex;align-items:center;gap:8px;padding:10px 16px;',
+      'background:#1e40af;color:#fff;border:2px solid #3b82f6;border-radius:10px;',
+      'font-family:-apple-system,"Segoe UI",Roboto,sans-serif;',
+      'font-size:14px;font-weight:700;line-height:1;cursor:pointer;',
+      'text-decoration:none;box-shadow:0 4px 16px rgba(30,64,175,.4);',
+      'transition:transform .15s,background .15s,box-shadow .15s;opacity:.92;}',
+      '#backToLessonsBtn:hover{opacity:1;background:#2563eb;transform:translateY(-2px);',
+      'box-shadow:0 6px 20px rgba(30,64,175,.6);}',
+      '#backToLessonsBtn:focus-visible{outline:3px solid #fbbf24;outline-offset:2px;}',
+      '#backToLessonsBtn .arrow{font-size:16px;line-height:1;margin-top:-1px;}',
+      '@media(max-width:640px){#backToLessonsBtn{top:10px;right:10px;',
+      'padding:8px 12px;font-size:13px;}}',
+      '@media print{#backToLessonsBtn{display:none;}}'
+    ].join('');
+    document.head.appendChild(style);
+    const a = document.createElement('a');
+    a.id = 'backToLessonsBtn';
+    a.href = 'index.html?return=1';
+    a.title = 'Вернуться к списку уроков';
+    a.innerHTML = '<span class="arrow">←</span><span>К урокам</span>';
+    document.body.appendChild(a);
+  }
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', inject);
+  } else { inject(); }
+})();
+</script>
+
+</body>
+</html>
