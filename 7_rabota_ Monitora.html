@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ПиксельЛаб — Как монитор рисует картинку · Информатика, 7 класс</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='1' y='4' width='4' height='8' fill='%23ff3b5c'/><rect x='6' y='4' width='4' height='8' fill='%232bff88'/><rect x='11' y='4' width='4' height='8' fill='%233b82ff'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05060f; --bg2:#0a0d1f; --surface:#10142b; --surface2:#171c3a; --line:#272e57; --line2:#37407c;
+  --ink:#eef1ff; --muted:#9aa3c7; --dim:#6b7399;
+  --red:#ff3b5c; --orange:#ff9f1c; --amber:#ffd60a; --green:#2bff88; --cyan:#22d3ee; --blue:#3b82ff; --purple:#b16dff; --magenta:#ff3bd4;
+  --ok:#2bff88; --warn:#ffd60a; --bad:#ff3b5c; --info:#22d3ee;
+  --ease:cubic-bezier(.22,.9,.24,1); --navh:72px;
+  --disp:'Unbounded',system-ui,sans-serif; --body:'Manrope',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.65;overflow-x:hidden}
+::selection{background:var(--magenta);color:#14021a}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#080a18}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--blue),var(--purple),var(--magenta));border-radius:99px;border:2px solid #080a18}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--cyan),var(--blue),var(--magenta))}
+*{scrollbar-width:thin;scrollbar-color:#5b3bd4 #080a18}
+button{font-family:var(--body);cursor:pointer}
+input,select{font-family:var(--body)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+b,strong{font-weight:800}
+.mono{font-family:var(--mono)}
+
+/* ---- atmosphere ---- */
+#bgfx{position:fixed;inset:0;z-index:-2;pointer-events:none}
+.aurora{position:fixed;border-radius:50%;filter:blur(95px);opacity:.32;z-index:-1;pointer-events:none;mix-blend-mode:screen}
+.a1{width:46vw;height:46vw;left:-12vw;top:-14vw;background:radial-gradient(circle,#1b2c8f,transparent 65%);animation:drift1 26s var(--ease) infinite alternate}
+.a2{width:40vw;height:40vw;right:-14vw;top:22vh;background:radial-gradient(circle,#7a1b6e,transparent 65%);animation:drift2 31s var(--ease) infinite alternate}
+.a3{width:44vw;height:44vw;left:16vw;bottom:-24vw;background:radial-gradient(circle,#0c5f46,transparent 65%);animation:drift1 37s var(--ease) infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(9vw,7vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-8vw,-6vh) scale(.9)}}
+.scanlines{position:fixed;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.026) 0 1px,transparent 1px 3px)}
+.grain{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E")}
+#confettiFx{position:fixed;inset:0;z-index:65;pointer-events:none}
+
+/* ---- nav ---- */
+#nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(6,8,20,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1220px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:var(--disp);font-weight:900;font-size:17px;letter-spacing:.5px;white-space:nowrap}
+.logo-px{display:grid;grid-template-columns:repeat(3,7px);gap:2px}
+.logo-px i{width:7px;height:16px;border-radius:2px}
+.logo-px i:nth-child(1){background:var(--red);box-shadow:0 0 8px var(--red)}
+.logo-px i:nth-child(2){background:var(--green);box-shadow:0 0 8px var(--green)}
+.logo-px i:nth-child(3){background:var(--blue);box-shadow:0 0 8px var(--blue)}
+.logo em{font-style:normal;color:var(--cyan)}
+.nav-links{display:flex;gap:4px;flex:1;justify-content:center;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-weight:700;font-size:13.5px;padding:8px 12px;border-radius:99px;white-space:nowrap;transition:.25s}
+.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.nav-links a.on{color:#06121f;background:linear-gradient(90deg,var(--cyan),var(--blue));box-shadow:0 0 16px rgba(34,211,238,.35)}
+.nav-right{display:flex;align-items:center;gap:10px}
+#starChip{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-weight:700;font-size:14px;color:var(--amber);background:rgba(255,214,10,.09);border:1px solid rgba(255,214,10,.35);padding:7px 13px;border-radius:99px;white-space:nowrap}
+#starChip.pop,.g-score.pop{animation:pop .45s var(--ease)}
+@keyframes pop{40%{transform:scale(1.22)}}
+#sndBtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-size:18px;display:grid;place-items:center;transition:.25s}
+#sndBtn:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(34,211,238,.3)}
+#sndBtn.off{opacity:.55}
+#scrollbarFill{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--red),var(--amber),var(--green),var(--cyan),var(--blue),var(--magenta));box-shadow:0 0 10px rgba(120,140,255,.7)}
+
+/* ---- layout ---- */
+main{position:relative;z-index:1}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+section{scroll-margin-top:calc(var(--navh) + 16px)}
+.mod-sec{padding:88px 0 30px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--acc,var(--cyan));border:1px solid;border-color:color-mix(in srgb,var(--acc,var(--cyan)) 45%,transparent);background:color-mix(in srgb,var(--acc,var(--cyan)) 9%,transparent);padding:6px 14px;border-radius:99px;margin-bottom:18px}
+h1,h2,h3{font-family:var(--disp);line-height:1.15}
+h2{font-size:clamp(24px,3.4vw,36px);font-weight:900;margin-bottom:14px}
+h2 .hue{color:var(--acc,var(--cyan))}
+.lede{color:var(--muted);font-size:17px;max-width:720px}
+.mod{display:grid;grid-template-columns:1fr 1.15fr;gap:38px;align-items:start;margin-top:30px}
+.mod-info p{color:#c3c9e6;margin-bottom:14px}
+.note{display:flex;gap:12px;background:color-mix(in srgb,var(--acc,var(--cyan)) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--acc,var(--cyan)) 30%,transparent);border-left:4px solid var(--acc,var(--cyan));border-radius:14px;padding:16px 18px;margin-top:20px;font-size:15px;color:#d6dbf5}
+.note .ico{font-size:20px;line-height:1.3}
+.formula{font-family:var(--mono);font-weight:700;font-size:clamp(19px,2.4vw,26px);color:var(--amber);background:rgba(255,214,10,.07);border:1px dashed rgba(255,214,10,.45);border-radius:14px;padding:14px 20px;display:inline-block;margin:6px 0 14px;text-shadow:0 0 18px rgba(255,214,10,.4)}
+.panel{position:relative;background:linear-gradient(180deg,var(--surface),#0d1126);border:1px solid var(--line);border-radius:20px;padding:24px;overflow:hidden}
+.panel::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--acc,var(--cyan)),transparent);opacity:.9}
+.panel h4{font-family:var(--mono);font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease) var(--d,0s),transform .7s var(--ease) var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.aurora{animation:none}}
+
+/* ---- hero ---- */
+.hero{padding:calc(var(--navh) + 54px) 0 64px;min-height:92vh;display:flex;align-items:center}
+.hero-grid{display:grid;grid-template-columns:1.02fr 1fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(30px,5.2vw,56px);font-weight:900;margin:18px 0 16px;text-shadow:3px 0 rgba(255,59,92,.5),-3px 0 rgba(34,211,238,.5);animation:chroma 5s steps(2) infinite}
+@keyframes chroma{0%,92%,100%{text-shadow:3px 0 rgba(255,59,92,.5),-3px 0 rgba(34,211,238,.5)}94%{text-shadow:-4px 1px rgba(255,59,92,.6),4px -1px rgba(34,211,238,.6)}96%{text-shadow:2px -2px rgba(43,255,136,.5),-2px 2px rgba(255,59,92,.5)}}
+.hero h1 .grad{background:linear-gradient(90deg,var(--red),var(--amber),var(--green),var(--cyan),var(--blue),var(--magenta));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:flow 8s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+.hero p.sub{color:var(--muted);font-size:17.5px;max-width:540px}
+.cta-row{display:flex;gap:14px;margin:26px 0 24px;flex-wrap:wrap}
+.btn{border:none;border-radius:14px;padding:14px 24px;font-weight:800;font-size:15.5px;color:#06121f;background:linear-gradient(135deg,var(--cyan),var(--blue));box-shadow:0 6px 24px rgba(34,150,238,.35);transition:.25s var(--ease);display:inline-flex;align-items:center;gap:9px;text-decoration:none}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 32px rgba(34,180,238,.5)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn.ghost{background:transparent;color:var(--magenta);border:1.5px solid var(--magenta);box-shadow:none}
+.btn.ghost:hover{background:rgba(255,59,212,.1);box-shadow:0 0 22px rgba(255,59,212,.25)}
+.btn.small{padding:10px 18px;font-size:14px;border-radius:11px}
+.btn.warn{background:linear-gradient(135deg,var(--amber),var(--orange));box-shadow:0 6px 22px rgba(255,159,28,.3)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn.ready{animation:readyPulse 1.1s var(--ease) infinite}
+@keyframes readyPulse{50%{box-shadow:0 0 0 6px rgba(43,255,136,.25),0 0 30px rgba(43,255,136,.6);transform:translateY(-2px)}}
+.stat-row{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:128px}
+.stat b{display:block;font-family:var(--mono);font-size:19px;color:var(--cyan)}
+.stat:nth-child(2) b{color:var(--magenta)}
+.stat:nth-child(3) b{color:var(--green)}
+.stat span{font-size:12.5px;color:var(--dim);font-weight:600}
+.monitor{background:#0b0e20;border:1px solid var(--line2);border-radius:22px;padding:14px 14px 10px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(59,130,255,.14),inset 0 1px 0 rgba(255,255,255,.07)}
+.mon-top{display:flex;align-items:center;gap:6px;padding:2px 4px 10px}
+.mon-top i{width:8px;height:8px;border-radius:50%;background:var(--line2)}
+.mon-top i:nth-child(1){background:var(--red)}.mon-top i:nth-child(2){background:var(--amber)}.mon-top i:nth-child(3){background:var(--green)}
+.mon-top span{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:2px}
+.mon-screen{position:relative;border-radius:12px;overflow:hidden;border:1px solid #1c2246}
+#heroCanvas{display:block;width:100%;aspect-ratio:128/84;touch-action:none;cursor:crosshair}
+#heroHint{position:absolute;top:10px;right:10px;background:rgba(5,7,18,.8);border:1px solid var(--line2);color:var(--cyan);font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px;pointer-events:none;transition:opacity .6s;backdrop-filter:blur(6px)}
+#heroHint.off{opacity:0}
+.mon-chin{display:flex;align-items:center;justify-content:space-between;padding:10px 6px 2px;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:1.5px}
+.led{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:led 2.4s infinite}
+@keyframes led{50%{opacity:.35}}
+.scroll-cue{margin-top:34px;color:var(--dim);font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;animation:cue 2s var(--ease) infinite}
+@keyframes cue{50%{transform:translateY(6px)}}
+
+/* ---- widgets shared ---- */
+.ctl-row{display:flex;align-items:center;gap:14px;margin:14px 0;flex-wrap:wrap}
+.ctl-row label{font-weight:700;font-size:14px;color:var(--muted);min-width:132px}
+.ctl-row output{font-family:var(--mono);font-weight:700;color:var(--ink);font-size:14px}
+input[type=range]{appearance:none;-webkit-appearance:none;background:transparent;height:28px;flex:1;min-width:130px}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:var(--trk,#222a52);border:1px solid rgba(255,255,255,.08)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;margin-top:-7px;background:#fff;border:3px solid var(--tc,var(--cyan));box-shadow:0 0 12px var(--tc,var(--cyan));transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+input[type=range]::-moz-range-track{height:10px;border-radius:99px;background:var(--trk,#222a52)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--tc,var(--cyan));box-shadow:0 0 12px var(--tc,var(--cyan))}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:700;color:var(--muted);user-select:none}
+.switch input{position:absolute;opacity:0;width:0}
+.switch .tr{width:44px;height:24px;border-radius:99px;background:#1b2145;border:1px solid var(--line2);position:relative;transition:.25s;flex:none}
+.switch .tr::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--dim);transition:.25s var(--ease)}
+.switch input:checked + .tr{background:color-mix(in srgb,var(--acc,var(--cyan)) 30%,#10142b);border-color:var(--acc,var(--cyan))}
+.switch input:checked + .tr::after{left:23px;background:var(--acc,var(--cyan));box-shadow:0 0 10px var(--acc,var(--cyan))}
+.chipbtn{border:1px solid var(--line2);background:var(--surface2);color:var(--muted);font-weight:800;font-size:13.5px;padding:9px 15px;border-radius:11px;transition:.2s}
+.chipbtn:hover{color:var(--ink);border-color:var(--acc,var(--cyan));transform:translateY(-2px)}
+.chipbtn.on{color:#06121f;background:var(--acc,var(--cyan));border-color:var(--acc,var(--cyan));box-shadow:0 0 16px color-mix(in srgb,var(--acc,var(--cyan)) 55%,transparent)}
+.readout{font-family:var(--mono);font-weight:700;font-size:15px;color:var(--green);background:rgba(43,255,136,.06);border:1px solid rgba(43,255,136,.25);border-radius:12px;padding:12px 16px;margin-top:14px}
+.cap{font-size:13.5px;color:var(--dim);margin-top:10px;min-height:20px}
+
+/* pixel widget */
+#pixCanvas{display:block;width:100%;aspect-ratio:128/84;border-radius:12px;border:1px solid #1c2246}
+
+/* resolution */
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(180deg,#0a0e22,#070a18);border:1px solid var(--line2);border-radius:14px;overflow:hidden;background-image:linear-gradient(rgba(90,110,200,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(90,110,200,.09) 1px,transparent 1px);background-size:24px 24px}
+.ghost-rect{position:absolute;left:0;top:0;border:1.5px dashed rgba(154,163,199,.4);border-radius:0 0 8px 0}
+.ghost-rect span{position:absolute;top:4px;right:6px;font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--dim)}
+#resRect{position:absolute;left:0;top:0;background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(59,130,255,.28));border:2px solid var(--cyan);border-radius:0 0 10px 0;box-shadow:0 0 30px rgba(34,211,238,.25),inset 0 0 40px rgba(34,211,238,.12);transition:width .45s var(--ease),height .45s var(--ease)}
+#resRect span{position:absolute;bottom:5px;right:8px;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--cyan);white-space:nowrap}
+.res-big{font-family:var(--mono);font-size:clamp(20px,2.6vw,28px);font-weight:700;color:var(--ink);margin-top:16px}
+.res-big em{font-style:normal;color:var(--cyan)}
+.res-sub{color:var(--muted);font-size:14px;margin-top:4px}
+
+/* rgb */
+.rgb-top{display:flex;gap:20px;align-items:stretch;flex-wrap:wrap}
+.lamp{width:150px;height:150px;border-radius:20px;border:1px solid rgba(255,255,255,.18);flex:none;transition:background .1s;display:grid;place-items:end center;padding-bottom:10px}
+.lamp b{font-family:var(--mono);font-size:14px;background:rgba(4,6,15,.72);padding:4px 10px;border-radius:8px;color:#fff;letter-spacing:1px}
+.subcell{display:flex;gap:6px;background:#04050d;border:1px solid var(--line);border-radius:16px;padding:12px;flex:none}
+.subbar{width:34px;height:126px;border-radius:7px;position:relative;overflow:hidden;background:#0c0f22}
+.subbar i{position:absolute;left:0;right:0;bottom:0;border-radius:7px;transition:height .1s}
+.subbar b{position:absolute;left:0;right:0;top:4px;text-align:center;font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.85);z-index:2}
+.rgb-sliders{flex:1;min-width:230px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.rgb-sliders .ctl-row{margin:5px 0}
+.rgb-sliders label{min-width:96px;display:flex;align-items:center;gap:8px}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.swatch{width:38px;height:38px;border-radius:11px;border:2px solid rgba(255,255,255,.2);transition:.2s;position:relative}
+.swatch:hover{transform:scale(1.16);border-color:#fff;z-index:2}
+.mixdemo{position:relative;width:190px;height:160px;margin:20px auto 6px}
+.mixdemo i{position:absolute;width:104px;height:104px;border-radius:50%;mix-blend-mode:screen;filter:blur(1px)}
+.mixdemo i:nth-child(1){left:43px;top:0;background:radial-gradient(circle,#ff2038,#a00014 72%)}
+.mixdemo i:nth-child(2){left:0;top:56px;background:radial-gradient(circle,#14e866,#008a34 72%)}
+.mixdemo i:nth-child(3){left:86px;top:56px;background:radial-gradient(circle,#2a6bff,#0a2fb0 72%)}
+.mixcap{text-align:center;font-size:12.5px;color:var(--dim)}
+
+/* memory */
+.depth-row{display:flex;gap:8px;flex-wrap:wrap}
+.mem-n{font-family:var(--mono);font-size:17px;font-weight:700;color:var(--amber);margin:14px 0 10px}
+.mem-n sup{font-size:11px}
+#palCanvas{display:block;width:100%;height:64px;border-radius:10px;border:1px solid var(--line2)}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--line2),transparent);margin:20px 0}
+select{background:var(--surface2);color:var(--ink);border:1px solid var(--line2);border-radius:11px;padding:10px 14px;font-weight:700;font-size:14px}
+.chain{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cchip{font-family:var(--mono);font-size:13.5px;font-weight:700;background:var(--surface2);border:1px solid var(--line2);border-radius:10px;padding:9px 13px;color:var(--ink);animation:flip .45s var(--ease)}
+.cchip.res{color:var(--green);border-color:rgba(43,255,136,.4);background:rgba(43,255,136,.07)}
+.carrow{color:var(--dim);font-weight:800}
+@keyframes flip{0%{transform:rotateX(80deg);opacity:0}100%{transform:none;opacity:1}}
+
+/* ---- games ---- */
+.games-head{padding:96px 0 8px;text-align:center}
+.pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:26px 0 8px}
+.pill{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:800;font-size:14px;background:var(--surface);border:1px solid var(--line2);padding:11px 18px;border-radius:99px;transition:.25s var(--ease)}
+.pill:hover{transform:translateY(-3px);border-color:var(--pc,var(--cyan));box-shadow:0 8px 22px color-mix(in srgb,var(--pc,var(--cyan)) 25%,transparent)}
+.star-banner{display:inline-flex;align-items:center;gap:10px;margin-top:18px;font-family:var(--mono);font-weight:700;color:var(--amber);font-size:14.5px;border:1px dashed rgba(255,214,10,.5);background:rgba(255,214,10,.06);padding:12px 22px;border-radius:14px}
+.game-sec{padding:44px 0}
+.game-card{position:relative;background:linear-gradient(180deg,var(--surface),#0c1024);border:1px solid var(--line);border-radius:24px;padding:30px;overflow:hidden}
+.game-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 30%,transparent))}
+.g-head{display:flex;gap:18px;align-items:flex-start;margin-bottom:22px;flex-wrap:wrap}
+.g-ico{width:58px;height:58px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:27px;background:color-mix(in srgb,var(--acc) 16%,var(--surface2));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);box-shadow:0 0 24px color-mix(in srgb,var(--acc) 22%,transparent)}
+.g-tt{flex:1;min-width:220px}
+.g-kick{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--acc)}
+.g-tt h3{font-size:clamp(19px,2.4vw,25px);font-weight:900;margin:4px 0 6px}
+.rules{color:var(--muted);font-size:14.5px;max-width:760px}
+.g-score{font-family:var(--mono);font-weight:700;font-size:15px;color:var(--amber);background:rgba(255,214,10,.08);border:1px solid rgba(255,214,10,.35);padding:9px 15px;border-radius:12px;white-space:nowrap}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.done-banner{display:none;margin-top:20px;padding:16px 20px;border-radius:14px;background:rgba(43,255,136,.08);border:1px solid rgba(43,255,136,.4);color:var(--green);font-weight:800;align-items:center;gap:12px;flex-wrap:wrap}
+.done-banner.show{display:flex;animation:flip .5s var(--ease)}
+
+/* color game */
+.cg-arena{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start}
+.cg-swatches{display:flex;gap:14px;align-items:center}
+.cg-sw{text-align:center}
+.cg-sw .box{width:118px;height:118px;border-radius:18px;border:1px solid rgba(255,255,255,.2);transition:background .15s;position:relative}
+.cg-sw .lbl{font-size:12.5px;font-weight:800;color:var(--muted);margin-top:8px;letter-spacing:1px;text-transform:uppercase}
+.cg-sw .hex{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:2px}
+.cg-vs{font-family:var(--disp);font-weight:900;color:var(--dim);font-size:15px}
+.cg-right{min-width:240px}
+.meter{height:14px;border-radius:99px;background:#141936;border:1px solid var(--line2);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;width:0;border-radius:99px;background:var(--bad);transition:width .2s,background .3s}
+.meter-line{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--muted)}
+.meter-line b{font-family:var(--mono);color:var(--ink)}
+.cg-hint{min-height:24px;font-size:14px;color:var(--amber);font-weight:700;margin-top:8px}
+.cg-dots{display:flex;gap:8px;margin-top:14px}
+.cg-dots i{width:12px;height:12px;border-radius:50%;background:#1c2246;border:1px solid var(--line2)}
+.cg-dots i.cur{border-color:var(--magenta);box-shadow:0 0 10px var(--magenta)}
+.cg-dots i.ok{background:var(--green);border-color:var(--green);box-shadow:0 0 10px var(--green)}
+.cg-name{font-weight:800;color:var(--magenta);font-size:15px;margin-bottom:10px}
+
+/* quiz */
+.qz-top{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.qz-count{font-family:var(--mono);font-weight:700;color:var(--cyan);font-size:14px}
+.qz-dots{display:flex;gap:7px}
+.qz-dots i{width:26px;height:8px;border-radius:99px;background:#1c2246}
+.qz-dots i.cur{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.qz-dots i.ok{background:var(--green)}
+.qz-dots i.no{background:var(--bad)}
+.qz-q{font-size:18.5px;font-weight:800;margin-bottom:18px;line-height:1.45}
+.qz-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qz-opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--surface2);border:1.5px solid var(--line2);color:var(--ink);border-radius:14px;padding:14px 16px;font-size:15px;font-weight:600;transition:.2s}
+.qz-opt .let{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:13px;background:#0d1126;border:1px solid var(--line2);color:var(--cyan)}
+.qz-opt:not(:disabled):hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 6px 18px rgba(34,211,238,.15)}
+.qz-opt:disabled{cursor:default;opacity:.75}
+.qz-opt.correct{border-color:var(--green);background:rgba(43,255,136,.1);opacity:1}
+.qz-opt.correct .let{background:var(--green);color:#04140a;border-color:var(--green)}
+.qz-opt.wrong{border-color:var(--bad);background:rgba(255,59,92,.1);opacity:1;animation:shake .4s}
+.qz-opt.wrong .let{background:var(--bad);color:#1c040a;border-color:var(--bad)}
+.qz-expl{display:none;margin-top:18px;border-radius:14px;padding:16px 18px;font-size:14.5px;border:1px solid;line-height:1.6}
+.qz-expl.show{display:block;animation:flip .4s var(--ease)}
+.qz-expl.good{background:rgba(43,255,136,.07);border-color:rgba(43,255,136,.35);color:#c9f5dc}
+.qz-expl.bad{background:rgba(255,59,92,.07);border-color:rgba(255,59,92,.35);color:#ffd3db}
+.qz-next{margin-top:16px;display:none}
+.qz-next.show{display:inline-flex}
+.qz-final{text-align:center;padding:26px 10px}
+.qz-final .big{font-family:var(--disp);font-size:44px;font-weight:900;color:var(--cyan)}
+.qz-final p{color:var(--muted);margin:10px 0 20px}
+
+/* sort */
+.tray{display:flex;gap:10px;flex-wrap:wrap;padding:16px;background:#0b0e20;border:1px dashed var(--line2);border-radius:16px;min-height:76px}
+.chip{border:1.5px solid var(--line2);background:var(--surface2);color:var(--ink);font-weight:700;font-size:14px;padding:11px 16px;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;transition:border-color .2s,box-shadow .2s;position:relative}
+.chip:not([data-locked]):hover{border-color:var(--green);box-shadow:0 4px 16px rgba(43,255,136,.15)}
+.chip.selected{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,214,10,.25),0 0 18px rgba(255,214,10,.3)}
+.chip.dragging{opacity:.3}
+.chip.ghost{position:fixed;z-index:60;pointer-events:none;margin:0;box-shadow:0 18px 40px rgba(0,0,0,.6);border-color:var(--cyan);transform:rotate(-2deg)}
+.chip.placed{cursor:default;font-size:13px;padding:8px 13px;border-color:rgba(43,255,136,.5);background:rgba(43,255,136,.08)}
+.chip.placed::after{content:" ✓";color:var(--green)}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.zone{border:2px dashed var(--line2);border-radius:18px;padding:16px;min-height:170px;transition:.25s;background:rgba(255,255,255,.015)}
+.zone h5{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.zone .cnt{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--dim)}
+.zone-yes h5{color:var(--green)}
+.zone-no h5{color:var(--bad)}
+.zone.awaiting{border-color:var(--amber)}
+.zone.hover{border-style:solid;transform:scale(1.015)}
+.zone-yes.hover{border-color:var(--green);background:rgba(43,255,136,.06);box-shadow:0 0 26px rgba(43,255,136,.2)}
+.zone-no.hover{border-color:var(--bad);background:rgba(255,59,92,.06);box-shadow:0 0 26px rgba(255,59,92,.2)}
+.zone-list{display:flex;gap:8px;flex-wrap:wrap}
+.sort-foot{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
+.sort-tip{font-size:13px;color:var(--dim)}
+
+/* rebus */
+.rebus-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.rebus-card{background:#0c1024;border:1px solid var(--line2);border-radius:18px;padding:22px;position:relative;overflow:hidden;transition:.3s}
+.rebus-card.solved{border-color:rgba(43,255,136,.55);background:linear-gradient(180deg,rgba(43,255,136,.06),#0c1024)}
+.rb-num{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--amber);font-weight:700}
+.rb-tiles{display:flex;align-items:center;gap:12px;justify-content:center;margin:18px 0;min-height:86px;flex-wrap:wrap}
+.tile{position:relative;display:grid;place-items:center;background:var(--surface2);border:1.5px solid var(--line2);border-radius:14px;width:72px;height:72px;font-size:40px}
+.tile.letter{font-family:var(--disp);font-weight:900;font-size:26px;color:var(--cyan);width:auto;min-width:56px;padding:0 14px}
+.tile .commas{position:absolute;top:-14px;right:-8px;display:flex;color:var(--amber);font-size:22px;font-weight:900;font-family:var(--mono);text-shadow:0 0 10px rgba(255,214,10,.6)}
+.rb-plus{color:var(--dim);font-weight:900;font-size:20px}
+.rb-len{text-align:center;font-family:var(--mono);font-size:12px;color:var(--dim);margin-bottom:12px}
+.rb-row{display:flex;gap:8px}
+.rb-row input{flex:1;min-width:0;background:#0b0e20;border:1.5px solid var(--line2);border-radius:11px;color:var(--ink);padding:11px 14px;font-weight:700;font-size:15px;text-transform:uppercase;font-family:var(--mono);letter-spacing:1px}
+.rb-row input:focus{border-color:var(--amber);outline:none;box-shadow:0 0 14px rgba(255,214,10,.2)}
+.rb-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.rb-hint{display:none;margin-top:12px;font-size:13.5px;color:var(--amber);background:rgba(255,214,10,.06);border:1px dashed rgba(255,214,10,.4);border-radius:10px;padding:10px 13px;line-height:1.55}
+.rb-hint.show{display:block;animation:flip .35s var(--ease)}
+.rb-success{display:none;text-align:center;padding:8px 0 4px}
+.rebus-card.solved .rb-body{display:none}
+.rebus-card.solved .rb-success{display:block;animation:flip .5s var(--ease)}
+.rb-term{font-family:var(--disp);font-weight:900;font-size:26px;color:var(--green);text-shadow:0 0 22px rgba(43,255,136,.5);margin:10px 0 6px}
+.rb-def{color:var(--muted);font-size:14px}
+.rb-star{font-size:30px}
+
+/* match */
+#matchWrap{position:relative;display:grid;grid-template-columns:1fr 1.5fr;gap:52px}
+#matchSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.mline{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .6s var(--ease);filter:drop-shadow(0 0 5px currentColor)}
+.mline.noanim{transition:none;stroke-dashoffset:0}
+.mline.bad{stroke:var(--bad)!important;stroke-dasharray:.02 .02;stroke-dashoffset:0;opacity:.9}
+.mcol{display:flex;flex-direction:column;gap:10px;position:relative;z-index:2}
+.mitem{text-align:left;background:var(--surface2);border:1.5px solid var(--line2);color:var(--ink);border-radius:13px;padding:13px 15px;font-size:14px;font-weight:700;transition:.2s;line-height:1.45;min-height:52px}
+.mitem.term{font-family:var(--mono);color:var(--cyan);font-size:14.5px;display:flex;align-items:center}
+.mitem:not(.locked):hover{border-color:var(--blue);transform:translateY(-2px)}
+.mitem.sel{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,214,10,.22)}
+.mitem.locked{border-color:rgba(43,255,136,.55);background:rgba(43,255,136,.07);cursor:default}
+.mitem.term.locked{color:var(--green)}
+.mitem.wrong{animation:shake .45s;border-color:var(--bad);background:rgba(255,59,92,.1)}
+.match-foot{display:flex;align-items:center;gap:16px;margin-top:18px;flex-wrap:wrap}
+#mProg{font-family:var(--mono);font-weight:700;color:var(--blue);font-size:14px}
+
+/* ================= PIXEL ART (испытание 6) ================= */
+.art-layout{display:grid;grid-template-columns:336px minmax(0,1fr);gap:30px;align-items:start}
+.art-side{position:sticky;top:calc(var(--navh) + 18px);align-self:start}
+.art-panel{background:#0c1024;border:1px solid var(--line2);border-radius:16px;padding:16px;margin-bottom:14px}
+.art-panel h4{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.art-panel h4.mt{margin-top:16px}
+.art-panel select{width:100%}
+.art-switches{display:flex;flex-direction:column;gap:11px;margin-top:15px}
+.art-tools{display:flex;gap:8px;flex-wrap:wrap}
+.toolbtn{flex:1;min-width:90px;border:1.5px solid var(--line2);background:var(--surface2);color:var(--muted);font-weight:800;font-size:13px;padding:11px 8px;border-radius:11px;transition:.2s}
+.toolbtn:hover{color:var(--ink);border-color:var(--purple);transform:translateY(-2px)}
+.toolbtn.on{color:#150430;background:linear-gradient(135deg,var(--purple),var(--magenta));border-color:transparent;box-shadow:0 0 18px rgba(177,109,255,.45)}
+.art-palette{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.pcol{width:100%;aspect-ratio:1;border-radius:11px;border:2px solid rgba(255,255,255,.16);transition:.15s;position:relative}
+.pcol:hover{transform:scale(1.12);z-index:2}
+.pcol.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.22),0 0 18px currentColor;transform:scale(1.06)}
+.pcol.on::after{content:"";position:absolute;inset:auto 0 4px 0;margin:0 auto;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff}
+.art-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.art-actions .btn{flex:1;justify-content:center}
+.art-meta{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:14px;line-height:1.85}
+.art-verdict{min-height:42px;font-size:13.5px;font-weight:700;color:var(--muted);margin-top:12px;line-height:1.5}
+.art-verdict.ok{color:var(--green)}
+.art-verdict.bad{color:var(--amber)}
+.art-stage{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.stage-bar{width:min(100%,680px);display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--muted);background:#0c1024;border:1px solid var(--line2);border-radius:12px;padding:11px 15px;flex-wrap:wrap}
+.stage-bar b{color:var(--purple)}
+#artCoord{color:var(--cyan)}
+#artBrushInfo{display:inline-flex;align-items:center;gap:7px}
+#artBrushInfo s{width:12px;height:12px;border-radius:4px;display:block;text-decoration:none;box-shadow:0 0 8px currentColor}
+.art-board{width:min(100%,680px);display:grid;grid-template-columns:26px minmax(0,1fr);grid-template-rows:24px minmax(0,1fr);gap:5px}
+.art-board.no-rulers{grid-template-columns:0 minmax(0,1fr);grid-template-rows:0 minmax(0,1fr);gap:0}
+.art-board.no-rulers .ruler{display:none}
+.ruler{display:grid;font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--dim);user-select:none}
+.ruler-top{grid-column:2;grid-row:1;grid-template-columns:repeat(16,1fr);align-items:end;justify-items:center}
+.ruler-left{grid-column:1;grid-row:2;grid-template-rows:repeat(16,1fr);align-items:center;justify-items:end;padding-right:2px}
+.ruler i{font-style:normal;transition:color .15s,text-shadow .15s}
+.ruler i.hot{color:var(--cyan);text-shadow:0 0 9px var(--cyan)}
+.grid-wrap{grid-column:2;grid-row:2;position:relative;aspect-ratio:1;touch-action:none;cursor:none;border-radius:12px;overflow:hidden;border:2px solid var(--line2);background:#0d1126;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 50px rgba(177,109,255,.14)}
+#artGrid{display:grid;grid-template-columns:repeat(16,1fr);grid-template-rows:repeat(16,1fr);width:100%;height:100%}
+.acell{border:1px solid rgba(96,112,200,.3);transition:background .08s,box-shadow .25s}
+.acell.miss{box-shadow:inset 0 0 0 2px var(--bad);background:rgba(255,59,92,.3)!important}
+.art-guides{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(90deg,rgba(165,185,255,.34) 2px,transparent 2px),linear-gradient(180deg,rgba(165,185,255,.34) 2px,transparent 2px);background-size:25% 25%;transition:opacity .25s}
+.art-guides.off{opacity:0}
+.art-cursor{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .15s}
+.art-cursor.on{opacity:1}
+.art-cursor .ch{position:absolute;left:0;right:0;top:0;height:1px;background:rgba(255,255,255,.42)}
+.art-cursor .cv{position:absolute;top:0;bottom:0;left:0;width:1px;background:rgba(255,255,255,.42)}
+.art-cursor .box{position:absolute;left:0;top:0;border:2px solid #fff;border-radius:4px;box-shadow:0 0 0 2px rgba(0,0,0,.6),0 0 20px currentColor}
+.art-cursor .tip{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;font-weight:700;color:#fff;background:rgba(5,7,18,.92);border:1px solid var(--line2);border-radius:8px;padding:4px 8px;white-space:nowrap}
+.art-cursor .tip s{width:10px;height:10px;border-radius:3px;display:block;text-decoration:none}
+.stage-hint{width:min(100%,680px);font-size:12.5px;color:var(--dim);text-align:center;line-height:1.7}
+.stage-hint kbd{font-family:var(--mono);font-size:11px;background:var(--surface2);border:1px solid var(--line2);border-radius:5px;padding:1px 6px;color:var(--muted)}
+
+/* itog */
+.itog-grid{display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center;margin-top:30px}
+.dial{position:relative;width:200px;height:200px;flex:none;margin:0 auto}
+.dial svg{transform:rotate(-90deg)}
+.dial .in{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+#gradeNum{font-family:var(--disp);font-size:64px;font-weight:900;color:var(--amber);text-shadow:0 0 30px rgba(255,214,10,.5);line-height:1}
+.dial .in span{font-size:11.5px;color:var(--dim);font-weight:800;letter-spacing:2px;text-transform:uppercase}
+#gradeLbl{font-weight:800;color:var(--ink);margin-top:14px;text-align:center}
+#gradeNote{font-size:12.5px;color:var(--dim);text-align:center;margin-top:4px}
+.irows{display:flex;flex-direction:column;gap:9px}
+.irow{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:12px 16px;font-size:14.5px;font-weight:700}
+.iscore{font-family:var(--mono);color:var(--amber);font-size:14px}
+.istatus{font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:5px 11px;border-radius:99px;border:1px solid}
+.istatus.todo{color:var(--dim);border-color:var(--line2)}
+.istatus.mid{color:var(--amber);border-color:rgba(255,214,10,.4);background:rgba(255,214,10,.06)}
+.istatus.ok{color:var(--green);border-color:rgba(43,255,136,.45);background:rgba(43,255,136,.07)}
+.diploma{margin-top:38px;background:linear-gradient(135deg,#131a3d,#0d1126);border:1px solid var(--line2);border-radius:22px;padding:28px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;position:relative;overflow:hidden}
+.diploma::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,214,10,.05) 50%,transparent 70%);pointer-events:none}
+.diploma .dip-ico{font-size:44px}
+.diploma h3{font-size:20px;margin-bottom:6px}
+.diploma p{color:var(--muted);font-size:14px;max-width:420px}
+.dip-controls{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap;align-items:center}
+#dipName{background:#0b0e20;border:1.5px solid var(--line2);border-radius:12px;color:var(--ink);padding:12px 16px;font-weight:700;font-size:15px;width:230px}
+#dipName:focus{border-color:var(--amber);outline:none}
+.reset-line{text-align:center;margin:44px 0 10px}
+
+/* footer */
+footer{margin-top:70px;border-top:1px solid var(--line);position:relative;z-index:1}
+footer .rgbbar{height:4px;background:linear-gradient(90deg,var(--red),var(--orange),var(--amber),var(--green),var(--cyan),var(--blue),var(--purple),var(--magenta))}
+footer .fin{max-width:1180px;margin:0 auto;padding:30px 22px 40px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:13.5px}
+footer b{color:var(--muted)}
+
+/* toasts */
+#toasts{position:fixed;top:calc(var(--navh) + 14px);right:18px;z-index:70;display:flex;flex-direction:column;gap:10px;pointer-events:none;max-width:min(340px,86vw)}
+.toast{display:flex;gap:10px;align-items:flex-start;background:rgba(13,17,38,.94);border:1px solid var(--line2);border-left:4px solid var(--info);border-radius:13px;padding:12px 16px;font-size:14px;font-weight:700;color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.5);backdrop-filter:blur(8px);animation:tin .4s var(--ease)}
+.toast.ok{border-left-color:var(--ok)}.toast.bad{border-left-color:var(--bad)}.toast.star{border-left-color:var(--amber)}
+.toast.out{animation:tout .35s var(--ease) forwards}
+@keyframes tin{from{transform:translateX(60px);opacity:0}}
+@keyframes tout{to{transform:translateX(60px);opacity:0}}
+
+@media (max-width:1020px){
+  .hero-grid,.mod,.cg-arena,.itog-grid{grid-template-columns:1fr}
+  .art-layout{grid-template-columns:1fr}
+  .art-side{position:static}
+  .art-stage{order:-1}
+  .hero{min-height:0;padding-top:calc(var(--navh) + 40px)}
+  .cg-arena{gap:20px}
+  .dip-controls{margin-left:0}
+}
+@media (max-width:760px){
+  body{font-size:15.5px}
+  .nav-in{padding:8px 14px;gap:10px}
+  .nav-links{order:3;flex-basis:100%;justify-content:flex-start;padding-bottom:2px}
+  .qz-opts,.rebus-grid,.zones{grid-template-columns:1fr}
+  .game-card{padding:20px 16px}
+  .mod-sec{padding:64px 0 18px}
+  #matchWrap{gap:26px;grid-template-columns:1fr 1.35fr}
+  .mitem{font-size:12.5px;padding:10px 11px}
+  .mitem.term{font-size:12.5px}
+  .cg-sw .box{width:96px;height:96px}
+  .lamp{width:120px;height:120px}
+  .irow{grid-template-columns:1fr auto;font-size:13px}
+  .irow .istatus{grid-column:1/-1;justify-self:start}
+  .wrap{padding:0 16px}
+  .tile{width:60px;height:60px;font-size:32px}
+  .art-board{grid-template-columns:20px minmax(0,1fr);grid-template-rows:20px minmax(0,1fr);gap:3px}
+  .ruler{font-size:9px}
+  .art-palette{grid-template-columns:repeat(5,1fr)}
+}
+</style>
+</head>
+<body>
+<canvas id="bgfx"></canvas>
+<div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+<div class="scanlines"></div><div class="grain"></div>
+
+<header id="nav">
+  <div class="nav-in">
+    <a class="logo" href="#top"><span class="logo-px"><i></i><i></i><i></i></span>Пиксель<em>Лаб</em></a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#pixel" data-link="pixel">Пиксель</a>
+      <a href="#resolution" data-link="resolution">Разрешение</a>
+      <a href="#rgb" data-link="rgb">RGB</a>
+      <a href="#memory" data-link="memory">Память</a>
+      <a href="#games" data-link="games">Игры</a>
+      <a href="#itog" data-link="itog">Итог</a>
+    </nav>
+    <div class="nav-right">
+      <div id="starChip" title="Собранные звёзды">★ <b id="starNum">0</b>/30</div>
+      <button id="sndBtn" aria-label="Выключить звук" aria-pressed="true"><span id="sndIcon">🔊</span></button>
+    </div>
+  </div>
+  <div id="scrollbarFill"></div>
+</header>
+
+<main>
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker" style="--acc:var(--cyan)">▦ Информатика · 7 класс · ≈40 минут</span>
+      <h1>Как монитор <span class="grad">рисует</span> картинку?</h1>
+      <p class="sub">Интерактивный урок «Формирование изображения на экране монитора». Загляни внутрь экрана, собери свой цвет из трёх огоньков и пройди <b>6 игровых испытаний</b>: викторину, сортировку, ребусы, соответствия и пиксель-арт.</p>
+      <div class="cta-row">
+        <a class="btn" href="#pixel">🚀 Начать урок</a>
+        <a class="btn ghost" href="#games">🎮 Сразу к играм</a>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><b data-count="2073600">0</b><span>пикселей в Full HD</span></div>
+        <div class="stat"><b data-count="16777216">0</b><span>цветов при 24 битах</span></div>
+        <div class="stat"><b>3</b><span>огонька в каждом пикселе</span></div>
+      </div>
+      <div class="scroll-cue">▼ листай — урок начинается</div>
+    </div>
+    <div class="monitor rv">
+      <div class="mon-top"><i></i><i></i><i></i><span>PIXELVIEW·2400</span></div>
+      <div class="mon-screen">
+        <canvas id="heroCanvas"></canvas>
+        <div id="heroHint">🔍 Веди мышью или пальцем — увидишь пиксели</div>
+      </div>
+      <div class="mon-chin"><span>RGB · TRUE COLOR · 60 Гц</span><span class="led"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODULE 1 ================= -->
+<section class="mod-sec" id="pixel" data-spy="pixel" style="--acc:var(--cyan)">
+  <div class="wrap">
+    <span class="kicker rv">Модуль 01 · Растр</span>
+    <h2 class="rv">Пиксель — кирпичик <span class="hue">изображения</span></h2>
+    <div class="mod">
+      <div class="mod-info rv">
+        <p>Приглянись к экрану через лупу наверху — любая картинка рассыпается на крошечные квадратики. Это <b>пиксели</b> (от англ. <span class="mono">picture element</span> — «элемент картинки»).</p>
+        <p>Пиксели выстроены в ровную сетку — <b>растр</b>. Каждый пиксель в каждый момент светится своим цветом, и вместе они складываются в изображение, как мозаика из миллионов цветных плиточек.</p>
+        <div class="note"><span class="ico">💡</span><span><b>Запомни:</b> картинка на экране = растр = сетка цветных пикселей. Чем мельче пиксели, тем незаметнее «плиточки» и тем чётче изображение.</span></div>
+      </div>
+      <div class="panel rv" style="--d:.1s">
+        <h4>Лаборатория · укрупни пиксели</h4>
+        <canvas id="pixCanvas"></canvas>
+        <div class="ctl-row">
+          <label for="pixSize">Размер пикселя</label>
+          <input type="range" id="pixSize" min="1" max="16" value="1" style="--trk:linear-gradient(90deg,#123,#22d3ee);--tc:#22d3ee">
+          <output id="pixSizeV">×1</output>
+        </div>
+        <label class="switch"><input type="checkbox" id="pixGrid"><span class="tr"></span>Показать сетку растра</label>
+        <div class="readout" id="pixOut">Сетка 128×84 · 10 752 пикселя</div>
+        <div class="cap" id="pixCap">Исходная чёткость: пиксели крошечные, глаз их не различает.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODULE 2 ================= -->
+<section class="mod-sec" id="resolution" data-spy="resolution" style="--acc:var(--blue)">
+  <div class="wrap">
+    <span class="kicker rv">Модуль 02 · Разрешение</span>
+    <h2 class="rv">Разрешение: <span class="hue">сколько точек</span> на экране</h2>
+    <div class="mod">
+      <div class="mod-info rv">
+        <p><b>Разрешение экрана</b> — это число пикселей по ширине и по высоте. Запись <span class="mono">1920×1080</span> означает: 1920 столбцов и 1080 строк пикселей.</p>
+        <p>Чем больше разрешение, тем мельче пиксели и тем чётче картинка. Но и работы больше: каждый пиксель нужно закрасить и обновить — а экран обновляется десятки раз в секунду!</p>
+        <div class="formula">K = ширина × высота</div>
+        <div class="note"><span class="ico">💡</span><span><b>Запомни:</b> в Full HD больше <b>двух миллионов</b> пикселей. Собери своё разрешение ползунками и сравни его с известными стандартами.</span></div>
+      </div>
+      <div class="panel rv" style="--d:.1s">
+        <h4>Конструктор разрешения</h4>
+        <div class="ctl-row" style="margin-top:0">
+          <button class="chipbtn preset" data-w="640" data-h="480">VGA</button>
+          <button class="chipbtn preset" data-w="1280" data-h="720">HD</button>
+          <button class="chipbtn preset on" data-w="1920" data-h="1080">Full HD</button>
+          <button class="chipbtn preset" data-w="3840" data-h="2160">4K</button>
+        </div>
+        <div class="stage">
+          <div class="ghost-rect" style="width:16.667%;height:22.222%"><span>VGA</span></div>
+          <div class="ghost-rect" style="width:33.333%;height:33.333%"><span>HD</span></div>
+          <div class="ghost-rect" style="width:50%;height:50%"><span>Full HD</span></div>
+          <div class="ghost-rect" style="width:100%;height:100%"><span>4K</span></div>
+          <div id="resRect" style="width:50%;height:50%"><span>ты здесь</span></div>
+        </div>
+        <div class="ctl-row"><label for="resW">Ширина</label><input type="range" id="resW" min="320" max="3840" step="10" value="1920" style="--trk:linear-gradient(90deg,#123,#3b82ff);--tc:#3b82ff"><output id="resWv">1920 px</output></div>
+        <div class="ctl-row"><label for="resH">Высота</label><input type="range" id="resH" min="180" max="2160" step="10" value="1080" style="--trk:linear-gradient(90deg,#123,#3b82ff);--tc:#3b82ff"><output id="resHv">1080 px</output></div>
+        <div class="res-big"><em id="resDims">1920 × 1080</em> = <span id="resCount">2 073 600</span> пикселей</div>
+        <div class="res-sub" id="resVga">Это ≈ 6,8 экрана VGA (640×480)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODULE 3 ================= -->
+<section class="mod-sec" id="rgb" data-spy="rgb" style="--acc:var(--magenta)">
+  <div class="wrap">
+    <span class="kicker rv">Модуль 03 · Цвет</span>
+    <h2 class="rv">RGB: цвет из <span class="hue">трёх огоньков</span></h2>
+    <div class="mod">
+      <div class="mod-info rv">
+        <p>Внутри каждого пикселя живут три огонька-субпикселя: <b style="color:var(--red)">красный (R)</b>, <b style="color:var(--green)">зелёный (G)</b> и <b style="color:var(--blue)">синий (B)</b>. Яркость каждого — от <span class="mono">0</span> (погас) до <span class="mono">255</span> (полная сила).</p>
+        <p>Огоньки смешиваются прямо в глазу: <b style="color:var(--amber)">R+G = жёлтый</b>, <b style="color:var(--cyan)">G+B = голубой</b>, <b style="color:var(--magenta)">R+B = пурпурный</b>, а все три вместе — белый. Погаси все три — получишь чёрный.</p>
+        <div class="mixdemo" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="mixcap">Сложение цветов: в центре все три огонька → белый</div>
+        <div class="note"><span class="ico">💡</span><span><b>Запомни:</b> 256 × 256 × 256 = <b class="mono" data-count="16777216">0</b> оттенков. Так мало огоньков — так много цветов!</span></div>
+      </div>
+      <div class="panel rv" style="--d:.1s">
+        <h4>RGB-микшер · крути огоньки</h4>
+        <div class="rgb-top">
+          <div class="lamp" id="lamp"><b id="lampHex">#808080</b></div>
+          <div class="subcell" aria-hidden="true">
+            <div class="subbar"><b>R</b><i id="subR" style="background:#ff2233"></i></div>
+            <div class="subbar"><b>G</b><i id="subG" style="background:#22ff55"></i></div>
+            <div class="subbar"><b>B</b><i id="subB" style="background:#2255ff"></i></div>
+          </div>
+          <div class="rgb-sliders">
+            <div class="ctl-row"><label for="rR"><span class="dot" style="background:var(--red);box-shadow:0 0 8px var(--red)"></span>Red</label><input type="range" id="rR" min="0" max="255" value="128" style="--trk:linear-gradient(90deg,#1a0508,#ff3b5c);--tc:#ff3b5c"><output id="vR">128</output></div>
+            <div class="ctl-row"><label for="rG"><span class="dot" style="background:var(--green);box-shadow:0 0 8px var(--green)"></span>Green</label><input type="range" id="rG" min="0" max="255" value="128" style="--trk:linear-gradient(90deg,#04140a,#2bff88);--tc:#2bff88"><output id="vG">128</output></div>
+            <div class="ctl-row"><label for="rB"><span class="dot" style="background:var(--blue);box-shadow:0 0 8px var(--blue)"></span>Blue</label><input type="range" id="rB" min="0" max="255" value="128" style="--trk:linear-gradient(90deg,#040a1e,#3b82ff);--tc:#3b82ff"><output id="vB">128</output></div>
+          </div>
+        </div>
+        <div class="readout" id="lampRgb" style="color:var(--magenta);border-color:rgba(255,59,212,.3);background:rgba(255,59,212,.05)">rgb(128, 128, 128) — серый: все огоньки наполовину</div>
+        <div class="presets" id="rgbPresets">
+          <button class="swatch" data-r="255" data-g="255" data-b="255" style="background:#fff" title="Белый: R+G+B"></button>
+          <button class="swatch" data-r="0" data-g="0" data-b="0" style="background:#000" title="Чёрный: всё погашено"></button>
+          <button class="swatch" data-r="255" data-g="214" data-b="10" style="background:#ffd60a" title="Жёлтый: R+G"></button>
+          <button class="swatch" data-r="34" data-g="211" data-b="238" style="background:#22d3ee" title="Голубой: G+B"></button>
+          <button class="swatch" data-r="255" data-g="59" data-b="212" style="background:#ff3bd4" title="Пурпурный: R+B"></button>
+          <button class="swatch" data-r="255" data-g="159" data-b="28" style="background:#ff9f1c" title="Оранжевый"></button>
+          <button class="swatch" data-r="177" data-g="109" data-b="255" style="background:#b16dff" title="Фиолетовый"></button>
+        </div>
+        <div class="cap">Нажимай на образцы — и смотри, из каких огоньков они собраны.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODULE 4 ================= -->
+<section class="mod-sec" id="memory" data-spy="memory" style="--acc:var(--amber)">
+  <div class="wrap">
+    <span class="kicker rv">Модуль 04 · Память</span>
+    <h2 class="rv">Глубина цвета и <span class="hue">видеопамять</span></h2>
+    <div class="mod">
+      <div class="mod-info rv">
+        <p>Чтобы помнить цвет каждого пикселя, компьютеру нужна память. <b>Глубина цвета i</b> — сколько <b>бит</b> отведено на один пиксель.</p>
+        <p><span class="mono">i</span> бит позволяют закодировать <b>N = 2<sup>i</sup></b> разных цветов: 1 бит — всего 2 цвета (чёрный и белый), 8 бит — 256, а 24 бита — те самые 16,7 миллиона («True Color»).</p>
+        <div class="formula">I = Ш × В × i</div>
+        <p style="font-size:14.5px;color:var(--muted)">I — информационный объём изображения (в битах), Ш и В — ширина и высота в пикселях, i — глубина цвета в битах.</p>
+        <div class="note"><span class="ico">💡</span><span><b>Запомни:</b> изображение хранится в <b>видеопамяти</b>. Full HD при 24 битах весит почти <b>6 МБ</b> — и это всего один кадр, а их 60 в секунду!</span></div>
+      </div>
+      <div class="panel rv" style="--d:.1s">
+        <h4>Палитра и калькулятор памяти</h4>
+        <div class="depth-row" id="depthChips">
+          <button class="chipbtn" data-i="1">1 бит</button>
+          <button class="chipbtn" data-i="2">2 бита</button>
+          <button class="chipbtn" data-i="4">4 бита</button>
+          <button class="chipbtn on" data-i="8">8 бит</button>
+          <button class="chipbtn" data-i="16">16 бит</button>
+          <button class="chipbtn" data-i="24">24 бита</button>
+        </div>
+        <div class="mem-n" id="depthN">N = 2<sup>8</sup> = 256 цветов</div>
+        <canvas id="palCanvas" height="64"></canvas>
+        <div class="cap" id="palCap">Палитра из 256 цветов — классика старых игр и GIF-картинок.</div>
+        <div class="divider"></div>
+        <div class="ctl-row" style="margin:0">
+          <label for="calcRes">Разрешение кадра</label>
+          <select id="calcRes">
+            <option value="640x480">VGA · 640×480</option>
+            <option value="1280x720">HD · 1280×720</option>
+            <option value="1920x1080" selected>Full HD · 1920×1080</option>
+            <option value="2560x1440">2K · 2560×1440</option>
+            <option value="3840x2160">4K · 3840×2160</option>
+          </select>
+        </div>
+        <div class="chain" id="chain"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GAMES ================= -->
+<section class="games-head" id="games" data-spy="games" style="--acc:var(--green)">
+  <div class="wrap">
+    <span class="kicker rv">Игровая зона · 6 испытаний</span>
+    <h2 class="rv">Испытай <span class="hue">себя</span></h2>
+    <p class="lede rv" style="margin:0 auto">Теория позади — теперь дело за пальцами. Каждое испытание приносит звёзды ★, а в конце тебя ждёт именной диплом.</p>
+    <div class="pills rv">
+      <a class="pill" style="--pc:var(--magenta)" href="#g-color">🎨 Собери цвет</a>
+      <a class="pill" style="--pc:var(--cyan)" href="#g-quiz">❓ Викторина</a>
+      <a class="pill" style="--pc:var(--green)" href="#g-sort">🗂️ Сортировка</a>
+      <a class="pill" style="--pc:var(--amber)" href="#g-rebus">🧩 Ребусы</a>
+      <a class="pill" style="--pc:var(--blue)" href="#g-match">🔗 Соответствие</a>
+      <a class="pill" style="--pc:var(--purple)" href="#g-art">👾 Пиксель-арт</a>
+    </div>
+    <div class="star-banner rv">★ Цель урока — собрать все 30 звёзд!</div>
+  </div>
+</section>
+
+<!-- GAME 1: COLOR -->
+<section class="game-sec" id="g-color" data-spy="games" style="--acc:var(--magenta)">
+  <div class="wrap"><div class="game-card rv">
+    <div class="g-head">
+      <div class="g-ico">🎨</div>
+      <div class="g-tt"><div class="g-kick">Испытание 01 · RGB-микшер</div><h3>Собери цвет</h3><p class="rules">Подкрути три огонька так, чтобы твой цвет совпал с образцом хотя бы на <b>90%</b>, и нажми «Проверить микс». Три раунда — три звезды. Шкала совпадения подскажет, горячо или холодно.</p></div>
+      <div class="g-score" id="sc-color">★ 0/3</div>
+    </div>
+    <div class="cg-arena">
+      <div class="cg-swatches">
+        <div class="cg-sw"><div class="box" id="cgTargetSwatch"></div><div class="lbl">Образец</div><div class="hex" id="cgTargetHex">#? ? ?</div></div>
+        <div class="cg-vs">VS</div>
+        <div class="cg-sw"><div class="box" id="cgMySwatch"></div><div class="lbl">Твой микс</div><div class="hex" id="cgMyHex">#808080</div></div>
+      </div>
+      <div class="cg-right">
+        <div class="cg-name" id="cgTargetName">Цвет: …</div>
+        <div class="ctl-row"><label for="cgR"><span class="dot" style="background:var(--red)"></span>Red</label><input type="range" id="cgR" min="0" max="255" value="128" style="--trk:linear-gradient(90deg,#1a0508,#ff3b5c);--tc:#ff3b5c"><output id="cgRv">128</output></div>
+        <div class="ctl-row"><label for="cgG"><span class="dot" style="background:var(--green)"></span>Green</label><input type="range" id="cgG" min="0" max="255" value="128" style="--trk:linear-gradient(90deg,#04140a,#2bff88);--tc:#2bff88"><output id="cgGv">128</output></div>
+        <div class="ctl-row"><label for="cgB"><span class="dot" style="background:var(--blue)"></span>Blue</label><input type="range" id="cgB" min="0" max="255" value="128" style="--trk:linear-gradient(90deg,#040a1e,#3b82ff);--tc:#3b82ff"><output id="cgBv">128</output></div>
+        <div class="meter-line"><span>Совпадение</span><b id="cgMeterPct">0%</b></div>
+        <div class="meter"><i id="cgMeterFill"></i></div>
+        <div class="cg-hint" id="cgHint"></div>
+        <div class="ctl-row" style="margin-top:10px">
+          <button class="btn small" id="cgCheck">🎯 Проверить микс</button>
+          <button class="btn small ghost" id="cgAgain">↺ Новые цвета</button>
+          <div class="cg-dots" id="cgDots"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="done-banner" id="cgDone">🏆 Все три цвета собраны! Ты чувствуешь RGB кончиками пальцев. <button class="btn small warn" id="cgDoneAgain" style="margin-left:auto">Ещё раунд</button></div>
+  </div></div>
+</section>
+
+<!-- GAME 2: QUIZ -->
+<section class="game-sec" id="g-quiz" data-spy="games" style="--acc:var(--cyan)">
+  <div class="wrap"><div class="game-card rv">
+    <div class="g-head">
+      <div class="g-ico">❓</div>
+      <div class="g-tt"><div class="g-kick">Испытание 02 · Выбор ответа</div><h3>Верный выбор</h3><p class="rules">Шесть вопросов — один верный ответ из четырёх. После каждого ответа читай объяснение: там вся соль урока. Звезда за каждый правильный ответ.</p></div>
+      <div class="g-score" id="sc-quiz">★ 0/6</div>
+    </div>
+    <div class="qz-top"><span class="qz-count" id="qzCount">Вопрос 1 / 6</span><div class="qz-dots" id="qzDots"></div></div>
+    <div id="qzBody"></div>
+  </div></div>
+</section>
+
+<!-- GAME 3: SORT -->
+<section class="game-sec" id="g-sort" data-spy="games" style="--acc:var(--green)">
+  <div class="wrap"><div class="game-card rv">
+    <div class="g-head">
+      <div class="g-ico">🗂️</div>
+      <div class="g-tt"><div class="g-kick">Испытание 03 · Классификация</div><h3>Влияет или не влияет?</h3><p class="rules">Перетащи карточку в нужную корзину (или нажми карточку, а потом корзину). Вопрос один: влияет ли параметр на <b>объём видеопамяти для одного кадра</b>? Звезда — за верный ответ с первой попытки.</p></div>
+      <div class="g-score" id="sc-sort">★ 0/8</div>
+    </div>
+    <div class="tray" id="sortTray" aria-label="Карточки для сортировки"></div>
+    <div class="zones">
+      <div class="zone zone-yes" id="zoneYes" tabindex="0" role="button" aria-label="Корзина: влияет на видеопамять">
+        <h5>📈 Влияет на память <span class="cnt" id="cntYes">0/4</span></h5>
+        <div class="zone-list" id="listYes"></div>
+      </div>
+      <div class="zone zone-no" id="zoneNo" tabindex="0" role="button" aria-label="Корзина: не влияет на видеопамять">
+        <h5>🚫 Не влияет <span class="cnt" id="cntNo">0/4</span></h5>
+        <div class="zone-list" id="listNo"></div>
+      </div>
+    </div>
+    <div class="sort-foot">
+      <button class="btn small ghost" id="sortReset">↺ Сбросить</button>
+      <span class="sort-tip">Подсказка: всё, что входит в формулу I = Ш · В · i, — влияет. Остальное — нет.</span>
+    </div>
+    <div class="done-banner" id="sortDone">🏆 Рассортировано! Формула одна: I = Ш · В · i — всё остальное в неё не входит.</div>
+  </div></div>
+</section>
+
+<!-- GAME 4: REBUS -->
+<section class="game-sec" id="g-rebus" data-spy="games" style="--acc:var(--amber)">
+  <div class="wrap"><div class="game-card rv">
+    <div class="g-head">
+      <div class="g-ico">🧩</div>
+      <div class="g-tt"><div class="g-kick">Испытание 04 · Ребусы</div><h3>Расшифруй термин</h3><p class="rules">Картинку замени словом, буквы оставь как есть. <b>Запятые после картинки</b> убирают столько букв с конца слова. Застрял — жми «Подсказка». Звезда за каждый разгаданный термин.</p></div>
+      <div class="g-score" id="sc-rebus">★ 0/4</div>
+    </div>
+    <div class="rebus-grid" id="rebusGrid"></div>
+    <div class="done-banner" id="rebusDone">🏆 Все ребусы разгаданы! Словарь пиксель-мастера пополнен.</div>
+  </div></div>
+</section>
+
+<!-- GAME 5: MATCH -->
+<section class="game-sec" id="g-match" data-spy="games" style="--acc:var(--blue)">
+  <div class="wrap"><div class="game-card rv">
+    <div class="g-head">
+      <div class="g-ico">🔗</div>
+      <div class="g-tt"><div class="g-kick">Испытание 05 · Соответствие</div><h3>Найди пару</h3><p class="rules">Соедини термин с его определением: нажми карточку слева, потом карточку справа. Верные пары останутся связаны цветной линией, ошибочные — вспыхнут красным.</p></div>
+      <div class="g-score" id="sc-match">★ 0/6</div>
+    </div>
+    <div id="matchWrap">
+      <svg id="matchSvg" aria-hidden="true"><g id="gLines"></g><g id="gTmp"></g></svg>
+      <div class="mcol" id="mTerms"></div>
+      <div class="mcol" id="mDefs"></div>
+    </div>
+    <div class="match-foot">
+      <span id="mProg">Соединено: 0 / 6</span>
+      <button class="btn small ghost" id="matchReset">↺ Перемешать</button>
+    </div>
+    <div class="done-banner" id="matchDone">🏆 Все пары найдены! Термины урока теперь твои.</div>
+  </div></div>
+</section>
+
+<!-- ================= GAME 6: PIXEL ART ================= -->
+<section class="game-sec" id="g-art" data-spy="games" style="--acc:var(--purple)">
+  <div class="wrap"><div class="game-card rv" id="artCard">
+    <div class="g-head">
+      <div class="g-ico">👾</div>
+      <div class="g-tt"><div class="g-kick">Испытание 06 · Пиксель-художник</div><h3>Повтори узор</h3><p class="rules">Большое поле 16×16 — справа, инструменты — слева. Выбери цвет и веди по клеткам, не отрывая руки: <b>курсор-прицел не закрывает клетку</b>, а линейки показывают ряд и столбец. Закончил — нажми <b>«Проверить работу»</b>: при 100% совпадения получишь звезду. Три узора — три звезды.</p></div>
+      <div class="g-score" id="sc-art">★ 0/3</div>
+    </div>
+
+    <div class="art-layout">
+      <!-- ЛЕВО: инструменты -->
+      <aside class="art-side">
+        <div class="art-panel">
+          <h4>Узор для повторения</h4>
+          <select id="artTpl" aria-label="Выбор узора"></select>
+          <div class="art-switches">
+            <label class="switch" style="--acc:var(--purple)"><input type="checkbox" id="artGhost" checked><span class="tr"></span>Контур-подсказка</label>
+            <label class="switch" style="--acc:var(--cyan)"><input type="checkbox" id="artGuides" checked><span class="tr"></span>Направляющие 4×4</label>
+            <label class="switch" style="--acc:var(--cyan)"><input type="checkbox" id="artRulers" checked><span class="tr"></span>Линейки рядов и столбцов</label>
+            <label class="switch" style="--acc:var(--amber)"><input type="checkbox" id="artFinger" checked><span class="tr"></span>Палец не закрывает клетку</label>
+          </div>
+        </div>
+
+        <div class="art-panel">
+          <h4>Инструмент</h4>
+          <div class="art-tools" id="artTools">
+            <button class="toolbtn on" type="button" data-mode="brush">🖌 Кисть</button>
+            <button class="toolbtn" type="button" data-mode="erase">🧽 Ластик</button>
+            <button class="toolbtn" type="button" data-mode="fill">🪣 Заливка</button>
+          </div>
+          <h4 class="mt">Палитра · 16 цветов → 4 бита</h4>
+          <div class="art-palette" id="artPalette"></div>
+          <div class="art-actions">
+            <button class="btn small ghost" id="artUndo" type="button">↶ Отменить</button>
+            <button class="btn small ghost" id="artClear" type="button">🧹 Очистить</button>
+          </div>
+        </div>
+
+        <div class="art-panel">
+          <div class="meter-line"><span>Совпадение с образцом</span><b id="artPct">0%</b></div>
+          <div class="meter"><i id="artFill" style="background:var(--purple)"></i></div>
+          <div class="art-actions" style="margin-top:14px">
+            <button class="btn small" id="artCheck" type="button">✓ Проверить работу</button>
+          </div>
+          <div class="art-verdict" id="artVerdict">Закрась клетки по контуру и нажми «Проверить работу».</div>
+          <div class="art-meta">Растр: 16×16 = 256 пикселей<br>Глубина цвета: 4 бита (палитра 16 цветов)<br>I = 256 · 4 = 1024 бит = <b style="color:var(--green)">128 байт</b></div>
+        </div>
+      </aside>
+
+      <!-- ПРАВО: большое поле рисования -->
+      <div class="art-stage">
+        <div class="stage-bar">
+          <span>Узор: <b id="artTplName">Сердечко</b></span>
+          <span id="artBrushInfo"><s style="background:#ff3b5c;color:#ff3b5c"></s><span id="artBrushName">Кисть · Красный</span></span>
+          <span id="artCoord">клетка —</span>
+        </div>
+        <div class="art-board" id="artBoard">
+          <div class="ruler ruler-top" id="rulerTop" aria-hidden="true"></div>
+          <div class="ruler ruler-left" id="rulerLeft" aria-hidden="true"></div>
+          <div class="grid-wrap" id="gridWrap">
+            <div id="artGrid" role="application" aria-label="Поле для рисования 16 на 16 пикселей"></div>
+            <div class="art-guides" id="artGuidesLayer" aria-hidden="true"></div>
+            <div class="art-cursor" id="artCursor" aria-hidden="true">
+              <i class="ch" id="curH"></i><i class="cv" id="curV"></i>
+              <i class="box" id="curBox"></i>
+              <b class="tip" id="curTip"></b>
+            </div>
+          </div>
+        </div>
+        <div class="stage-hint">Веди, не отрывая руки · <kbd>1</kbd>…<kbd>9</kbd>,<kbd>0</kbd> — цвета · <kbd>Ctrl</kbd>+<kbd>Z</kbd> — отмена · на телефоне клетка рисуется чуть выше пальца</div>
+      </div>
+    </div>
+
+    <div class="done-banner" id="artDone">🏆 Все три узора повторены! Настоящий пиксель-художник.</div>
+  </div></div>
+</section>
+
+<!-- ================= ITOG ================= -->
+<section class="mod-sec" id="itog" data-spy="itog" style="--acc:var(--amber);padding-bottom:20px">
+  <div class="wrap">
+    <span class="kicker rv">Финиш · Отчёт</span>
+    <h2 class="rv">Твой <span class="hue">пиксель-отчёт</span></h2>
+    <p class="lede rv">Звёзды всех шести испытаний складываются в оценку. Недоволен результатом? Любое испытание можно пройти заново — звёзды пересчитаются.</p>
+    <div class="itog-grid rv">
+      <div>
+        <div class="dial">
+          <svg width="200" height="200" viewBox="0 0 200 200">
+            <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#2bff88"/><stop offset="1" stop-color="#ffd60a"/>
+            </linearGradient></defs>
+            <circle cx="100" cy="100" r="84" fill="none" stroke="#1b2145" stroke-width="14"/>
+            <circle id="ringFg" cx="100" cy="100" r="84" fill="none" stroke="url(#ringGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="527.8" style="transition:stroke-dashoffset .9s cubic-bezier(.22,.9,.24,1);filter:drop-shadow(0 0 8px rgba(43,255,136,.5))"/>
+          </svg>
+          <div class="in"><div><div id="gradeNum">—</div><span>оценка</span></div></div>
+        </div>
+        <div id="gradeLbl">Испытания ждут тебя!</div>
+        <div id="gradeNote">★ <b id="totalBig">0</b> из 30 звёзд · <span id="gradeState">оценка предварительная</span></div>
+      </div>
+      <div class="irows" id="itogRows"></div>
+    </div>
+    <div class="diploma rv">
+      <div class="dip-ico">🎓</div>
+      <div>
+        <h3>Именной диплом</h3>
+        <p>Впиши имя и скачай диплом PNG — с твоими звёздами, оценкой и датой. Отличный повод показать урок родителям.</p>
+      </div>
+      <div class="dip-controls">
+        <input id="dipName" maxlength="34" placeholder="Твоё имя и фамилия" autocomplete="name">
+        <button class="btn warn" id="dipBtn">⬇ Скачать диплом</button>
+      </div>
+    </div>
+    <div class="reset-line rv">
+      <button class="btn ghost" id="resetAll">↺ Пройти весь урок заново</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="rgbbar"></div>
+  <div class="fin">
+    <div><b>ПиксельЛаб</b> · интерактивный урок информатики · 7 класс<br>Тема: «Формирование изображения на экране монитора»</div>
+    <div>Пиксель · Растр · Разрешение · RGB · Глубина цвета · Видеопамять<br>Сделано с любовью к пикселям ▦</div>
+  </div>
+</footer>
+
+<canvas id="confettiFx"></canvas>
+<div id="toasts" aria-live="polite"></div>
+<noscript><div style="position:fixed;inset:0;background:#05060f;color:#fff;display:grid;place-items:center;z-index:999;padding:30px;text-align:center">Для интерактивного урока нужен включённый JavaScript.</div></noscript>
+
+<script>
+(()=>{'use strict';
+/* ============ helpers ============ */
+const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+const fmt2=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DPR=()=>Math.min(2,window.devicePixelRatio||1);
+const PAL={red:'#ff3b5c',orange:'#ff9f1c',amber:'#ffd60a',green:'#2bff88',cyan:'#22d3ee',blue:'#3b82ff',purple:'#b16dff',magenta:'#ff3bd4',white:'#f2f5ff'};
+const PARR=Object.values(PAL);
+const hexRGB=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const rgba=(h,a)=>{const[r,g,b]=hexRGB(h);return`rgba(${r},${g},${b},${a})`;};
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function popEl(el){if(!el)return;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
+
+/* ============ score ============ */
+const GAMES={
+  color:{name:'Собери цвет',emo:'🎨',max:3,stars:0,done:false,started:false},
+  quiz:{name:'Верный выбор',emo:'❓',max:6,stars:0,done:false,started:false},
+  sort:{name:'Влияет / не влияет',emo:'🗂️',max:8,stars:0,done:false,started:false},
+  rebus:{name:'Ребусы',emo:'🧩',max:4,stars:0,done:false,started:false},
+  match:{name:'Найди пару',emo:'🔗',max:6,stars:0,done:false,started:false},
+  art:{name:'Пиксель-художник',emo:'👾',max:3,stars:0,done:false,started:false}
+};
+const RESETS={};
+let prevTotal=0;const prevStars={};
+function totalStars(){return Object.values(GAMES).reduce((s,g)=>s+g.stars,0);}
+function buildItogRows(){
+  $('#itogRows').innerHTML=Object.entries(GAMES).map(([k,g])=>
+    `<div class="irow"><span>${g.emo} ${g.name}</span><span class="iscore" id="it-s-${k}">★ 0/${g.max}</span><span class="istatus todo" id="it-st-${k}">Не начато</span></div>`).join('');
+}
+function renderScore(){
+  const t=totalStars();
+  $('#starNum').textContent=t;
+  $('#totalBig').textContent=t;
+  if(t>prevTotal)popEl($('#starChip'));
+  prevTotal=t;
+  let allDone=true;
+  for(const[k,g]of Object.entries(GAMES)){
+    if(!g.done)allDone=false;
+    const sc=$('#sc-'+k);
+    if(sc){sc.textContent=`★ ${g.stars}/${g.max}`;if((prevStars[k]||0)<g.stars)popEl(sc);prevStars[k]=g.stars;}
+    const s=$('#it-s-'+k),st=$('#it-st-'+k);
+    if(s)s.textContent=`★ ${g.stars}/${g.max}`;
+    if(st){st.textContent=g.done?'Пройдено ✓':g.started?'В процессе…':'Не начато';st.className='istatus '+(g.done?'ok':g.started?'mid':'todo');}
+  }
+  const C=527.8;$('#ringFg').style.strokeDashoffset=C*(1-t/30);
+  let gr,lbl;
+  if(t>=27){gr='5';lbl='Отлично! Ты мастер пикселей';}
+  else if(t>=21){gr='4';lbl='Хорошо! Ещё чуть-чуть до мастера';}
+  else if(t>=14){gr='3';lbl='Неплохо! Повтори модули и добей звёзды';}
+  else{gr='—';lbl='Испытания ждут тебя!';}
+  $('#gradeNum').textContent=gr;$('#gradeLbl').textContent=lbl;
+  $('#gradeState').textContent=allDone?'все испытания пройдены!':'оценка предварительная';
+}
+function setGame(k,patch){
+  const g=GAMES[k];
+  Object.assign(g,patch);
+  g.stars=clamp(g.stars,0,g.max);
+  renderScore();
+}
+
+/* ============ toasts ============ */
+function toast(msg,type='info'){
+  const box=$('#toasts');
+  while(box.children.length>=4)box.firstChild.remove();
+  const t=document.createElement('div');t.className='toast '+type;
+  const ico={ok:'✔️',bad:'✖️',star:'★',info:'💡'}[type]||'💡';
+  t.innerHTML=`<span>${ico}</span><span>${msg}</span>`;box.appendChild(t);
+  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),380);},2600);
+}
+
+/* ============ audio ============ */
+const S={sound:store.get('pl_sound','1')==='1'};
+let AC=null,master=null;
+function ac(){
+  if(!AC){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return null;
+    AC=new Ctx();master=AC.createGain();master.gain.value=.13;master.connect(AC.destination);}
+  if(AC.state==='suspended')AC.resume();
+  return AC;
+}
+function tone(f,d,type='sine',t0=0,vol=1){
+  if(!S.sound)return;
+  try{const a=ac();if(!a)return;
+    const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;
+    o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05);
+  }catch(e){}
+}
+const SFX={
+  click:()=>tone(700,.06,'square',0,.4),
+  pop:()=>tone(440,.05,'square',0,.35),
+  good:()=>{tone(660,.12,'sine',0,.8);tone(990,.2,'sine',.09,.8);},
+  bad:()=>tone(150,.22,'sawtooth',0,.5),
+  win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.24,'triangle',i*.1,.8));}
+};
+function syncSnd(){
+  $('#sndIcon').textContent=S.sound?'🔊':'🔇';
+  $('#sndBtn').classList.toggle('off',!S.sound);
+  $('#sndBtn').setAttribute('aria-pressed',String(S.sound));
+  $('#sndBtn').setAttribute('aria-label',S.sound?'Выключить звук':'Включить звук');
+}
+$('#sndBtn').addEventListener('click',()=>{S.sound=!S.sound;store.set('pl_sound',S.sound?'1':'0');syncSnd();if(S.sound)SFX.good();});
+document.addEventListener('pointerdown',()=>{if(S.sound)ac();},{once:true});
+syncSnd();
+
+/* ============ confetti ============ */
+const cfx=$('#confettiFx'),cctx=cfx.getContext('2d');
+let confs=[],hadConf=false;
+function sizeConf(){const d=DPR();cfx.width=innerWidth*d;cfx.height=innerHeight*d;cctx.setTransform(d,0,0,d,0,0);}
+sizeConf();
+function burst(x,y,n=90){
+  if(RM)n=Math.min(n,24);
+  for(let i=0;i<n;i++)confs.push({x,y,vx:rnd(-5.5,5.5),vy:rnd(-9.5,-2.5),g:.26,s:rnd(3,7),c:pick(PARR),life:rnd(55,110),rot:rnd(0,6.3),vr:rnd(-.2,.2)});
+}
+function burstAt(el,n){if(!el)return;const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,n);}
+function drawConf(){
+  if(!confs.length){if(hadConf){cctx.clearRect(0,0,innerWidth,innerHeight);hadConf=false;}return;}
+  hadConf=true;cctx.clearRect(0,0,innerWidth,innerHeight);
+  confs=confs.filter(p=>p.life>0&&p.y<innerHeight+30);
+  for(const p of confs){
+    p.life--;p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+    cctx.save();cctx.translate(p.x,p.y);cctx.rotate(p.rot);
+    cctx.globalAlpha=clamp(p.life/40,0,1);cctx.fillStyle=p.c;
+    cctx.fillRect(-p.s/2,-p.s/2,p.s,p.s);cctx.restore();
+  }
+}
+
+/* ============ background pixels ============ */
+const bg=$('#bgfx'),bctx=bg.getContext('2d');
+let bgP=[];
+function sizeBG(){
+  const d=DPR();bg.width=innerWidth*d;bg.height=innerHeight*d;bctx.setTransform(d,0,0,d,0,0);
+  bgP=Array.from({length:innerWidth<700?38:64},()=>({x:rnd(0,innerWidth),y:rnd(0,innerHeight),s:rnd(2,5),vx:rnd(-.14,.14),vy:rnd(-.22,-.05),c:pick(PARR),ph:rnd(0,6.3),sp:rnd(.4,1.2)}));
+}
+sizeBG();
+function drawBG(t){
+  bctx.clearRect(0,0,innerWidth,innerHeight);
+  for(const p of bgP){
+    if(!RM){p.x+=p.vx;p.y+=p.vy;
+      if(p.y<-8)p.y=innerHeight+8;if(p.x<-8)p.x=innerWidth+8;if(p.x>innerWidth+8)p.x=-8;}
+    bctx.globalAlpha=.14+.14*Math.sin(t*.001*p.sp+p.ph);
+    bctx.fillStyle=p.c;bctx.fillRect(p.x,p.y,p.s,p.s);
+  }
+  bctx.globalAlpha=1;
+}
+
+/* ============ source image ============ */
+function makeSource(){
+  const W=128,H=84,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d'),img=x.createImageData(W,H),d=img.data;
+  const lerp=(a,b,t)=>a+(b-a)*t, mix=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+  let seed=7;const sr=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const stars=new Set();for(let i=0;i<42;i++)stars.add(Math.floor(sr()*W)+','+Math.floor(sr()*30));
+  const horizon=56,sunX=88,sunY=44,sunR=11;
+  const r1=x0=>34+10*Math.sin(x0*.09)+6*Math.sin(x0*.23+2);
+  const r2=x0=>44+7*Math.sin(x0*.13+1.5)+4*Math.sin(x0*.31);
+  for(let y=0;y<H;y++)for(let x0=0;x0<W;x0++){
+    let col;
+    if(y<horizon){
+      const t=y/horizon;
+      col=t<.55?mix([8,10,40],[64,26,94],t/.55):mix([64,26,94],[255,106,61],(t-.55)/.45);
+      const dd=Math.hypot(x0-sunX,y-sunY);
+      if(dd<sunR)col=mix([255,214,90],[255,246,190],1-dd/sunR);
+      else if(dd<sunR+9)col=mix(col,[255,150,70],(1-(dd-sunR)/9)*.55);
+      if(y<30&&stars.has(x0+','+y))col=[235,240,255];
+      if(y>=r2(x0))col=[26,16,64];else if(y>=r1(x0))col=[44,24,92];
+    }else{
+      const t=(y-horizon)/(H-horizon);
+      col=mix([16,32,74],[6,10,30],t);
+      if(Math.abs(x0-sunX)<7+(y-horizon)*.35&&y%3!==0)col=mix(col,[255,140,60],.5*(1-t));
+    }
+    const i=(y*W+x0)*4;d[i]=col[0];d[i+1]=col[1];d[i+2]=col[2];d[i+3]=255;
+  }
+  x.putImageData(img,0,0);
+  return{canvas:c,data:d,W,H};
+}
+const SRC=makeSource();
+
+/* ============ hero magnifier ============ */
+const hc=$('#heroCanvas'),hctx=hc.getContext('2d');
+const hero={W:0,H:0,R:100,lx:0,ly:0,interacted:false,needs:true};
+function sizeHero(){
+  const d=DPR(),w=hc.clientWidth||600,h=w*84/128;
+  hc.width=Math.round(w*d);hc.height=Math.round(h*d);hctx.setTransform(d,0,0,d,0,0);
+  hero.W=w;hero.H=h;hero.R=clamp(w*.16,62,120);
+  if(!hero.lx){hero.lx=w*.5;hero.ly=h*.5;}
+  hero.lx=clamp(hero.lx,hero.R*.4,w-hero.R*.4);hero.ly=clamp(hero.ly,hero.R*.4,h-hero.R*.4);
+  hero.needs=true;
+}
+function heroDraw(){
+  const{W,H,R,lx,ly}=hero,ctx=hctx,base=W/128,Z=9,cz=base*Z;
+  ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(SRC.canvas,0,0,W,H);
+  const scx=lx/base,scy=ly/base;
+  ctx.save();ctx.beginPath();ctx.arc(lx,ly,R,0,7);ctx.clip();
+  ctx.fillStyle='#04050d';ctx.fillRect(lx-R,ly-R,2*R,2*R);
+  const i0=Math.floor(scx-R/cz),i1=Math.ceil(scx+R/cz),j0=Math.floor(scy-R/cz),j1=Math.ceil(scy+R/cz);
+  const bw=(cz-4)/3;
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+    if(i<0||i>=128||j<0||j>=84)continue;
+    const px=lx+(i-scx)*cz,py=ly+(j-scy)*cz,idx=(j*128+i)*4;
+    const r=SRC.data[idx],g=SRC.data[idx+1],b=SRC.data[idx+2];
+    ctx.fillStyle=`rgb(${r},0,0)`;ctx.fillRect(px+2,py+2,bw-1.5,cz-4);
+    ctx.fillStyle=`rgb(0,${g},0)`;ctx.fillRect(px+2+bw,py+2,bw-1.5,cz-4);
+    ctx.fillStyle=`rgb(0,0,${b})`;ctx.fillRect(px+2+2*bw,py+2,bw-1.5,cz-4);
+    ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,cz-1,cz-1);
+  }
+  ctx.restore();
+  const gr=ctx.createLinearGradient(lx-R,ly-R,lx+R,ly+R);
+  gr.addColorStop(0,PAL.red);gr.addColorStop(.5,PAL.green);gr.addColorStop(1,PAL.blue);
+  ctx.lineWidth=3;ctx.strokeStyle=gr;ctx.shadowColor='rgba(90,130,255,.85)';ctx.shadowBlur=18;
+  ctx.beginPath();ctx.arc(lx,ly,R,0,7);ctx.stroke();ctx.shadowBlur=0;
+  const bx=clamp(lx+R*.5,8,W-56),by=clamp(ly-R-14,8,H-30);
+  ctx.fillStyle='rgba(5,7,18,.85)';
+  if(ctx.roundRect){ctx.beginPath();ctx.roundRect(bx,by,48,24,8);ctx.fill();}else ctx.fillRect(bx,by,48,24);
+  ctx.strokeStyle='rgba(120,140,255,.5)';ctx.lineWidth=1;
+  if(ctx.roundRect){ctx.beginPath();ctx.roundRect(bx,by,48,24,8);ctx.stroke();}else ctx.strokeRect(bx,by,48,24);
+  ctx.fillStyle='#eef1ff';ctx.font='700 13px "JetBrains Mono",monospace';ctx.fillText('×9',bx+13,by+17);
+}
+function heroTick(t){
+  if(!hero.interacted&&!RM){
+    hero.lx=hero.W*(.5+.27*Math.sin(t*.00035));
+    hero.ly=hero.H*(.5+.22*Math.sin(t*.00052+1.3));
+    hero.needs=true;
+  }
+  if(hero.needs){heroDraw();hero.needs=false;}
+}
+function heroPoint(e){
+  const r=hc.getBoundingClientRect();
+  hero.lx=clamp(e.clientX-r.left,hero.R*.35,hero.W-hero.R*.35);
+  hero.ly=clamp(e.clientY-r.top,hero.R*.35,hero.H-hero.R*.35);
+  hero.interacted=true;hero.needs=true;$('#heroHint').classList.add('off');
+}
+hc.addEventListener('pointermove',heroPoint);
+hc.addEventListener('pointerdown',heroPoint);
+
+/* ============ module 1 ============ */
+const pc=$('#pixCanvas'),pctx=pc.getContext('2d');
+const ptmp=document.createElement('canvas'),ptctx=ptmp.getContext('2d');
+let pixW=0,pixH=0;
+function sizePix(){const d=DPR(),w=pc.clientWidth||500,h=w*84/128;pc.width=Math.round(w*d);pc.height=Math.round(h*d);pctx.setTransform(d,0,0,d,0,0);pixW=w;pixH=h;pixRender();}
+function pixRender(){
+  if(!pixW)return;
+  const p=+$('#pixSize').value,w=Math.max(1,Math.round(128/p)),h=Math.max(1,Math.round(84/p));
+  ptmp.width=w;ptmp.height=h;ptctx.imageSmoothingEnabled=true;ptctx.drawImage(SRC.canvas,0,0,w,h);
+  pctx.imageSmoothingEnabled=false;pctx.clearRect(0,0,pixW,pixH);pctx.drawImage(ptmp,0,0,pixW,pixH);
+  if($('#pixGrid').checked){
+    pctx.strokeStyle='rgba(5,7,18,.55)';pctx.lineWidth=1;pctx.beginPath();
+    for(let i=1;i<w;i++){const x=i*pixW/w;pctx.moveTo(x,0);pctx.lineTo(x,pixH);}
+    for(let j=1;j<h;j++){const y=j*pixH/h;pctx.moveTo(0,y);pctx.lineTo(pixW,y);}
+    pctx.stroke();
+  }
+  $('#pixSizeV').textContent='×'+p;
+  $('#pixOut').textContent=`Сетка ${w}×${h} · ${fmt(w*h)} пикселей`;
+  $('#pixCap').textContent=p===1?'Исходная чёткость: пиксели крошечные, глаз их не различает.'
+    :p<6?'Появилась лёгкая «мозаичность» — пиксели стали заметны.'
+    :p<12?'Картинка рассыпается на квадратики. Каждый квадратик — один пиксель одного цвета!'
+    :'Осталась горстка гигантских пикселей. Так выглядит растр изнутри!';
+}
+$('#pixSize').addEventListener('input',pixRender);
+$('#pixGrid').addEventListener('change',()=>{SFX.click();pixRender();});
+
+/* ============ module 2 ============ */
+function resRender(){
+  const w=+$('#resW').value,h=+$('#resH').value,K=w*h;
+  $('#resWv').textContent=w+' px';$('#resHv').textContent=h+' px';
+  $('#resRect').style.width=(w/3840*100)+'%';$('#resRect').style.height=(h/2160*100)+'%';
+  $('#resDims').textContent=`${w} × ${h}`;$('#resCount').textContent=fmt(K);
+  $('#resVga').textContent=`Это ≈ ${fmt2(K/307200)} экрана VGA (640×480)`;
+  $$('.preset').forEach(b=>b.classList.toggle('on',+b.dataset.w===w&&+b.dataset.h===h));
+}
+$('#resW').addEventListener('input',resRender);
+$('#resH').addEventListener('input',resRender);
+$$('.preset').forEach(b=>b.addEventListener('click',()=>{SFX.click();$('#resW').value=b.dataset.w;$('#resH').value=b.dataset.h;resRender();}));
+
+/* ============ module 3 ============ */
+function rgbRender(){
+  const r=+$('#rR').value,g=+$('#rG').value,b=+$('#rB').value;
+  $('#vR').textContent=r;$('#vG').textContent=g;$('#vB').textContent=b;
+  const hex='#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+  const lamp=$('#lamp');lamp.style.background=`rgb(${r},${g},${b})`;
+  lamp.style.boxShadow=`0 0 55px rgba(${r},${g},${b},.55), inset 0 0 24px rgba(255,255,255,.08)`;
+  $('#lampHex').textContent=hex;
+  $('#subR').style.height=(r/255*100)+'%';$('#subG').style.height=(g/255*100)+'%';$('#subB').style.height=(b/255*100)+'%';
+  $('#subR').style.opacity=.18+.82*r/255;$('#subG').style.opacity=.18+.82*g/255;$('#subB').style.opacity=.18+.82*b/255;
+  let name='свой оттенок';
+  if(r===255&&g===255&&b===255)name='белый: все огоньки на полную!';
+  else if(r===0&&g===0&&b===0)name='чёрный: все огоньки погашены';
+  else if(r===g&&g===b)name='серый: все огоньки одинаково';
+  else if(r>200&&g>180&&b<80)name='жёлтый: работают R и G';
+  else if(g>170&&b>190&&r<90)name='голубой: работают G и B';
+  else if(r>200&&b>170&&g<110)name='пурпурный: работают R и B';
+  $('#lampRgb').textContent=`rgb(${r}, ${g}, ${b}) — ${name}`;
+}
+['rR','rG','rB'].forEach(id=>$('#'+id).addEventListener('input',rgbRender));
+$$('#rgbPresets .swatch').forEach(b=>b.addEventListener('click',()=>{
+  SFX.pop();$('#rR').value=b.dataset.r;$('#rG').value=b.dataset.g;$('#rB').value=b.dataset.b;rgbRender();
+}));
+
+/* ============ module 4 ============ */
+const palC=$('#palCanvas'),palCtx=palC.getContext('2d');
+let depth=8;
+const EGA=['#000000','#0000aa','#00aa00','#00aaaa','#aa0000','#aa00aa','#aa5500','#aaaaaa','#555555','#5555ff','#55ff55','#55ffff','#ff5555','#ff55ff','#ffff55','#ffffff'];
+function palColors(i){
+  if(i===1)return['#000000','#ffffff'];
+  if(i===2)return['#000000','#55ffff','#ff55ff','#ffffff'];
+  if(i===4)return EGA;
+  if(i===8){const a=[];for(let r=0;r<6;r++)for(let g=0;g<6;g++)for(let b=0;b<6;b++)a.push(`rgb(${r*51},${g*51},${b*51})`);
+    for(let k=0;k<40;k++){const v=Math.round(k*255/39);a.push(`rgb(${v},${v},${v})`);}return a;}
+  const a=[];for(let k=0;k<256;k++)a.push(`hsl(${k/256*360},90%,${45+15*Math.sin(k/256*6.3)}%)`);return a;
+}
+function sizePal(){const d=DPR(),w=palC.clientWidth||500;palC.width=Math.round(w*d);palC.height=64*d;palCtx.setTransform(d,0,0,d,0,0);memRender();}
+function memRender(){
+  const w=palC.clientWidth||500,cols=palColors(depth),n=cols.length,bw=w/n;
+  palCtx.clearRect(0,0,w,64);
+  cols.forEach((c,i)=>{palCtx.fillStyle=c;palCtx.fillRect(i*bw,0,bw+1,64);});
+  const N=Math.pow(2,depth);
+  $('#depthN').innerHTML=`N = 2<sup>${depth}</sup> = ${fmt(N)} цветов`;
+  $('#palCap').textContent=depth===1?'1 бит — всего два цвета: чёрный и белый. Первые мониторы так и жили.'
+    :depth===2?'2 бита — 4 цвета. Хватит на очень скромную картинку.'
+    :depth===4?'4 бита — 16 цветов, классическая палитра EGA.'
+    :depth===8?'Палитра из 256 цветов — классика старых игр и GIF-картинок.'
+    :depth===16?'16 бит — 65 536 цветов («High Color»). Показаны 256 оттенков из них.'
+    :'24 бита — 16 777 216 цветов («True Color»). Показаны лишь 256 оттенков!';
+  const[ww,hh]=$('#calcRes').value.split('x').map(Number);
+  const bits=ww*hh*depth,bytes=bits/8,kb=bytes/1024,mb=kb/1024;
+  $('#chain').innerHTML=
+    `<span class="cchip">I = ${fmt(ww)} · ${fmt(hh)} · ${depth}</span><span class="carrow">→</span>`+
+    `<span class="cchip">${fmt(bits)} бит</span><span class="carrow">→</span>`+
+    `<span class="cchip">${fmt(bytes)} байт</span><span class="carrow">→</span>`+
+    `<span class="cchip">${fmt2(kb)} КБ</span><span class="carrow">→</span>`+
+    `<span class="cchip res">${mb>=1?'≈ '+fmt2(mb)+' МБ':fmt2(kb)+' КБ'}</span>`;
+  $$('#depthChips .chipbtn').forEach(b=>b.classList.toggle('on',+b.dataset.i===depth));
+}
+$$('#depthChips .chipbtn').forEach(b=>b.addEventListener('click',()=>{SFX.click();depth=+b.dataset.i;memRender();}));
+$('#calcRes').addEventListener('change',()=>{SFX.click();memRender();});
+
+/* ============ GAME 1 ============ */
+const CG_POOL=[
+  {n:'Апельсин',r:255,g:140,b:0},{n:'Бирюза',r:0,g:200,b:190},{n:'Лаванда',r:180,g:130,b:255},
+  {n:'Лайм',r:170,g:255,b:40},{n:'Коралл',r:255,g:110,b:110},{n:'Индиго',r:70,g:60,b:220},
+  {n:'Мята',r:120,g:255,b:180},{n:'Фламинго',r:255,g:90,b:180}
+];
+const cg={targets:[],round:0,attempts:0,busy:false};
+function cgMatch(){
+  const t=cg.targets[cg.round];if(!t)return 0;
+  const r=+$('#cgR').value,g=+$('#cgG').value,b=+$('#cgB').value;
+  const dist=Math.hypot(t.r-r,t.g-g,t.b-b);
+  return Math.round((1-dist/Math.hypot(255,255,255))*100);
+}
+function cgRender(){
+  const r=+$('#cgR').value,g=+$('#cgG').value,b=+$('#cgB').value;
+  $('#cgRv').textContent=r;$('#cgGv').textContent=g;$('#cgBv').textContent=b;
+  $('#cgMySwatch').style.background=`rgb(${r},${g},${b})`;
+  $('#cgMySwatch').style.boxShadow=`0 0 34px rgba(${r},${g},${b},.5)`;
+  $('#cgMyHex').textContent='#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+  const m=cgMatch();$('#cgMeterPct').textContent=m+'%';
+  const f=$('#cgMeterFill');f.style.width=m+'%';
+  f.style.background=m>=90?'var(--green)':m>=65?'var(--amber)':'var(--bad)';
+  $$('#cgDots i').forEach((d,i)=>{d.className=GAMES.color.done?'ok':i<cg.round?'ok':i===cg.round?'cur':'';});
+}
+function cgLoadRound(){
+  const t=cg.targets[cg.round];if(!t)return;
+  $('#cgTargetName').textContent=`Раунд ${cg.round+1}: цвет «${t.n}»`;
+  $('#cgTargetSwatch').style.background=`rgb(${t.r},${t.g},${t.b})`;
+  $('#cgTargetSwatch').style.boxShadow=`0 0 34px rgba(${t.r},${t.g},${t.b},.5)`;
+  $('#cgTargetHex').textContent='#? ? ?';
+  ['cgR','cgG','cgB'].forEach(id=>$('#'+id).value=128);
+  cg.attempts=0;$('#cgHint').textContent='';cgRender();
+}
+function cgHintText(){
+  const t=cg.targets[cg.round],cur=[+$('#cgR').value,+$('#cgG').value,+$('#cgB').value],tv=[t.r,t.g,t.b];
+  const names=['красного 🔴','зелёного 🟢','синего 🔵'];
+  if(cg.attempts<3){
+    let bi=0;for(let i=1;i<3;i++)if(Math.abs(tv[i]-cur[i])>Math.abs(tv[bi]-cur[bi]))bi=i;
+    return`Похоже! ${tv[bi]>cur[bi]?'Добавь':'Убавь'} ${names[bi]}.`;
+  }
+  const parts=tv.map((v,i)=>{const d=v-cur[i];return Math.abs(d)<25?'RGB'[i]+' ≈':'RGB'[i]+(d>0?' ↑':' ↓');});
+  return'Подсказка: '+parts.join(' · ');
+}
+function cgCheck(){
+  if(cg.busy||GAMES.color.done)return;
+  setGame('color',{started:true});
+  const m=cgMatch();
+  if(m>=90){
+    cg.busy=true;SFX.good();burstAt($('#cgMySwatch'),40);
+    const stars=cg.round+1;
+    setGame('color',{stars,done:stars===3});
+    toast(`Совпадение ${m}% — зачёт! +1 ★ (${stars}/3)`,'star');
+    cgRender();
+    if(stars===3){
+      $('#cgDone').classList.add('show');SFX.win();burstAt($('#g-color .game-card'),120);cg.busy=false;
+    }else{
+      setTimeout(()=>{cg.round++;cgLoadRound();cg.busy=false;toast(`Раунд ${cg.round+1}! Новый цвет ждать не будет.`,'info');},900);
+    }
+  }else{
+    cg.attempts++;SFX.bad();
+    $('#cgHint').textContent=cgHintText();
+    $('#cgMySwatch').classList.add('shake');setTimeout(()=>$('#cgMySwatch').classList.remove('shake'),500);
+  }
+}
+function resetColor(){
+  cg.targets=shuffle(CG_POOL).slice(0,3);cg.round=0;cg.busy=false;
+  $('#cgDone').classList.remove('show');
+  setGame('color',{stars:0,done:false,started:false});
+  cgLoadRound();
+}
+['cgR','cgG','cgB'].forEach(id=>$('#'+id).addEventListener('input',()=>{if(!GAMES.color.started)setGame('color',{started:true});cgRender();}));
+$('#cgCheck').addEventListener('click',cgCheck);
+$('#cgAgain').addEventListener('click',()=>{SFX.click();resetColor();toast('Новые три цвета готовы!','info');});
+$('#cgDoneAgain').addEventListener('click',()=>{SFX.click();resetColor();toast('Новые три цвета готовы!','info');});
+RESETS.color=resetColor;
+
+/* ============ GAME 2 ============ */
+const QUIZ=[
+  {q:'Как называется самая маленькая точка изображения на экране?',
+   o:[['Пиксель',1],['Байт',0],['Курсор',0],['Растр',0]],
+   e:'Пиксель (picture element) — крошечный квадратик. Из таких квадратиков собрана вся картинка на экране.'},
+  {q:'Какие три «огонька» смешивает монитор в модели RGB?',
+   o:[['Красный, зелёный, синий',1],['Красный, жёлтый, синий',0],['Белый, чёрный, серый',0],['Оранжевый, фиолетовый, зелёный',0]],
+   e:'RGB = Red, Green, Blue. Меняя яркость трёх огоньков от 0 до 255, монитор получает любой цвет.'},
+  {q:'Экран имеет разрешение 1280×720. Сколько на нём пикселей?',
+   o:[['921 600',1],['2 000',0],['1 280',0],['640 000',0]],
+   e:'1280 · 720 = 921 600. Число пикселей = ширина × высота разрешения.'},
+  {q:'Глубина цвета — 8 бит. Сколько цветов может показать пиксель?',
+   o:[['256',1],['8',0],['16',0],['64',0]],
+   e:'N = 2ⁱ = 2⁸ = 256 цветов. Каждый бит удваивает палитру!'},
+  {q:'Красный и зелёный огоньки горят на полную, синий выключен. Какой цвет увидим?',
+   o:[['Жёлтый',1],['Фиолетовый',0],['Белый',0],['Голубой',0]],
+   e:'R + G = жёлтый. А если включить все три огонька на полную — получится белый.'},
+  {q:'Что НЕ влияет на объём видеопамяти для одного кадра?',
+   o:[['Диагональ монитора',1],['Разрешение экрана',0],['Глубина цвета',0],['Количество пикселей',0]],
+   e:'Информационный объём считаем по формуле I = Ш · В · i. Диагональ в сантиметрах в формулу не входит.'}
+];
+const qz={run:[],i:0,correct:0,answered:false,results:[]};
+function qzDots(){
+  $('#qzDots').innerHTML=qz.run.map((_,i)=>{
+    const r=qz.results[i];
+    return`<i class="${r===1?'ok':r===0?'no':i===qz.i?'cur':''}"></i>`;
+  }).join('');
+}
+function qzRender(){
+  qzDots();
+  const body=$('#qzBody');
+  if(qz.i>=qz.run.length){
+    $('#qzCount').textContent='Готово!';
+    const c=qz.correct,msg=c===6?'Идеально! Ни одной ошибки.':c>=4?'Отличный результат! Пара нюансов — и будет идеально.':'Неплохое начало! Загляни в модули урока и попробуй ещё раз.';
+    body.innerHTML=`<div class="qz-final"><div class="big">${c} / 6</div><p>${msg}</p><button class="btn small" id="qzAgain" type="button">↺ Пройти ещё раз</button></div>`;
+    $('#qzAgain').addEventListener('click',()=>{SFX.click();resetQuiz();});
+    setGame('quiz',{done:true});
+    if(c>=5){SFX.win();burstAt($('#g-quiz .game-card'),110);}
+    return;
+  }
+  const q=qz.run[qz.i];
+  $('#qzCount').textContent=`Вопрос ${qz.i+1} / ${qz.run.length}`;
+  body.innerHTML=`<div class="qz-q">${q.q}</div><div class="qz-opts">${
+    q.o.map((o,i)=>`<button class="qz-opt" type="button" data-i="${i}"><span class="let">${'АБВГ'[i]}</span><span>${o[0]}</span></button>`).join('')
+  }</div><div class="qz-expl" id="qzExpl"></div><button class="btn small qz-next" type="button" id="qzNext">${qz.i===qz.run.length-1?'К результатам →':'Дальше →'}</button>`;
+  $$('.qz-opt',body).forEach(btn=>btn.addEventListener('click',()=>{
+    if(qz.answered)return;qz.answered=true;
+    const i=+btn.dataset.i,ok=q.o[i][1]===1;
+    qz.results[qz.i]=ok?1:0;
+    $$('.qz-opt',body).forEach(b=>{b.disabled=true;if(q.o[+b.dataset.i][1]===1)b.classList.add('correct');});
+    if(!ok)btn.classList.add('wrong');
+    if(ok){qz.correct++;SFX.good();toast(`Верно! +1 ★ (${qz.correct}/6)`,'star');}else SFX.bad();
+    setGame('quiz',{stars:qz.correct,started:true});
+    const ex=$('#qzExpl');ex.className='qz-expl show '+(ok?'good':'bad');
+    ex.innerHTML=(ok?'✔️ ':'✖️ ')+q.e;
+    $('#qzNext').classList.add('show');qzDots();
+  }));
+  $('#qzNext').addEventListener('click',()=>{SFX.click();qz.i++;qz.answered=false;qzRender();});
+}
+function resetQuiz(){
+  qz.run=shuffle(QUIZ).map(q=>({q:q.q,e:q.e,o:shuffle(q.o)}));
+  qz.i=0;qz.correct=0;qz.answered=false;qz.results=[];
+  setGame('quiz',{stars:0,done:false,started:false});
+  qzRender();
+}
+RESETS.quiz=resetQuiz;
+
+/* ============ GAME 3 ============ */
+const SORT_ITEMS=[
+  {t:'Разрешение экрана',ok:1},{t:'Глубина цвета',ok:1},{t:'Количество цветов палитры',ok:1},{t:'Ширина картинки в пикселях',ok:1},
+  {t:'Яркость экрана',ok:0},{t:'Диагональ монитора',ok:0},{t:'Частота обновления, Гц',ok:0},{t:'Цвет корпуса монитора',ok:0}
+];
+const sortSt={placed:0,firstTry:0,selected:null};
+const zoneYes=$('#zoneYes'),zoneNo=$('#zoneNo');
+function zonesAwait(){const on=!!sortSt.selected;zoneYes.classList.toggle('awaiting',on);zoneNo.classList.toggle('awaiting',on);}
+function toggleSelect(chip){
+  if(chip.dataset.locked)return;
+  if(sortSt.selected===chip){chip.classList.remove('selected');sortSt.selected=null;}
+  else{if(sortSt.selected)sortSt.selected.classList.remove('selected');sortSt.selected=chip;chip.classList.add('selected');SFX.pop();}
+  zonesAwait();
+}
+function zoneAt(x,y){
+  for(const z of[zoneYes,zoneNo]){const r=z.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return z;}
+  return null;
+}
+function sortAttempt(chip,zone){
+  if(chip.dataset.locked)return;
+  const belongsYes=chip.dataset.ok==='1',isYes=zone===zoneYes,correct=belongsYes===isYes;
+  chip.classList.remove('selected');if(sortSt.selected===chip)sortSt.selected=null;zonesAwait();
+  if(correct){
+    chip.dataset.locked='1';chip.classList.add('placed');
+    (isYes?$('#listYes'):$('#listNo')).appendChild(chip);
+    if(chip.dataset.first!=='0'){sortSt.firstTry++;toast(`С первой попытки! +1 ★ (${sortSt.firstTry}/8)`,'star');}
+    chip.dataset.first='0';
+    sortSt.placed++;SFX.good();
+    $('#cntYes').textContent=$('#listYes').children.length+'/4';
+    $('#cntNo').textContent=$('#listNo').children.length+'/4';
+    const done=sortSt.placed===SORT_ITEMS.length;
+    setGame('sort',{stars:sortSt.firstTry,started:true,done});
+    if(done){$('#sortDone').classList.add('show');SFX.win();burstAt($('#g-sort .game-card'),120);}
+  }else{
+    chip.dataset.first='0';SFX.bad();
+    chip.classList.add('shake');setTimeout(()=>chip.classList.remove('shake'),500);
+    setGame('sort',{started:true});
+    toast('Мимо! Вспомни формулу I = Ш · В · i — входит ли это в неё?','bad');
+  }
+}
+function bindChip(chip){
+  chip.addEventListener('pointerdown',e=>{
+    if(chip.dataset.locked)return;
+    e.preventDefault();
+    const sx=e.clientX,sy=e.clientY,rect=chip.getBoundingClientRect(),ox=sx-rect.left,oy=sy-rect.top;
+    let ghost=null,moved=false;
+    try{chip.setPointerCapture(e.pointerId);}catch(err){}
+    const move=ev=>{
+      if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){
+        moved=true;ghost=chip.cloneNode(true);ghost.classList.add('ghost');ghost.classList.remove('selected');
+        ghost.style.width=rect.width+'px';document.body.appendChild(ghost);chip.classList.add('dragging');
+      }
+      if(ghost){
+        ghost.style.left=(ev.clientX-ox)+'px';ghost.style.top=(ev.clientY-oy)+'px';
+        const z=zoneAt(ev.clientX,ev.clientY);
+        zoneYes.classList.toggle('hover',z===zoneYes);zoneNo.classList.toggle('hover',z===zoneNo);
+      }
+    };
+    const up=ev=>{
+      chip.removeEventListener('pointermove',move);chip.removeEventListener('pointerup',up);chip.removeEventListener('pointercancel',up);
+      zoneYes.classList.remove('hover');zoneNo.classList.remove('hover');
+      if(ghost){ghost.remove();chip.classList.remove('dragging');const z=zoneAt(ev.clientX,ev.clientY);if(z)sortAttempt(chip,z);}
+      else toggleSelect(chip);
+    };
+    chip.addEventListener('pointermove',move);chip.addEventListener('pointerup',up);chip.addEventListener('pointercancel',up);
+  });
+  chip.addEventListener('click',e=>{if(e.detail===0&&!chip.dataset.locked)toggleSelect(chip);});
+}
+function resetSort(){
+  sortSt.placed=0;sortSt.firstTry=0;sortSt.selected=null;
+  $('#listYes').innerHTML='';$('#listNo').innerHTML='';
+  $('#cntYes').textContent='0/4';$('#cntNo').textContent='0/4';
+  $('#sortDone').classList.remove('show');zonesAwait();
+  const tray=$('#sortTray');tray.innerHTML='';
+  shuffle(SORT_ITEMS).forEach(it=>{
+    const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=it.t;
+    b.dataset.ok=it.ok;b.dataset.first='1';tray.appendChild(b);bindChip(b);
+  });
+  setGame('sort',{stars:0,done:false,started:false});
+}
+[zoneYes,zoneNo].forEach(z=>{
+  z.addEventListener('click',()=>{if(sortSt.selected)sortAttempt(sortSt.selected,z);});
+  z.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&sortSt.selected){e.preventDefault();sortAttempt(sortSt.selected,z);}});
+});
+$('#sortReset').addEventListener('click',()=>{SFX.click();resetSort();toast('Карточки перемешаны и возвращены.','info');});
+RESETS.sort=resetSort;
+
+/* ============ GAME 4 ============ */
+const REBUSES=[
+  {a:'ПИКСЕЛЬ',tiles:[{pic:'⛰️'},{pic:'🐟',cut:2}],hint:'⛰️ — пик (вершина горы). 🐟 — сельдь: запятые убирают «дь» → сель. ПИК + СЕЛЬ.',def:'Самая маленькая точка изображения на экране.'},
+  {a:'ЭКРАН',tiles:[{let:'Э'},{pic:'🚰'}],hint:'🚰 — кран. Буква Э + КРАН = ЭКРАН.',def:'Поверхность, на которой монитор показывает изображение.'},
+  {a:'МОНИТОР',tiles:[{let:'МО'},{pic:'🧵',cut:2},{let:'ОР'}],hint:'🧵 — нитка: запятые убирают «ка» → нит. МО + НИТ + ОР.',def:'Устройство вывода изображения на экран.'},
+  {a:'РАСТР',tiles:[{let:'Р'},{pic:'🌼',cut:1}],hint:'🌼 — астра: запятая убирает «а» → астр. Р + АСТР.',def:'Сетка пикселей, из которой состоит картинка.'}
+];
+const rebusSt={solved:new Set()};
+const norm=s=>s.trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,'');
+function buildRebuses(){
+  rebusSt.solved.clear();$('#rebusDone').classList.remove('show');
+  const grid=$('#rebusGrid');grid.innerHTML='';
+  REBUSES.forEach((r,idx)=>{
+    const card=document.createElement('div');card.className='rebus-card';
+    const tiles=r.tiles.map((t,i)=>{
+      const plus=i>0?'<span class="rb-plus">+</span>':'';
+      if(t.let)return plus+`<span class="tile letter">${t.let}</span>`;
+      const commas=t.cut?`<span class="commas">${'’'.repeat(t.cut)}</span>`:'';
+      return plus+`<span class="tile">${t.pic}${commas}</span>`;
+    }).join('');
+    card.innerHTML=`
+      <div class="rb-num">РЕБУС ${idx+1} · ${r.a.length} БУКВ</div>
+      <div class="rb-body">
+        <div class="rb-tiles">${tiles}</div>
+        <div class="rb-len">Ответ — термин из урока, ${r.a.length} букв</div>
+        <div class="rb-row"><input type="text" maxlength="14" placeholder="Впиши термин…" autocomplete="off" spellcheck="false"><button class="btn small warn rb-check" type="button">Проверить</button></div>
+        <div class="rb-actions"><button class="chipbtn rb-hintbtn" type="button" style="--acc:var(--amber)">🔍 Подсказка</button></div>
+        <div class="rb-hint">${r.hint}</div>
+      </div>
+      <div class="rb-success"><div class="rb-star">🌟</div><div class="rb-term">${r.a}</div><div class="rb-def">${r.def}</div></div>`;
+    const input=$('input',card);
+    const check=()=>{
+      if(card.classList.contains('solved'))return;
+      if(!GAMES.rebus.started)setGame('rebus',{started:true});
+      if(norm(input.value)===norm(r.a)){
+        card.classList.add('solved');rebusSt.solved.add(idx);SFX.good();burstAt(card,40);
+        const done=rebusSt.solved.size===REBUSES.length;
+        setGame('rebus',{stars:rebusSt.solved.size,started:true,done});
+        toast(`«${r.a}» — разгадано! +1 ★ (${rebusSt.solved.size}/4)`,'star');
+        if(done){$('#rebusDone').classList.add('show');SFX.win();burstAt($('#g-rebus .game-card'),120);}
+      }else{
+        SFX.bad();input.classList.add('shake');setTimeout(()=>input.classList.remove('shake'),500);
+        toast('Пока не то… Попробуй ещё или возьми подсказку.','bad');
+      }
+    };
+    $('.rb-check',card).addEventListener('click',check);
+    input.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+    $('.rb-hintbtn',card).addEventListener('click',()=>{SFX.click();$('.rb-hint',card).classList.toggle('show');if(!GAMES.rebus.started)setGame('rebus',{started:true});});
+    grid.appendChild(card);
+  });
+  setGame('rebus',{stars:0,done:false,started:false});
+}
+RESETS.rebus=buildRebuses;
+
+/* ============ GAME 5 ============ */
+const PAIRS=[
+  ['Пиксель','Наименьшая точка изображения на экране'],
+  ['Растр','Изображение, составленное из сетки пикселей'],
+  ['Разрешение','Число пикселей по ширине и высоте экрана'],
+  ['Палитра','Набор всех цветов, которые может показать экран'],
+  ['Глубина цвета','Количество бит памяти на один пиксель'],
+  ['Видеопамять','Память, в которой хранится изображение экрана']
+];
+const LINE_COLORS=[PAL.cyan,PAL.green,PAL.amber,PAL.magenta,PAL.blue,PAL.orange];
+const matchSt={pairs:[],selT:null,selD:null,busy:false};
+const mWrap=$('#matchWrap'),gLines=$('#gLines'),gTmp=$('#gTmp');
+const svgNS='http://www.w3.org/2000/svg';
+function lineBetween(t,d,cls,color){
+  const wr=mWrap.getBoundingClientRect(),tr=t.getBoundingClientRect(),dr=d.getBoundingClientRect();
+  const x1=tr.right-wr.left,y1=tr.top+tr.height/2-wr.top,x2=dr.left-wr.left,y2=dr.top+dr.height/2-wr.top;
+  const p=document.createElementNS(svgNS,'path');
+  p.setAttribute('d',`M ${x1} ${y1} C ${x1+42} ${y1}, ${x2-42} ${y2}, ${x2} ${y2}`);
+  p.setAttribute('pathLength','1');p.setAttribute('class',cls);
+  p.style.stroke=color;p.style.color=color;
+  return p;
+}
+function drawLines(anim=false){
+  gLines.innerHTML='';
+  matchSt.pairs.forEach((k,i)=>{
+    const t=$(`#mTerms .mitem[data-k="${k}"]`),d=$(`#mDefs .mitem[data-k="${k}"]`);
+    if(!t||!d)return;
+    const p=lineBetween(t,d,'mline'+(anim?'':' noanim'),LINE_COLORS[i%LINE_COLORS.length]);
+    gLines.appendChild(p);
+    if(anim){p.getBoundingClientRect();p.style.strokeDashoffset='0';}
+  });
+}
+function matchClearSel(){
+  if(matchSt.selT)matchSt.selT.classList.remove('sel');
+  if(matchSt.selD)matchSt.selD.classList.remove('sel');
+  matchSt.selT=matchSt.selD=null;
+}
+function matchEval(){
+  const t=matchSt.selT,d=matchSt.selD;
+  if(!t||!d)return;
+  if(t.dataset.k===d.dataset.k){
+    t.classList.add('locked');d.classList.add('locked');t.classList.remove('sel');d.classList.remove('sel');
+    matchSt.pairs.push(t.dataset.k);matchSt.selT=matchSt.selD=null;
+    drawLines(true);SFX.good();
+    const done=matchSt.pairs.length===PAIRS.length;
+    setGame('match',{stars:matchSt.pairs.length,started:true,done});
+    $('#mProg').textContent=`Соединено: ${matchSt.pairs.length} / ${PAIRS.length}`;
+    toast(`Пара найдена! +1 ★ (${matchSt.pairs.length}/6)`,'star');
+    if(done){$('#matchDone').classList.add('show');SFX.win();burstAt($('#g-match .game-card'),120);}
+  }else{
+    matchSt.busy=true;SFX.bad();setGame('match',{started:true});
+    t.classList.add('wrong');d.classList.add('wrong');
+    gTmp.innerHTML='';
+    gTmp.appendChild(lineBetween(t,d,'mline bad',PAL.bad));
+    setTimeout(()=>{t.classList.remove('wrong');d.classList.remove('wrong');gTmp.innerHTML='';matchClearSel();matchSt.busy=false;},480);
+  }
+}
+function bindMatch(btn,side){
+  btn.addEventListener('click',()=>{
+    if(btn.classList.contains('locked')||matchSt.busy)return;
+    if(!GAMES.match.started)setGame('match',{started:true});
+    SFX.pop();
+    if(side==='T'){if(matchSt.selT)matchSt.selT.classList.remove('sel');matchSt.selT=btn;}
+    else{if(matchSt.selD)matchSt.selD.classList.remove('sel');matchSt.selD=btn;}
+    btn.classList.add('sel');
+    if(matchSt.selT&&matchSt.selD)matchEval();
+  });
+}
+function resetMatch(){
+  matchSt.pairs=[];matchSt.selT=matchSt.selD=null;matchSt.busy=false;
+  gLines.innerHTML='';gTmp.innerHTML='';
+  $('#matchDone').classList.remove('show');
+  $('#mProg').textContent=`Соединено: 0 / ${PAIRS.length}`;
+  const tc=$('#mTerms'),dc=$('#mDefs');tc.innerHTML='';dc.innerHTML='';
+  PAIRS.forEach((p,k)=>{
+    const b=document.createElement('button');b.type='button';b.className='mitem term';b.dataset.k=k;b.textContent=p[0];
+    tc.appendChild(b);bindMatch(b,'T');
+  });
+  shuffle(PAIRS.map((p,k)=>k)).forEach(k=>{
+    const b=document.createElement('button');b.type='button';b.className='mitem';b.dataset.k=k;b.textContent=PAIRS[k][1];
+    dc.appendChild(b);bindMatch(b,'D');
+  });
+  setGame('match',{stars:0,done:false,started:false});
+}
+$('#matchReset').addEventListener('click',()=>{SFX.click();resetMatch();toast('Определения перемешаны.','info');});
+if('ResizeObserver'in window)new ResizeObserver(()=>drawLines(false)).observe(mWrap);
+RESETS.match=resetMatch;
+
+/* ============ GAME 6: PIXEL ART (большое поле справа) ============ */
+const ART_COLORS={R:'#ff3b5c',O:'#ff9f1c',Y:'#ffd60a',G:'#2bff88',C:'#22d3ee',B:'#3b82ff',V:'#b16dff',P:'#ff9ff5',W:'#f2f5ff',K:'#0b0d1a'};
+const ART_ORDER=['R','O','Y','G','C','B','V','P','W','K'];
+const ART_NAMES={R:'Красный',O:'Оранжевый',Y:'Жёлтый',G:'Зелёный',C:'Голубой',B:'Синий',V:'Фиолетовый',P:'Розовый',W:'Белый',K:'Чёрный'};
+const TPLS={
+  heart:{name:'Сердечко',rows:[
+    "................","................","...RRR....RRR...","..RRRRR..RRRRR..",
+    ".RPRRRRRRRRRRRR.",".RRRRRRRRRRRRRR.",".RRRRRRRRRRRRRR.","..RRRRRRRRRRRR..",
+    "...RRRRRRRRRR...","....RRRRRRRR....",".....RRRRRR.....","......RRRR......",
+    ".......RR.......","................","................","................"]},
+  smile:{name:'Смайлик',rows:[
+    "................",".....YYYYYY.....","...YYYYYYYYYY...","..YYYYYYYYYYYY..",
+    ".YYYYYYYYYYYYYY.",".YYYKKYYYYKKYYY.",".YYYKKYYYYKKYYY.",".YYYYYYYYYYYYYY.",
+    ".YYYYYYYYYYYYYY.",".YKYYYYYYYYYYKY.",".YYKKYYYYYYKKYY.","..YYYKKKKKKYYY..",
+    "..YYYYYYYYYYYY..","...YYYYYYYYYY...",".....YYYYYY.....","................"]},
+  invader:{name:'Пришелец',rows:[
+    "................","................","................","................",
+    "....G.....G.....",".....G...G......","....GGGGGGG.....","...GG.GGG.GG....",
+    "..GGGGGGGGGGG...","..G.GGGGGGG.G...","..G.G.....G.G...",".....GG.GG......",
+    "................","................","................","................"]}
+};
+const art={tpl:'heart',color:1,mode:'brush',grids:{},hist:{},done:new Set(),painting:false,cells:[],visible:false,lastTouch:false};
+for(const k of Object.keys(TPLS)){art.grids[k]=new Uint8Array(256);art.hist[k]=[];}
+const artGrid=$('#artGrid'),gridWrap=$('#gridWrap'),artCursor=$('#artCursor'),artBoard=$('#artBoard');
+const curH=$('#curH'),curV=$('#curV'),curBox=$('#curBox'),curTip=$('#curTip');
+const rulerTop=$('#rulerTop'),rulerLeft=$('#rulerLeft');
+
+function tplIdx(ch){return ch==='.'?0:ART_ORDER.indexOf(ch)+1;}
+function activeColor(){return ART_COLORS[ART_ORDER[art.color-1]];}
+function artCellBg(i){
+  const v=art.grids[art.tpl][i];
+  if(v>0)return ART_COLORS[ART_ORDER[v-1]];
+  if($('#artGhost').checked){
+    const ch=TPLS[art.tpl].rows[Math.floor(i/16)][i%16];
+    if(ch!=='.')return rgba(ART_COLORS[ch],.26);
+  }
+  return'';
+}
+function artRenderCell(i){art.cells[i].style.background=artCellBg(i);}
+function artRenderAll(){for(let i=0;i<256;i++)artRenderCell(i);}
+function artStats(){
+  const g=art.grids[art.tpl],rows=TPLS[art.tpl].rows;let m=0;const miss=[];
+  for(let i=0;i<256;i++){
+    if(g[i]===tplIdx(rows[Math.floor(i/16)][i%16]))m++;else miss.push(i);
+  }
+  return{pct:Math.round(m/256*100),miss};
+}
+function artMeter(){
+  const{pct}=artStats();
+  $('#artPct').textContent=pct+'%';
+  const f=$('#artFill');f.style.width=pct+'%';
+  f.style.background=pct===100?'var(--green)':'var(--purple)';
+  $('#artCheck').classList.toggle('ready',pct===100&&!art.done.has(art.tpl));
+}
+function artVerdict(text,cls){const v=$('#artVerdict');v.textContent=text;v.className='art-verdict'+(cls?' '+cls:'');}
+function artSyncUndo(){$('#artUndo').disabled=art.hist[art.tpl].length===0;}
+function pushHist(){
+  const h=art.hist[art.tpl];
+  h.push(art.grids[art.tpl].slice());
+  if(h.length>40)h.shift();
+  artSyncUndo();
+}
+function artUndo(){
+  const h=art.hist[art.tpl];
+  if(!h.length){SFX.bad();toast('Отменять пока нечего.','info');return;}
+  art.grids[art.tpl]=h.pop();
+  artRenderAll();artMeter();artSyncUndo();SFX.pop();
+  artVerdict('Последнее действие отменено.','');
+}
+function artSyncTools(){
+  $$('#artTools .toolbtn').forEach(b=>b.classList.toggle('on',b.dataset.mode===art.mode));
+  $$('#artPalette .pcol').forEach(b=>b.classList.toggle('on',+b.dataset.color===art.color&&art.mode!=='erase'));
+  const label=art.mode==='erase'?'Ластик':art.mode==='fill'?('Заливка · '+ART_NAMES[ART_ORDER[art.color-1]]):('Кисть · '+ART_NAMES[ART_ORDER[art.color-1]]);
+  $('#artBrushName').textContent=label;
+  const sw=$('#artBrushInfo s'),c=art.mode==='erase'?'#9aa3c7':activeColor();
+  sw.style.background=c;sw.style.color=c;
+}
+function markStarted(){if(!GAMES.art.started)setGame('art',{started:true});}
+function setCell(i,v){
+  if(art.grids[art.tpl][i]===v)return false;
+  art.grids[art.tpl][i]=v;artRenderCell(i);return true;
+}
+function floodFill(start,target){
+  const g=art.grids[art.tpl],from=g[start];
+  if(from===target)return false;
+  const stack=[start];let changed=false;
+  while(stack.length){
+    const i=stack.pop();
+    if(g[i]!==from)continue;
+    g[i]=target;changed=true;
+    const c=i%16,r=(i/16)|0;
+    if(c>0)stack.push(i-1);
+    if(c<15)stack.push(i+1);
+    if(r>0)stack.push(i-16);
+    if(r<15)stack.push(i+16);
+  }
+  if(changed){artRenderAll();artMeter();}
+  return changed;
+}
+function locate(e){
+  const r=artGrid.getBoundingClientRect();
+  if(!r.width)return null;
+  const cs=r.width/16;
+  let y=e.clientY;
+  if(e.pointerType==='touch'&&$('#artFinger').checked)y-=cs*1.5;
+  const col=Math.floor((e.clientX-r.left)/cs),row=Math.floor((y-r.top)/cs);
+  if(col<0||col>15||row<0||row>15)return null;
+  return{i:row*16+col,col,row,cs,x:col*cs,y:row*cs,w:r.width};
+}
+function showCursor(p){
+  artCursor.classList.add('on');
+  curBox.style.width=curBox.style.height=p.cs+'px';
+  curBox.style.transform=`translate(${p.x}px,${p.y}px)`;
+  const c=art.mode==='erase'?'#9aa3c7':activeColor();
+  curBox.style.color=c;
+  curH.style.transform=`translateY(${p.y+p.cs/2}px)`;
+  curV.style.transform=`translateX(${p.x+p.cs/2}px)`;
+  const tipY=p.y>30?p.y-27:p.y+p.cs+5;
+  const tipX=clamp(p.x,0,Math.max(0,p.w-104));
+  curTip.style.transform=`translate(${tipX}px,${tipY}px)`;
+  curTip.innerHTML=`<s style="background:${c}"></s>Р${p.row+1} · С${p.col+1}`;
+  $('#artCoord').textContent=`ряд ${p.row+1} · столбец ${p.col+1}`;
+  $$('i',rulerTop).forEach((el,i)=>el.classList.toggle('hot',i===p.col));
+  $$('i',rulerLeft).forEach((el,i)=>el.classList.toggle('hot',i===p.row));
+}
+function hideCursor(){
+  artCursor.classList.remove('on');
+  $('#artCoord').textContent='клетка —';
+  $$('i',rulerTop).forEach(el=>el.classList.remove('hot'));
+  $$('i',rulerLeft).forEach(el=>el.classList.remove('hot'));
+}
+function applyTool(i,isDown){
+  if(art.mode==='fill'){
+    if(!isDown)return;
+    if(floodFill(i,art.color)){markStarted();SFX.pop();artVerdict('Область залита. Проверь совпадение кнопкой ниже.','');}
+    return;
+  }
+  const v=art.mode==='erase'?0:art.color;
+  if(setCell(i,v)){markStarted();artMeter();}
+}
+gridWrap.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  art.lastTouch=e.pointerType==='touch';
+  pushHist();
+  art.painting=true;
+  try{gridWrap.setPointerCapture(e.pointerId);}catch(err){}
+  const p=locate(e);
+  if(p){showCursor(p);applyTool(p.i,true);}
+});
+gridWrap.addEventListener('pointermove',e=>{
+  const p=locate(e);
+  if(p){showCursor(p);if(art.painting)applyTool(p.i,false);}
+  else hideCursor();
+});
+function endStroke(e){
+  if(!art.painting)return;
+  art.painting=false;
+  if(art.lastTouch)hideCursor();
+}
+gridWrap.addEventListener('pointerup',endStroke);
+gridWrap.addEventListener('pointercancel',endStroke);
+window.addEventListener('pointerup',endStroke);
+gridWrap.addEventListener('pointerleave',()=>{if(!art.painting)hideCursor();});
+gridWrap.addEventListener('contextmenu',e=>e.preventDefault());
+
+function artCheck(){
+  const{pct,miss}=artStats();
+  if(pct===100){
+    if(art.done.has(art.tpl)){SFX.pop();toast('Этот узор уже зачтён ✓ Выбери другой в списке.','info');return;}
+    art.done.add(art.tpl);SFX.win();burstAt(gridWrap,90);
+    const done=art.done.size===3;
+    setGame('art',{stars:art.done.size,started:true,done});
+    artVerdict(`«${TPLS[art.tpl].name}» — 100% совпадение! Звезда твоя ⭐ (${art.done.size}/3)`,'ok');
+    toast(`Узор зачтён! +1 ★ (${art.done.size}/3)`,'star');
+    artSyncSelect();
+    if(done){$('#artDone').classList.add('show');burstAt($('#artCard'),120);}
+    artMeter();
+  }else{
+    SFX.bad();markStarted();
+    artVerdict(`Совпадение ${pct}% · поправь ${miss.length} клеток — они мигают красным. Потом проверь снова.`,'bad');
+    miss.forEach(i=>art.cells[i].classList.add('miss'));
+    setTimeout(()=>art.cells.forEach(c=>c.classList.remove('miss')),1600);
+  }
+}
+function artSyncSelect(){
+  $$('#artTpl option').forEach(o=>{o.textContent=TPLS[o.value].name+(art.done.has(o.value)?' ✓':'');});
+  $('#artTplName').textContent=TPLS[art.tpl].name;
+}
+function buildArt(){
+  artGrid.innerHTML='';art.cells=[];
+  for(let i=0;i<256;i++){const c=document.createElement('div');c.className='acell';artGrid.appendChild(c);art.cells.push(c);}
+  rulerTop.innerHTML=Array.from({length:16},(_,i)=>`<i>${i+1}</i>`).join('');
+  rulerLeft.innerHTML=Array.from({length:16},(_,i)=>`<i>${i+1}</i>`).join('');
+  const pal=$('#artPalette');pal.innerHTML='';
+  ART_ORDER.forEach((k,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='pcol';
+    b.style.background=ART_COLORS[k];b.style.color=ART_COLORS[k];
+    b.title=ART_NAMES[k]+' (клавиша '+((i+1)%10)+')';b.dataset.color=i+1;
+    b.addEventListener('click',()=>{SFX.pop();art.color=i+1;if(art.mode==='erase')art.mode='brush';artSyncTools();});
+    pal.appendChild(b);
+  });
+  const sel=$('#artTpl');sel.innerHTML=Object.entries(TPLS).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join('');
+}
+$$('#artTools .toolbtn').forEach(b=>b.addEventListener('click',()=>{SFX.click();art.mode=b.dataset.mode;artSyncTools();}));
+$('#artTpl').addEventListener('change',()=>{
+  SFX.click();art.tpl=$('#artTpl').value;artRenderAll();artMeter();artSyncUndo();artSyncSelect();hideCursor();
+  artVerdict(art.done.has(art.tpl)?'Этот узор уже зачтён ✓ Можно выбрать другой.':'Закрась клетки по контуру и нажми «Проверить работу».');
+});
+$('#artGhost').addEventListener('change',()=>{SFX.click();artRenderAll();});
+$('#artGuides').addEventListener('change',()=>{SFX.click();$('#artGuidesLayer').classList.toggle('off',!$('#artGuides').checked);});
+$('#artRulers').addEventListener('change',()=>{SFX.click();artBoard.classList.toggle('no-rulers',!$('#artRulers').checked);});
+$('#artFinger').addEventListener('change',()=>{SFX.click();toast($('#artFinger').checked?'На телефоне рисуем чуть выше пальца — клетку видно.':'Смещение выключено: рисуем точно под пальцем.','info');});
+$('#artUndo').addEventListener('click',artUndo);
+$('#artClear').addEventListener('click',()=>{
+  pushHist();SFX.click();
+  art.grids[art.tpl]=new Uint8Array(256);
+  artRenderAll();artMeter();
+  artVerdict('Поле очищено. Закрась клетки по контуру и нажми «Проверить работу».','');
+});
+$('#artCheck').addEventListener('click',artCheck);
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'))return;
+  if(!art.visible)return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();artUndo();return;}
+  if(/^[0-9]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    art.color=e.key==='0'?10:+e.key;
+    if(art.mode==='erase')art.mode='brush';
+    artSyncTools();SFX.pop();
+  }
+});
+if('IntersectionObserver'in window){
+  new IntersectionObserver(es=>es.forEach(en=>{art.visible=en.isIntersecting;}),{threshold:.12}).observe($('#artCard'));
+}else art.visible=true;
+function resetArt(){
+  art.tpl='heart';art.color=1;art.mode='brush';art.done.clear();art.painting=false;
+  for(const k of Object.keys(TPLS)){art.grids[k]=new Uint8Array(256);art.hist[k]=[];}
+  $('#artTpl').value='heart';
+  $('#artGhost').checked=true;$('#artGuides').checked=true;$('#artRulers').checked=true;$('#artFinger').checked=true;
+  $('#artGuidesLayer').classList.remove('off');artBoard.classList.remove('no-rulers');
+  $('#artDone').classList.remove('show');
+  artSyncTools();artSyncSelect();artRenderAll();hideCursor();
+  setGame('art',{stars:0,done:false,started:false});
+  artMeter();artSyncUndo();
+  artVerdict('Закрась клетки по контуру и нажми «Проверить работу».','');
+}
+RESETS.art=resetArt;
+
+/* ============ diploma ============ */
+async function downloadDiploma(){
+  SFX.click();
+  try{await document.fonts.ready;}catch(e){}
+  const W=1200,H=850,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0a0d1f');g.addColorStop(.55,'#131a3d');g.addColorStop(1,'#0d1126');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  const cols=PARR;let ci=0;
+  for(let px=24;px<W-24;px+=30){x.fillStyle=cols[ci++%cols.length];x.fillRect(px,22,14,14);x.fillRect(px,H-36,14,14);}
+  for(let py=52;py<H-52;py+=30){x.fillStyle=cols[ci++%cols.length];x.fillRect(22,py,14,14);x.fillRect(W-36,py,14,14);}
+  x.strokeStyle='#37407c';x.lineWidth=2;x.strokeRect(58,58,W-116,H-116);
+  x.textAlign='center';
+  x.fillStyle='#22d3ee';x.font='700 22px "JetBrains Mono",monospace';
+  x.fillText('ПИКСЕЛЬЛАБ · ИНФОРМАТИКА · 7 КЛАСС',W/2,140);
+  x.font='900 96px Unbounded,sans-serif';
+  x.fillStyle='rgba(255,59,92,.75)';x.fillText('ДИПЛОМ',W/2-5,252);
+  x.fillStyle='rgba(34,211,238,.75)';x.fillText('ДИПЛОМ',W/2+5,252);
+  x.fillStyle='#eef1ff';x.fillText('ДИПЛОМ',W/2,252);
+  x.fillStyle='#9aa3c7';x.font='600 26px Manrope,sans-serif';x.fillText('награждается',W/2,320);
+  const name=($('#dipName').value.trim()||'Юный пиксель-мастер');
+  let fs=54;x.font=`800 ${fs}px Manrope,sans-serif`;
+  while(x.measureText(name).width>W-220&&fs>26){fs-=2;x.font=`800 ${fs}px Manrope,sans-serif`;}
+  x.fillStyle='#ffd60a';x.fillText(name,W/2,395);
+  x.fillStyle='#c3c9e6';x.font='600 24px Manrope,sans-serif';x.fillText('за интерактивный урок',W/2,455);
+  x.fillStyle='#eef1ff';x.font='800 30px Manrope,sans-serif';x.fillText('«Формирование изображения на экране монитора»',W/2,502);
+  const t=totalStars(),gr=t>=27?'5':t>=21?'4':t>=14?'3':'—';
+  x.fillStyle='#2bff88';x.font='700 42px "JetBrains Mono",monospace';
+  x.fillText(`★ ${t} / 30   ·   оценка: ${gr}`,W/2,595);
+  const allDone=Object.values(GAMES).every(gm=>gm.done);
+  x.fillStyle='#9aa3c7';x.font='600 20px Manrope,sans-serif';
+  x.fillText(allDone?'Все шесть испытаний пройдены!':'Испытания продолжаются — вперёд за звёздами!',W/2,645);
+  x.textAlign='left';x.fillStyle='#6b7399';x.font='600 20px "JetBrains Mono",monospace';
+  x.fillText(new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}),100,762);
+  x.textAlign='right';x.fillText('пиксель к пикселю ▦',W-220,762);
+  const rows=TPLS.invader.rows;
+  for(let r=0;r<16;r++)for(let cc=0;cc<16;cc++)if(rows[r][cc]!=='.'){x.fillStyle='#2bff88';x.fillRect(W-190+cc*6,660+r*6,5,5);}
+  const a=document.createElement('a');a.download='diplom-piksellab.png';a.href=c.toDataURL('image/png');a.click();
+  toast('Диплом скачан! Покажи его всем 🎓','ok');SFX.win();
+}
+$('#dipBtn').addEventListener('click',downloadDiploma);
+$('#dipName').value=store.get('pl_name','');
+$('#dipName').addEventListener('input',()=>store.set('pl_name',$('#dipName').value));
+$('#resetAll').addEventListener('click',()=>{
+  SFX.click();
+  for(const[k,f]of Object.entries(RESETS)){try{f();}catch(err){console.error('Reset error:',k,err);}}
+  toast('Урок начат заново. Удачи, пиксель-мастер!','info');
+  window.scrollTo({top:0,behavior:RM?'auto':'smooth'});
+});
+
+/* ============ nav / spy / reveal / counters ============ */
+function setNavH(){document.documentElement.style.setProperty('--navh',$('#nav').offsetHeight+'px');}
+setNavH();
+const spyMap={};$$('#navLinks a').forEach(a=>spyMap[a.dataset.link]=a);
+if('IntersectionObserver'in window){
+  const spy=new IntersectionObserver(es=>{
+    es.forEach(en=>{if(en.isIntersecting){
+      $$('#navLinks a').forEach(a=>a.classList.remove('on'));
+      const l=spyMap[en.target.dataset.spy];if(l)l.classList.add('on');
+    }});
+  },{rootMargin:'-40% 0px -55% 0px'});
+  $$('[data-spy]').forEach(s=>spy.observe(s));
+  const rv=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');rv.unobserve(en.target);}}),{threshold:.12});
+  $$('.rv').forEach(el=>rv.observe(el));
+  const cnt=new IntersectionObserver(es=>es.forEach(en=>{
+    if(!en.isIntersecting)return;cnt.unobserve(en.target);
+    const el=en.target,to=+el.dataset.count,t0=performance.now(),dur=RM?1:1500;
+    const step=t=>{const p=clamp((t-t0)/dur,0,1),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e);if(p<1)requestAnimationFrame(step);};
+    requestAnimationFrame(step);
+  }),{threshold:.4});
+  $$('[data-count]').forEach(el=>cnt.observe(el));
+}else{
+  $$('.rv').forEach(el=>el.classList.add('in'));
+  $$('[data-count]').forEach(el=>el.textContent=fmt(+el.dataset.count));
+}
+let scrollTick=false;
+addEventListener('scroll',()=>{
+  if(scrollTick)return;scrollTick=true;
+  requestAnimationFrame(()=>{
+    const h=document.documentElement,max=h.scrollHeight-innerHeight;
+    $('#scrollbarFill').style.width=(max>0?h.scrollTop/max*100:0)+'%';
+    scrollTick=false;
+  });
+},{passive:true});
+
+/* ============ resize ============ */
+let rzT=null;
+addEventListener('resize',()=>{
+  clearTimeout(rzT);
+  rzT=setTimeout(()=>{sizeBG();sizeConf();sizeHero();sizePix();sizePal();setNavH();drawLines(false);hideCursor();},120);
+});
+
+/* ============ init ============ */
+const INIT_STEPS=[buildItogRows,sizeHero,sizePix,sizePal,resRender,rgbRender,memRender,buildArt,resetColor,resetQuiz,resetSort,buildRebuses,resetMatch,resetArt,renderScore];
+for(const f of INIT_STEPS){try{f();}catch(err){console.error('Init error in '+f.name+':',err);}}
+
+/* ============ main loop ============ */
+let bgStatic=false;
+function frame(t){
+  if(!document.hidden){
+    if(!RM||!bgStatic){drawBG(t);if(RM)bgStatic=true;}
+    drawConf();
+    heroTick(t);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+<!-- Кнопка «К урокам» — вставлять перед </body> в каждом уроке -->
+<script>
+(function(){
+  if(window.__backBtnInjected) return;
+  window.__backBtnInjected = true;
+
+  function inject(){
+    if(document.getElementById('backToLessonsBtn')) return;
+
+    const style = document.createElement('style');
+    style.textContent = [
+      '#backToLessonsBtn{position:fixed;top:16px;right:16px;z-index:999999;',
+      'display:inline-flex;align-items:center;gap:8px;padding:10px 16px;',
+      'background:#1e40af;color:#fff;border:2px solid #3b82f6;border-radius:10px;',
+      'font-family:-apple-system,"Segoe UI",Roboto,sans-serif;',
+      'font-size:14px;font-weight:700;line-height:1;cursor:pointer;',
+      'text-decoration:none;box-shadow:0 4px 16px rgba(30,64,175,.4);',
+      'transition:transform .15s,background .15s,box-shadow .15s;opacity:.92;}',
+      '#backToLessonsBtn:hover{opacity:1;background:#2563eb;transform:translateY(-2px);',
+      'box-shadow:0 6px 20px rgba(30,64,175,.6);}',
+      '#backToLessonsBtn:focus-visible{outline:3px solid #fbbf24;outline-offset:2px;}',
+      '#backToLessonsBtn .arrow{font-size:16px;line-height:1;margin-top:-1px;}',
+      '@media(max-width:640px){#backToLessonsBtn{top:10px;right:10px;',
+      'padding:8px 12px;font-size:13px;}}',
+      '@media print{#backToLessonsBtn{display:none;}}'
+    ].join('');
+    document.head.appendChild(style);
+
+    const a = document.createElement('a');
+    a.id = 'backToLessonsBtn';
+    a.href = 'index.html?return=1';
+    a.title = 'Вернуться к списку уроков';
+    a.innerHTML = '<span class="arrow">←</span><span>К урокам</span>';
+    document.body.appendChild(a);
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', inject);
+  } else {
+    inject();
+  }
+})();
+</script>
+</body>
+</html>
