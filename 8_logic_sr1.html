@@ -82,8 +82,9 @@ p{margin:5px 0;line-height:1.32;font-size:19px}
 .tchead{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .tnum{font-size:20px;font-weight:700;color:var(--navy)}
 .pill{background:var(--light);color:var(--blue);border:2px solid var(--line);border-radius:20px;padding:1px 10px;font-size:12px;font-weight:700}
-.expr{font-size:19px;font-weight:700;color:var(--navy);line-height:1.35;min-height:44px}
-.given{font-size:15px;color:#3d6a86;font-weight:600;line-height:1.3}
+.expr{font-size:18px;font-weight:700;color:var(--navy);line-height:1.35;min-height:40px}
+.question{font-size:15px;color:#173d60;font-weight:700;line-height:1.3;background:#eef6fa;border-left:4px solid var(--cyan);border-radius:6px;padding:5px 10px}
+.given{font-size:14px;color:#3d6a86;font-weight:600;line-height:1.3}
 .actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:auto;flex-shrink:0}
 .actions .lbl{font-size:16px;font-weight:700;color:var(--navy)}
 .answer{width:72px;height:42px;border:3px solid #92b4ca;border-radius:9px;background:#fff;text-align:center;color:var(--navy);font-weight:700;font-size:21px;padding:2px}
@@ -94,9 +95,7 @@ p{margin:5px 0;line-height:1.32;font-size:19px}
 .primary{border-color:var(--blue);background:var(--blue);color:#fff}
 .soft.good{border-color:var(--green);background:#e9f8ee;color:var(--green)}
 .soft.bad{border-color:var(--red);background:#fff1f1;color:var(--red)}
-.feedback{font-size:15px;font-weight:700;color:var(--navy);line-height:1.2;min-height:20px;flex-shrink:0}
-.feedback.good{color:var(--green)}
-.feedback.bad{color:var(--red)}
+.feedback{display:none} /* комментарии после подтверждения не выводим */
 
 /* ---------- координатная прямая ---------- */
 .numline{flex-shrink:0;margin:2px 0}
@@ -107,14 +106,21 @@ p{margin:5px 0;line-height:1.32;font-size:19px}
 .option{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fff;border:2px solid #e5e7eb;border-radius:8px;cursor:pointer;font-size:16px;transition:.15s}
 .option:hover{border-color:var(--blue);background:#f5f7ff}
 .option input{width:18px;height:18px;cursor:pointer}
+.option.good{border-color:var(--green);background:#e9f8ee}
+.option.bad{border-color:var(--red);background:#fff1f1}
 .multi-hint{background:#fef3c7;color:#92400e;padding:5px 9px;border-radius:7px;font-size:13px;font-weight:700;border-left:3px solid #f59e0b}
 
-/* ---------- таблицы истинности (оставлены для совместимости) ---------- */
-.tt{border-collapse:collapse;font-size:17px;margin:0 auto}
-.tt th,.tt td{border:2px solid #c2dce9;text-align:center;padding:0}
-.tt th{background:#e4f4fa;color:var(--navy);font-size:14px;padding:4px 7px;font-weight:700}
-.tt td{height:36px;min-width:64px;background:#fff;font-weight:700;color:var(--navy);font-size:17px}
-.tt td.fx{background:#eef6fa}
+/* ---------- таблица результатов ---------- */
+.resulttable{width:100%;border-collapse:collapse;font-size:15px;background:#fff;border-radius:10px;overflow:hidden;border:2px solid var(--line)}
+.resulttable th{background:#e4f4fa;color:var(--navy);font-size:13px;font-weight:700;padding:7px 8px;border:1px solid var(--line);text-align:center}
+.resulttable td{padding:6px 8px;border:1px solid var(--line);text-align:center;font-weight:700;color:var(--navy)}
+.resulttable td.ok{background:#e9f8ee;color:var(--green)}
+.resulttable td.no{background:#fff1f1;color:var(--red)}
+.resulttable td.pts{font-weight:700}
+.resulttable td.pts.ok{color:var(--green)}
+.resulttable td.pts.no{color:var(--red)}
+.resulttable tr td:first-child{font-weight:700;color:var(--navy)}
+.resulttable .ans-ok{color:var(--green)}
 
 /* ---------- итоги ---------- */
 .resultgrid{display:flex;gap:14px;justify-content:center;align-items:stretch;flex-wrap:wrap}
@@ -128,7 +134,7 @@ p{margin:5px 0;line-height:1.32;font-size:19px}
 /* ---------- модальные окна ---------- */
 .modal{position:absolute;inset:0;background:#152b3aaa;display:none;align-items:center;justify-content:center;z-index:95}
 .modal.open{display:flex}
-.modalbox{background:#fff;border-radius:18px;padding:22px 26px;box-shadow:0 20px 50px #00000055;max-width:880px;max-height:620px;overflow:auto;position:relative}
+.modalbox{background:#fff;border-radius:18px;padding:22px 26px;box-shadow:0 20px 50px #00000055;max-width:900px;max-height:640px;overflow:auto;position:relative}
 .modalbox h2{font-size:24px;margin-bottom:10px;color:var(--navy)}
 .modalclose{position:absolute;right:14px;top:10px;border:0;background:#e3f2fa;border-radius:8px;width:36px;height:36px;font-size:22px;color:var(--navy);font-weight:700}
 .sollexpr{font-size:21px;font-weight:700;color:var(--navy);background:var(--light);border-radius:10px;padding:10px 16px;margin-bottom:8px;line-height:1.45}
@@ -202,34 +208,79 @@ p{margin:5px 0;line-height:1.32;font-size:19px}
     <div class="sub">Полная теория — в кнопке «Подсказка» справа</div>
   </section>
 
-  <!-- ===== 3. Разбор примеров ===== -->
+  <!-- ===== 3. Пример 1 ===== -->
   <section class="slide">
-    <h1>Разбор примеров</h1>
+    <h1>Разбор · Пример 1</h1>
     <div class="content">
       <div class="grid2" style="flex:1">
-        <div class="tile" style="gap:6px">
-          <h3>Пример 1. Наименьшее число</h3>
-          <div class="given">НЕ (x &lt; 25) И (x делится на 7)</div>
-          <div class="steprow"><span class="stepn">1</span><span>НЕ (x &lt; 25) ⟹ x ≥ 25</span></div>
-          <div class="steprow"><span class="stepn">2</span><span>x ≥ 25 И x кратно 7</span></div>
-          <div class="steprow"><span class="stepn">3</span><span>7·4 = <b>28</b></span></div>
+        <div class="tile" style="gap:8px">
+          <h3>Условие</h3>
+          <div class="expr" style="font-size:20px">НЕ (x &lt; 25) И (x делится на 7)</div>
+          <div class="question">Найдите наименьшее натуральное значение x, при котором выражение ИСТИННО.</div>
+          <div class="steprow"><span class="stepn">1</span><span>Раскрываем НЕ (x &lt; 25) ⟹ x ≥ 25</span></div>
+          <div class="steprow"><span class="stepn">2</span><span>Новое выражение без НЕ: <b>(x ≥ 25) И (x делится на 7)</b></span></div>
+          <div class="steprow"><span class="stepn">3</span><span>Ищем наименьшее x ≥ 25, кратное 7: 7·4 = <b>28</b></span></div>
+          <div class="steprow"><span class="stepn">4</span><span>Ответ: <b>28</b></span></div>
         </div>
-        <div class="tile" style="gap:6px">
-          <h3>Пример 2. Ложно, наибольшее</h3>
-          <div class="given">(x кратно 9) ИЛИ НЕ (x &lt; 80)</div>
-          <div class="steprow"><span class="stepn">1</span><span>Отрицание: НЕ (x кратно 9) И (x &lt; 80)</span></div>
-          <div class="steprow"><span class="stepn">2</span><span>Наибольшее x &lt; 80, не кратное 9</span></div>
-          <div class="steprow"><span class="stepn">3</span><span><b>79</b></span></div>
-        </div>
-        <div class="tile" style="gap:6px;grid-column:1 / -1">
-          <h3>Пример 3. Слова и логика</h3>
-          <div class="given">АРБУЗ, ЯБЛОКО, СЛИВА, КИВИ · НЕ (первая гласная) И (есть «Л»)</div>
-          <div class="steprow"><span class="stepn">1</span><span>Первая буква — согласная, в слове есть «Л»</span></div>
-          <div class="steprow"><span class="stepn">2</span><span>СЛИВА: «С» согласная ✓, «Л» есть ✓ → <b>СЛИВА</b></span></div>
+        <div class="tile" style="gap:8px;justify-content:center">
+          <h3>Координатная прямая</h3>
+          <div id="ex1-line"></div>
+          <div class="callout" style="font-size:15px">Красная граница — x ≥ 25.<br/>Зелёная точка — искомое 28.<br/>Серые — соседние кратные 21 и 35.</div>
         </div>
       </div>
     </div>
-    <div class="sub">Теперь переходите к самостоятельной работе</div>
+    <div class="sub">Пример 1 · наименьшее число</div>
+  </section>
+
+  <!-- ===== 4. Пример 2 ===== -->
+  <section class="slide">
+    <h1>Разбор · Пример 2</h1>
+    <div class="content">
+      <div class="grid2" style="flex:1">
+        <div class="tile" style="gap:8px">
+          <h3>Условие</h3>
+          <div class="expr" style="font-size:20px">(x кратно 9) ИЛИ НЕ (x &lt; 80)</div>
+          <div class="question">Найдите наибольшее натуральное значение x, при котором выражение ЛОЖНО.</div>
+          <div class="steprow"><span class="stepn">1</span><span>ЛОЖНО ⟹ берём отрицание всего выражения</span></div>
+          <div class="steprow"><span class="stepn">2</span><span>По Де Моргану: НЕ (x кратно 9) И (x &lt; 80)</span></div>
+          <div class="steprow"><span class="stepn">3</span><span>Новое выражение без НЕ: <b>(x не кратно 9) И (x &lt; 80)</b></span></div>
+          <div class="steprow"><span class="stepn">4</span><span>Наибольшее x &lt; 80, не кратное 9 — это <b>79</b></span></div>
+        </div>
+        <div class="tile" style="gap:8px;justify-content:center">
+          <h3>Координатная прямая</h3>
+          <div id="ex2-line"></div>
+          <div class="callout" style="font-size:15px">Красная граница — x &lt; 80.<br/>Зелёная точка — ответ 79.<br/>Серые — ближайшие кратные 9 (72, 81).</div>
+        </div>
+      </div>
+    </div>
+    <div class="sub">Пример 2 · ложно, наибольшее</div>
+  </section>
+
+  <!-- ===== 5. Пример 3 ===== -->
+  <section class="slide">
+    <h1>Разбор · Пример 3</h1>
+    <div class="content">
+      <div class="grid2" style="flex:1">
+        <div class="tile" style="gap:8px">
+          <h3>Условие</h3>
+          <div class="expr" style="font-size:20px">НЕ (Первая буква гласная) И (В слове есть буква «Л»)</div>
+          <div class="question">Для какого слова из списка выражение ИСТИННО?</div>
+          <div class="given">Слова: АРБУЗ, ЯБЛОКО, СЛИВА, КИВИ</div>
+          <div class="steprow"><span class="stepn">1</span><span>Раскрываем НЕ (первая гласная) ⟹ первая буква согласная</span></div>
+          <div class="steprow"><span class="stepn">2</span><span>Новое выражение без НЕ: <b>(первая буква согласная) И (есть буква «Л»)</b></span></div>
+          <div class="steprow"><span class="stepn">3</span><span>АРБУЗ — «А» гласная ✗; ЯБЛОКО — «Я» гласная ✗; <b>СЛИВА</b> — «С» согласная ✓, «Л» есть ✓; КИВИ — «К» согласная ✓, «Л» нет ✗</span></div>
+          <div class="steprow"><span class="stepn">4</span><span>Ответ: <b>СЛИВА</b></span></div>
+        </div>
+        <div class="tile" style="gap:8px;justify-content:center">
+          <h3>Проверка слов</h3>
+          <div class="option"><span>АРБУЗ</span><span style="color:#cb3e43;font-weight:700">✗ первая гласная</span></div>
+          <div class="option"><span>ЯБЛОКО</span><span style="color:#cb3e43;font-weight:700">✗ первая гласная</span></div>
+          <div class="option" style="border-color:#148250;background:#e9f8ee"><span>СЛИВА</span><span style="color:#148250;font-weight:700">✓ подходит</span></div>
+          <div class="option"><span>КИВИ</span><span style="color:#cb3e43;font-weight:700">✗ нет «Л»</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sub">Пример 3 · слова и логика</div>
   </section>
 
   <!-- ===== слайды задач вставляются скриптом ===== -->
@@ -273,7 +324,7 @@ p{margin:5px 0;line-height:1.32;font-size:19px}
     </button>
   </div>
 
-  <!-- ===== модалка теории (подсказка) ===== -->
+  <!-- ===== модалка теории ===== -->
   <div id="hintmodal" class="modal">
     <div class="modalbox" style="min-width:720px">
       <button class="modalclose" data-close="hintmodal">×</button>
@@ -299,15 +350,6 @@ p{margin:5px 0;line-height:1.32;font-size:19px}
         <h3>Координатная прямая</h3>
         <p>На прямой удобно отмечать границы (a), ближайшие кратные и искомое число — так видно, какое x подходит.</p>
       </div>
-    </div>
-  </div>
-
-  <!-- ===== модалка решения ===== -->
-  <div id="solmodal" class="modal">
-    <div class="modalbox" style="min-width:620px">
-      <button class="modalclose" data-close="solmodal">×</button>
-      <h2 id="soltitle"></h2>
-      <div id="solbody"></div>
     </div>
   </div>
 
@@ -348,19 +390,14 @@ function hasLetter(w,l){ return w.toUpperCase().includes(l.toUpperCase()); }
 function countVowels(w){ return w.split('').filter(isVowel).length; }
 function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
 
-/* ================= координатная прямая =================
-   spec: { min, max, points:[{v,label,color,kind}], axisLabel }
-   kind: 'bound' (граница), 'answer' (ответ), 'mult' (кратное), 'near' (соседнее)
-*/
+/* ================= координатная прямая ================= */
 function numberLine(spec){
   const min = spec.min, max = spec.max;
   const W = 470, H = 74, pad = 30;
   const x = v => pad + (v - min) / (max - min) * (W - 2 * pad);
   let s = '<div class="numline"><svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
-  /* ось */
   s += '<line x1="' + pad + '" y1="42" x2="' + (W - pad) + '" y2="42" stroke="#173d60" stroke-width="2.5"/>';
   s += '<polygon points="' + (W - pad) + ',42 ' + (W - pad - 10) + ',37 ' + (W - pad - 10) + ',47" fill="#173d60"/>';
-  /* деления: min, max и середины */
   const ticks = [min, max];
   for(let k = 1; k < 4; k++) ticks.push(Math.round(min + (max - min) * k / 4));
   const uniq = [...new Set(ticks)].sort((a,b)=>a-b);
@@ -369,7 +406,6 @@ function numberLine(spec){
     s += '<line x1="' + px + '" y1="37" x2="' + px + '" y2="47" stroke="#5b8fae" stroke-width="1.5"/>';
     s += '<text x="' + px + '" y="66" font-size="13" fill="#517388" text-anchor="middle" font-weight="700">' + v + '</text>';
   });
-  /* точки */
   spec.points.forEach(p => {
     const px = x(p.v);
     const color = p.color || '#0876b2';
@@ -392,43 +428,47 @@ function numberLine(spec){
 function generateTasks(){
   const tasks = [];
 
-  /* 1. наименьшее x ≥ A, кратное B */
+  /* 1 */
   const t1v = [{A:25,B:7},{A:30,B:5},{A:18,B:4},{A:40,B:6},{A:22,B:8}];
   const t1 = pick(t1v);
   const t1a = Math.ceil(t1.A/t1.B)*t1.B;
   tasks.push({
     id:1, type:'input',
     expr:'НЕ (x &lt; ' + t1.A + ') И (x делится на ' + t1.B + ')',
-    given:'Наименьшее натуральное x',
+    question:'Найдите наименьшее натуральное значение x, при котором выражение ИСТИННО.',
+    given:'',
     answer:String(t1a),
     hint:'Раскройте НЕ (x &lt; ' + t1.A + ') → x ≥ ' + t1.A + '. Ищите наименьшее число ≥ ' + t1.A + ', кратное ' + t1.B + '.',
     steps:[
       'НЕ (x &lt; ' + t1.A + ') ⟹ x ≥ ' + t1.A,
-      'Условие: x ≥ ' + t1.A + ' И x кратно ' + t1.B,
+      'Новое выражение без НЕ: (x ≥ ' + t1.A + ') И (x делится на ' + t1.B + ')',
       'Ближайшее кратное ' + t1.B + ' не меньше ' + t1.A + ' — это ' + t1a,
       'Ответ: ' + t1a
-    ],
-    line: (function(){
-      const prev = t1a - t1.B, next = t1a + t1.B;
-      return numberLine({min:Math.min(t1.A, prev)-2, max:next+2, points:[
-        {v:t1.A, label:t1.A, color:'#cb3e43', kind:'bound'},
-        {v:prev, label:prev, color:'#5b8fae', kind:'mult'},
-        {v:t1a, label:t1a, color:'#148250', kind:'answer'},
-        {v:next, label:next, color:'#5b8fae', kind:'mult'}
-      ]});
-    })()
+    ]
   });
 
-  /* 2. слова */
-  const t2v = [
-    {words:['АРБУЗ','ЯБЛОКО','СЛИВА','КИВИ'], letter:'Л', correct:'СЛИВА'},
-    {words:['ОБЛАКО','ТРАВА','ИГРА','СОК'], letter:'Р', correct:'ТРАВА'},
-    {words:['УТКА','КОТ','ЁЛКА','НОРА'], letter:'О', correct:'КОТ'}
+  /* 2 — слова: ровно один правильный ответ */
+  const t2candidates = [
+    {words:['АРБУЗ','ЯБЛОКО','СЛИВА','КИВИ'], letter:'Л', cond:w => !isVowel(w[0]) && hasLetter(w,'Л')},
+    {words:['ОБЛАКО','ТРАВА','ИГРА','СОК'], letter:'Р', cond:w => !isVowel(w[0]) && hasLetter(w,'Р')},
+    {words:['УТКА','КОТ','ЁЛКА','НОРА'], letter:'О', cond:w => !isVowel(w[0]) && hasLetter(w,'О')},
+    {words:['ЛИПА','КЛЁН','ЕЛЬ','ДУБ'], letter:'Л', cond:w => !isVowel(w[0]) && hasLetter(w,'Л')}
   ];
-  const t2 = pick(t2v);
+  let t2 = null;
+  for(const c of t2candidates){
+    const matches = c.words.filter(c.cond);
+    if(matches.length === 1){
+      t2 = Object.assign({}, c, {correct: matches[0]});
+      break;
+    }
+  }
+  if(!t2){
+    t2 = {words:['АРБУЗ','ЯБЛОКО','СЛИВА','КИВИ'], letter:'Л', cond:w => !isVowel(w[0]) && hasLetter(w,'Л'), correct:'СЛИВА'};
+  }
   tasks.push({
     id:2, type:'choice',
     expr:'НЕ (Первая буква гласная) И (В слове есть буква «' + t2.letter + '»)',
+    question:'Для какого слова из списка выражение ИСТИННО?',
     given:'Слова: ' + t2.words.join(', '),
     options:t2.words,
     answer:t2.correct,
@@ -441,7 +481,7 @@ function generateTasks(){
     ]
   });
 
-  /* 3. количество x в диапазоне, кратных C */
+  /* 3 */
   const t3v = [{A:10,B:35,C:6},{A:5,B:40,C:7},{A:12,B:50,C:5},{A:8,B:30,C:4}];
   const t3 = pick(t3v);
   let t3a = 0;
@@ -449,28 +489,19 @@ function generateTasks(){
   tasks.push({
     id:3, type:'input',
     expr:'(x &gt; ' + t3.A + ') И НЕ (x &gt; ' + t3.B + ') И (x кратно ' + t3.C + ')',
-    given:'Количество натуральных x',
+    question:'Определите количество натуральных значений x, при которых выражение ИСТИННО.',
+    given:'',
     answer:String(t3a),
     hint:'НЕ (x &gt; ' + t3.B + ') → x ≤ ' + t3.B + '. Ищите числа в диапазоне ' + (t3.A+1) + '–' + t3.B + ', кратные ' + t3.C + '.',
     steps:[
       'НЕ (x &gt; ' + t3.B + ') ⟹ x ≤ ' + t3.B,
-      'Диапазон: ' + (t3.A+1) + ' ≤ x ≤ ' + t3.B,
+      'Новое выражение без НЕ: (x &gt; ' + t3.A + ') И (x ≤ ' + t3.B + ') И (x кратно ' + t3.C + ')',
       'Кратные ' + t3.C + ' в этом диапазоне: считаем — их ' + t3a,
       'Ответ: ' + t3a
-    ],
-    line: (function(){
-      const mults = [];
-      for(let x=t3.A+1; x<=t3.B; x++) if(x%t3.C===0) mults.push(x);
-      const pts = [
-        {v:t3.A, label:t3.A, color:'#cb3e43', kind:'bound'},
-        {v:t3.B, label:t3.B, color:'#cb3e43', kind:'bound'}
-      ];
-      mults.slice(0,4).forEach(m => pts.push({v:m, label:m, color:'#148250', kind:'mult'}));
-      return numberLine({min:t3.A-3, max:t3.B+3, points:pts});
-    })()
+    ]
   });
 
-  /* 4. наибольшее x, при котором ЛОЖНО */
+  /* 4 */
   const t4v = [{A:9,B:80},{A:7,B:60},{A:11,B:100},{A:8,B:70}];
   const t4 = pick(t4v);
   let t4a = t4.B-1;
@@ -478,38 +509,43 @@ function generateTasks(){
   tasks.push({
     id:4, type:'input',
     expr:'(x кратно ' + t4.A + ') ИЛИ НЕ (x &lt; ' + t4.B + ')',
-    given:'Высказывание ЛОЖНО · наибольшее x',
+    question:'Найдите наибольшее натуральное значение x, при котором выражение ЛОЖНО.',
+    given:'',
     answer:String(t4a),
     hint:'Отрицание по Де Моргану: НЕ (x кратно ' + t4.A + ') И (x &lt; ' + t4.B + '). Ищите наибольшее x &lt; ' + t4.B + ', не кратное ' + t4.A + '.',
     steps:[
       'ЛОЖНО ⟹ берём отрицание',
-      'НЕ (x кратно ' + t4.A + ') И (x &lt; ' + t4.B + ')',
+      'По Де Моргану: НЕ (x кратно ' + t4.A + ') И (x &lt; ' + t4.B + ')',
+      'Новое выражение без НЕ: (x не кратно ' + t4.A + ') И (x &lt; ' + t4.B + ')',
       'Наибольшее x &lt; ' + t4.B + ', не кратное ' + t4.A + ' — это ' + t4a,
       'Ответ: ' + t4a
-    ],
-    line: (function(){
-      const near = t4a - (t4a % t4.A) - t4.A; /* ближайшее кратное снизу */
-      const mult = t4a - (t4a % t4.A);        /* кратное рядом */
-      const pts = [
-        {v:t4.B, label:t4.B, color:'#cb3e43', kind:'bound'},
-        {v:t4a, label:t4a, color:'#148250', kind:'answer'}
-      ];
-      if(mult !== t4a && mult > t4a - t4.A - 1) pts.push({v:mult, label:mult, color:'#5b8fae', kind:'mult'});
-      if(near > t4.B - 3*t4.A && near !== mult) pts.push({v:near, label:near, color:'#5b8fae', kind:'mult'});
-      return numberLine({min:Math.min(t4a - t4.A - 2, t4a - 6), max:t4.B + 3, points:pts});
-    })()
+    ]
   });
 
-  /* 5. имена */
-  const t5v = [
-    {names:['АННА','БОРИС','ВИКТОР','ГАЛИНА'], letter:'О', correct:'БОРИС'},
-    {names:['ОЛЕГ','СЕРГЕЙ','ИГОРЬ','ПАВЕЛ'], letter:'Е', correct:'СЕРГЕЙ'},
-    {names:['УЛЯНА','ДАРЬЯ','ЕЛЕНА','МАРИНА'], letter:'А', correct:'ДАРЬЯ'}
+  /* 5 — имена: ровно один правильный ответ.
+     Условие: первая буква согласная И в имени есть буква L. */
+  const t5candidates = [
+    {names:['АННА','БОРИС','ВИКТОР','ГАЛИНА'], letter:'О'},
+    {names:['ОЛЕГ','ИГОРЬ','ПАВЕЛ','УЛЬЯНА'], letter:'Е'}, /* только СЕРГЕЙ не входит — добавим ниже */
+    {names:['УЛЯНА','ДАРЬЯ','ЕЛЕНА','МАРИНА'], letter:'А'},
+    {names:['ИРИНА','ОЛЬГА','ПЁТР','ТИМУР'], letter:'Р'},
+    {names:['АЛЕКСЕЙ','ЕГОР','МАКСИМ','ЮРИЙ'], letter:'М'}
   ];
-  const t5 = pick(t5v);
+  let t5 = null;
+  for(const c of t5candidates){
+    const matches = c.names.filter(nm => !isVowel(nm[0]) && hasLetter(nm, c.letter));
+    if(matches.length === 1){
+      t5 = {names:c.names, letter:c.letter, correct:matches[0]};
+      break;
+    }
+  }
+  if(!t5){
+    t5 = {names:['АННА','БОРИС','ВИКТОР','ГАЛИНА'], letter:'О', correct:'БОРИС'};
+  }
   tasks.push({
     id:5, type:'choice',
     expr:'(Первая буква согласная) И (В имени есть буква «' + t5.letter + '»)',
+    question:'Для какого имени из списка выражение ИСТИННО?',
     given:'Имена: ' + t5.names.join(', '),
     options:t5.names,
     answer:t5.correct,
@@ -522,7 +558,7 @@ function generateTasks(){
     ]
   });
 
-  /* 6. наименьшее двузначное, не кратное A, в диапазоне */
+  /* 6 */
   const t6v = [{A:4,B:30,C:45},{A:3,B:20,C:35},{A:5,B:40,C:55},{A:6,B:25,C:40}];
   const t6 = pick(t6v);
   let t6a = t6.B+1;
@@ -530,49 +566,57 @@ function generateTasks(){
   tasks.push({
     id:6, type:'input',
     expr:'НЕ (x делится на ' + t6.A + ') И (x &gt; ' + t6.B + ') И (x &lt; ' + t6.C + ')',
-    given:'Наименьшее натуральное двузначное x',
+    question:'Найдите наименьшее натуральное двузначное значение x, при котором выражение ИСТИННО.',
+    given:'',
     answer:String(t6a),
     hint:'Ищите наименьшее число в диапазоне ' + (t6.B+1) + '–' + (t6.C-1) + ', не кратное ' + t6.A + '.',
     steps:[
       'Диапазон: ' + (t6.B+1) + ' &lt; x &lt; ' + t6.C,
-      'x не кратно ' + t6.A,
+      'Новое выражение без НЕ: (x не делится на ' + t6.A + ') И (x &gt; ' + t6.B + ') И (x &lt; ' + t6.C + ')',
       'Первое подходящее — ' + t6a,
       'Ответ: ' + t6a
-    ],
-    line: (function(){
-      const pts = [
-        {v:t6.B, label:t6.B, color:'#cb3e43', kind:'bound'},
-        {v:t6.C, label:t6.C, color:'#cb3e43', kind:'bound'},
-        {v:t6a, label:t6a, color:'#148250', kind:'answer'}
-      ];
-      return numberLine({min:t6.B-3, max:t6.C+3, points:pts});
-    })()
+    ]
   });
 
-  /* 7. слова: ЛОЖНО */
-  const t7v = [
-    {words:['КОШКА','СОБАКА','МЫШЬ','ХОМЯК'], letter:'А', correct:'СОБАКА'},
-    {words:['КНИГА','РУЧКА','ТЕТРАДЬ','ПЕНАЛ'], letter:'А', correct:'КНИГА'},
-    {words:['ОКНО','ДОМ','СТОЛ','ПАРТА'], letter:'О', correct:'ОКНО'}
+  /* 7 — слова: ЛОЖНО. Ищем ровно одно слово, для которого выражение ложно.
+     Выражение: НЕ (последняя гласная) ИЛИ (есть буква L).
+     Ложно ⟺ (последняя гласная) И (буквы L нет). */
+  const t7candidates = [
+    {words:['КОШКА','СОБАКА','МЫШЬ','ХОМЯК'], letter:'А'},
+    {words:['КНИГА','РУЧКА','ТЕТРАДЬ','ПЕНАЛ'], letter:'А'},
+    {words:['ОКНО','ДОМ','СТОЛ','ПАРТА'], letter:'О'},
+    {words:['ЗИМА','ЛЕТО','ВЕСНА','ОСЕНЬ'], letter:'А'},
+    {words:['МОРЕ','ГОРА','РЕКА','ЛЕС'], letter:'О'}
   ];
-  const t7 = pick(t7v);
+  let t7 = null;
+  for(const c of t7candidates){
+    const matches = c.words.filter(w => isVowel(w[w.length-1]) && !hasLetter(w, c.letter));
+    if(matches.length === 1){
+      t7 = {words:c.words, letter:c.letter, correct:matches[0]};
+      break;
+    }
+  }
+  if(!t7){
+    t7 = {words:['КОШКА','СОБАКА','МЫШЬ','ХОМЯК'], letter:'А', correct:'СОБАКА'};
+  }
   tasks.push({
     id:7, type:'choice',
     expr:'НЕ (Последняя буква гласная) ИЛИ (В слове есть буква «' + t7.letter + '»)',
-    given:'Высказывание ЛОЖНО · слова: ' + t7.words.join(', '),
+    question:'Для какого слова из списка выражение ЛОЖНО?',
+    given:'Слова: ' + t7.words.join(', '),
     options:t7.words,
     answer:t7.correct,
-    hint:'Чтобы «ИЛИ» было ложным, оба условия должны быть ложны. Значит: последняя буква — гласная И буквы «' + t7.letter + '» нет... проверьте слова.',
+    hint:'Чтобы «ИЛИ» было ложным, оба условия ложны: последняя буква — гласная И буквы «' + t7.letter + '» нет.',
     steps:[
       '«ИЛИ» ложно, когда оба слагаемых ложны',
       'НЕ (последняя гласная) — ложно ⟹ последняя буква гласная',
       '«есть буква» — ложно ⟹ буквы нет',
-      'Проверяем: подходит ' + t7.correct + ' (в условии задачи — слово, где это выполняется)',
+      'Проверяем: подходит ' + t7.correct,
       'Ответ: ' + t7.correct
     ]
   });
 
-  /* 8. количество двузначных, ЛОЖНО */
+  /* 8 */
   const t8v = [{A:20,B:5,C:50},{A:30,B:4,C:60},{A:15,B:6,C:45},{A:25,B:7,C:55}];
   const t8 = pick(t8v);
   let t8true = 0;
@@ -581,7 +625,8 @@ function generateTasks(){
   tasks.push({
     id:8, type:'input',
     expr:'НЕ (x ≤ ' + t8.A + ') И (x кратно ' + t8.B + ') И (x &lt; ' + t8.C + ')',
-    given:'Высказывание ЛОЖНО · количество двузначных x',
+    question:'Определите количество натуральных двузначных значений x, при которых выражение ЛОЖНО.',
+    given:'',
     answer:String(t8a),
     hint:'Всего двузначных чисел — 90. Найдите, для скольких высказывание истинно (x &gt; ' + t8.A + ', кратно ' + t8.B + ', x &lt; ' + t8.C + '), и вычтите из 90.',
     steps:[
@@ -589,22 +634,10 @@ function generateTasks(){
       'Таких чисел: ' + t8true,
       'Ложно для остальных: 90 − ' + t8true + ' = ' + t8a,
       'Ответ: ' + t8a
-    ],
-    line: (function(){
-      const pts = [
-        {v:t8.A, label:t8.A, color:'#cb3e43', kind:'bound'},
-        {v:t8.C, label:t8.C, color:'#cb3e43', kind:'bound'}
-      ];
-      /* пара кратных внутри */
-      let first = null, last = null;
-      for(let x=t8.A+1; x<t8.C; x++) if(x%t8.B===0){ if(first===null) first=x; last=x; }
-      if(first!==null) pts.push({v:first, label:first, color:'#148250', kind:'mult'});
-      if(last!==null && last!==first) pts.push({v:last, label:last, color:'#148250', kind:'mult'});
-      return numberLine({min:t8.A-4, max:t8.C+4, points:pts});
-    })()
+    ]
   });
 
-  /* 9. наибольшее x в диапазоне, не кратное B */
+  /* 9 */
   const t9v = [{A:80,B:12,C:60},{A:70,B:9,C:50},{A:90,B:15,C:70},{A:60,B:8,C:40}];
   const t9 = pick(t9v);
   let t9a = t9.A;
@@ -612,40 +645,36 @@ function generateTasks(){
   tasks.push({
     id:9, type:'input',
     expr:'(x ≤ ' + t9.A + ') И НЕ (x кратно ' + t9.B + ') И (x &gt; ' + t9.C + ')',
-    given:'Наибольшее натуральное x',
+    question:'Найдите наибольшее натуральное значение x, при котором выражение ИСТИННО.',
+    given:'',
     answer:String(t9a),
     hint:'Ищите наибольшее число в диапазоне ' + (t9.C+1) + '–' + t9.A + ', не кратное ' + t9.B + '.',
     steps:[
       'Диапазон: ' + (t9.C+1) + ' &lt; x ≤ ' + t9.A,
-      'x не кратно ' + t9.B,
+      'Новое выражение без НЕ: (x ≤ ' + t9.A + ') И (x не кратно ' + t9.B + ') И (x &gt; ' + t9.C + ')',
       'Наибольшее подходящее — ' + t9a,
       'Ответ: ' + t9a
-    ],
-    line: (function(){
-      const pts = [
-        {v:t9.C, label:t9.C, color:'#cb3e43', kind:'bound'},
-        {v:t9.A, label:t9.A, color:'#cb3e43', kind:'bound'},
-        {v:t9a, label:t9a, color:'#148250', kind:'answer'}
-      ];
-      /* ближайшее кратное */
-      const m = t9a - (t9a % t9.B);
-      if(m > t9.C && m !== t9a) pts.push({v:m, label:m, color:'#5b8fae', kind:'mult'});
-      return numberLine({min:t9.C-4, max:t9.A+4, points:pts});
-    })()
+    ]
   });
 
-  /* 10. выбрать все слова */
+  /* 10 — выбрать все слова; условие однозначно, наборы проверены */
   const t10v = [
-    {words:['МОЛОКО','КОШКА','СОБАКА','МОРКОВЬ','ОБЛАКО'], correct:['МОЛОКО','СОБАКА','МОРКОВЬ'], text_cond:'В слове есть буква «О» И Первая буква согласная', hint:'Ищите слова, где есть «О» и первая буква — согласная.'},
-    {words:['АРБУЗ','БАНАН','ВИШНЯ','ГРУША','АБРИКОС'], correct:['БАНАН','ГРУША'], text_cond:'В слове есть буква «А» И Первая буква согласная', hint:'Ищите слова, где есть «А» и первая буква — согласная.'},
-    {words:['ЕЛЬ','ЁЛКА','СОСНА','КЛЁН','ДУБ'], correct:['ЕЛЬ','КЛЁН'], text_cond:'В слове есть буква «Е» И Последняя буква согласная', hint:'Ищите слова, где есть «Е» и последняя буква — согласная.'},
-    {words:['ЛИСА','ВОЛК','МЕДВЕДЬ','ЗАЯЦ','ТИГР'], correct:['ЛИСА','МЕДВЕДЬ','ЗАЯЦ'], text_cond:'В слове не менее 2 гласных И Первая буква согласная', hint:'Ищите слова, где минимум 2 гласные и первая буква — согласная.'}
+    {words:['МОЛОКО','КОШКА','СОБАКА','МОРКОВЬ','ОБЛАКО'], cond:w => hasLetter(w,'О') && !isVowel(w[0]), correct:['МОЛОКО','СОБАКА','МОРКОВЬ'], text_cond:'В слове есть буква «О» И Первая буква согласная', hint:'Ищите слова, где есть «О» и первая буква — согласная.'},
+    {words:['АРБУЗ','БАНАН','ВИШНЯ','ГРУША','АБРИКОС'], cond:w => hasLetter(w,'А') && !isVowel(w[0]), correct:['БАНАН','ГРУША'], text_cond:'В слове есть буква «А» И Первая буква согласная', hint:'Ищите слова, где есть «А» и первая буква — согласная.'},
+    {words:['ЕЛЬ','ЁЛКА','СОСНА','КЛЁН','ДУБ'], cond:w => hasLetter(w,'Е') && !isVowel(w[w.length-1]), correct:['ЕЛЬ','КЛЁН'], text_cond:'В слове есть буква «Е» И Последняя буква согласная', hint:'Ищите слова, где есть «Е» и последняя буква — согласная.'},
+    {words:['ЛИСА','ВОЛК','МЕДВЕДЬ','ЗАЯЦ','ТИГР'], cond:w => countVowels(w) >= 2 && !isVowel(w[0]), correct:['ЛИСА','МЕДВЕДЬ','ЗАЯЦ'], text_cond:'В слове не менее 2 гласных И Первая буква согласная', hint:'Ищите слова, где минимум 2 гласные и первая буква — согласная.'}
   ];
-  const t10 = pick(t10v);
+  /* отфильтруем наборы, где correct реально совпадает с cond */
+  const valid10 = t10v.filter(c => {
+    const matches = c.words.filter(c.cond);
+    return matches.length === c.correct.length && matches.every(m => c.correct.includes(m));
+  });
+  const t10 = pick(valid10.length ? valid10 : t10v);
   tasks.push({
     id:10, type:'multi',
     expr: t10.text_cond,
-    given:'Выберите ВСЕ подходящие слова: ' + t10.words.join(', '),
+    question:'Выберите ВСЕ слова, для которых выражение ИСТИННО.',
+    given:'Слова: ' + t10.words.join(', '),
     options: t10.words,
     answer: t10.correct,
     hint: t10.hint,
@@ -670,26 +699,23 @@ function taskCard(t){
   let inner = '';
   if(t.type === 'input'){
     inner =
-      (t.line ? t.line : '') +
       '<div class="actions">' +
         '<span class="lbl">Ответ:</span>' +
         '<input class="answer numfield" id="ans-' + t.id + '" inputmode="none" placeholder="?">' +
-        '<button class="primary" data-check="' + t.id + '">Проверить</button>' +
-        '<button class="soft" data-sol="' + t.id + '">Решение</button>' +
+        '<button class="primary" data-confirm="' + t.id + '">Подтвердить ответ</button>' +
       '</div>' +
       '<div class="feedback" id="fb-' + t.id + '"></div>';
   }else if(t.type === 'choice'){
     inner =
       '<div class="options">' +
         t.options.map(o =>
-          '<label class="option">' +
+          '<label class="option" data-val="' + o + '">' +
             '<input type="radio" name="task-' + t.id + '" value="' + o + '">' +
             '<span>' + o + '</span>' +
           '</label>').join('') +
       '</div>' +
       '<div class="actions">' +
-        '<button class="primary" data-check="' + t.id + '">Проверить</button>' +
-        '<button class="soft" data-sol="' + t.id + '">Решение</button>' +
+        '<button class="primary" data-confirm="' + t.id + '">Подтвердить ответ</button>' +
       '</div>' +
       '<div class="feedback" id="fb-' + t.id + '"></div>';
   }else if(t.type === 'multi'){
@@ -697,14 +723,13 @@ function taskCard(t){
       '<div class="multi-hint">⚠️ Может быть несколько ответов</div>' +
       '<div class="options">' +
         t.options.map(o =>
-          '<label class="option">' +
+          '<label class="option" data-val="' + o + '">' +
             '<input type="checkbox" name="task-' + t.id + '" value="' + o + '">' +
             '<span>' + o + '</span>' +
           '</label>').join('') +
       '</div>' +
       '<div class="actions">' +
-        '<button class="primary" data-check="' + t.id + '">Проверить</button>' +
-        '<button class="soft" data-sol="' + t.id + '">Решение</button>' +
+        '<button class="primary" data-confirm="' + t.id + '">Подтвердить ответ</button>' +
       '</div>' +
       '<div class="feedback" id="fb-' + t.id + '"></div>';
   }
@@ -712,7 +737,8 @@ function taskCard(t){
            '<div class="tchead"><span class="tnum">Задача ' + t.id + '</span>' +
            '<span class="pill">' + (t.type === 'input' ? 'ввод числа' : t.type === 'choice' ? 'один ответ' : 'несколько') + '</span></div>' +
            '<div class="expr">' + t.expr + '</div>' +
-           '<div class="given">' + t.given + '</div>' +
+           '<div class="question">' + t.question + '</div>' +
+           (t.given ? '<div class="given">' + t.given + '</div>' : '') +
            inner +
          '</div>';
 }
@@ -727,7 +753,7 @@ for(let k = 0; k < TASKS.length; k += 2){
     '<div class="grid2" style="flex:1;align-items:stretch">' +
       pair.map(taskCard).join('') +
     '</div>',
-    'Проверяйте каждую задачу кнопкой «Проверить», итог — на последнем слайде'
+    'Прочитайте вопрос, введите ответ и нажмите «Подтвердить ответ». Итог — на последнем слайде'
   );
   stage.insertBefore(sec, toolbar);
 }
@@ -737,21 +763,22 @@ const finalSec = document.createElement('section');
 finalSec.className = 'slide';
 finalSec.innerHTML = slideHTML(
   'Итоги практикума',
-  '<div class="content" style="justify-content:center;gap:16px">' +
-    '<div id="resultPanel" style="display:none;flex-direction:column;gap:16px">' +
+  '<div class="content" style="justify-content:flex-start;gap:12px">' +
+    '<div id="resultPanel" style="display:flex;flex-direction:column;gap:12px">' +
       '<div class="resultgrid">' +
         '<div class="statbox"><div class="num" id="correctCount">0</div><div class="lab">Правильных</div></div>' +
         '<div class="statbox"><div class="num" id="wrongCount">0</div><div class="lab">Ошибок</div></div>' +
         '<div class="statbox"><div class="num" id="totalCount">10</div><div class="lab">Всего задач</div></div>' +
         '<div class="gradebox"><div class="g" id="gradeText">—</div><div class="m" id="gradeMessage"></div></div>' +
       '</div>' +
-      '<div class="callout" id="percentLine" style="font-size:20px"></div>' +
+      '<div class="callout" id="percentLine" style="font-size:18px">Проверьте ответы на всех задачах и нажмите «Проверить ответы».</div>' +
+      '<div id="resultTableWrap" style="max-height:300px;overflow:auto"></div>' +
       '<div style="display:flex;gap:12px;justify-content:center">' +
         '<button class="primary" onclick="location.reload()">🔄 Пройти заново (с новыми условиями)</button>' +
       '</div>' +
     '</div>' +
-    '<div class="callout" id="beforeCheck" style="font-size:18px">' +
-      'Проверьте ответы на всех задачах (кнопки «Проверить» на каждом слайде), затем нажмите кнопку ниже.' +
+    '<div class="callout" id="beforeCheck" style="font-size:17px">' +
+      'Подтвердите ответы на всех задачах (кнопка «Подтвердить ответ» на каждом слайде), затем нажмите кнопку ниже.' +
     '</div>' +
     '<div style="display:flex;justify-content:center">' +
       '<button class="primary" id="checkAllBtn" style="font-size:20px;padding:12px 30px">✅ Проверить ответы</button>' +
@@ -760,6 +787,9 @@ finalSec.innerHTML = slideHTML(
   'Информатика · Практикум · Задание 3 ОГЭ'
 );
 stage.insertBefore(finalSec, toolbar);
+
+/* ================= состояние ответов ================= */
+const USER = {};
 
 /* ================= навигация ================= */
 const slides = Array.from(document.querySelectorAll('.slide'));
@@ -808,105 +838,132 @@ menuBtn.addEventListener('click', () => {
   document.getElementById('menumodal').classList.add('open');
 });
 
-/* ================= проверка задач ================= */
-function checkTask(id){
+/* ================= подтверждение ответа =================
+   Без комментариев: только цветовая фиксация выбора. */
+function confirmTask(id){
   const t = TASKS.find(x => x.id === id);
   const card = document.getElementById('task-' + id);
-  const fb = document.getElementById('fb-' + id);
-  const inp = document.getElementById('ans-' + id);
-  if(!card || !fb) return false;
+  if(!card) return;
 
-  let ok = false;
+  let raw = '', ok = false;
   if(t.type === 'input'){
-    const v = inp ? inp.value.trim() : '';
-    if(inp){ inp.classList.remove('good','bad'); }
-    if(v === ''){
-      if(inp) inp.classList.add('bad');
-      fb.className = 'feedback bad';
-      fb.textContent = 'Сначала введите ответ.';
-      return false;
-    }
-    ok = v === t.answer;
-    if(inp) inp.classList.add(ok ? 'good' : 'bad');
+    const inp = document.getElementById('ans-' + id);
+    raw = inp ? inp.value.trim() : '';
+    if(raw === ''){ inp.classList.add('bad'); return; }
+    ok = raw === t.answer;
+    inp.classList.remove('good','bad');
+    inp.classList.add(ok ? 'good' : 'bad');
+    inp.disabled = true;
   }else if(t.type === 'choice'){
     const sel = card.querySelector('input[type=radio]:checked');
-    if(!sel){
-      fb.className = 'feedback bad';
-      fb.textContent = 'Выберите один вариант.';
-      return false;
-    }
-    ok = sel.value === t.answer;
-    card.querySelectorAll('.option').forEach(o => o.style.borderColor = '#e5e7eb');
-    sel.closest('.option').style.borderColor = ok ? '#148250' : '#cb3e43';
+    if(!sel) return;
+    raw = sel.value;
+    ok = raw === t.answer;
+    card.querySelectorAll('input[type=radio]').forEach(r => r.disabled = true);
+    card.querySelectorAll('.option').forEach(o => o.classList.remove('good','bad'));
+    const opt = sel.closest('.option');
+    if(opt) opt.classList.add(ok ? 'good' : 'bad');
   }else if(t.type === 'multi'){
     const selected = Array.from(card.querySelectorAll('input[type=checkbox]:checked')).map(el => el.value);
-    if(selected.length === 0){
-      fb.className = 'feedback bad';
-      fb.textContent = 'Отметьте хотя бы один вариант.';
-      return false;
-    }
+    if(selected.length === 0) return;
+    raw = selected.join(', ');
     const correctSet = new Set(t.answer);
     const userSet = new Set(selected);
     ok = correctSet.size === userSet.size && [...correctSet].every(x => userSet.has(x));
-    card.querySelectorAll('.option').forEach(o => o.style.borderColor = '#e5e7eb');
+    card.querySelectorAll('input[type=checkbox]').forEach(cb => cb.disabled = true);
+    card.querySelectorAll('.option').forEach(o => o.classList.remove('good','bad'));
     card.querySelectorAll('input[type=checkbox]').forEach(cb => {
-      const opt = cb.closest('.option');
-      if(cb.checked) opt.style.borderColor = correctSet.has(cb.value) ? '#148250' : '#cb3e43';
+      if(cb.checked){
+        const opt = cb.closest('.option');
+        if(opt) opt.classList.add(correctSet.has(cb.value) ? 'good' : 'bad');
+      }
     });
   }
 
-  if(ok){
-    fb.className = 'feedback good';
-    fb.textContent = '✅ Правильно! Ответ: ' + (t.type === 'multi' ? t.answer.join(', ') : t.answer);
-    card.classList.add('correct');
-  }else{
-    fb.className = 'feedback bad';
-    fb.textContent = '❌ Неверно. Правильный ответ: ' + (t.type === 'multi' ? t.answer.join(', ') : t.answer);
-    card.classList.add('wrong');
-  }
-  return ok;
+  USER[id] = {raw, correct: ok};
+  const btn = card.querySelector('button[data-confirm]');
+  if(btn){ btn.disabled = true; btn.textContent = '✓ Подтверждено'; }
+}
+
+/* ================= таблица результатов ================= */
+function buildResultTable(){
+  const wrap = document.getElementById('resultTableWrap');
+  let total = 0;
+  let h = '<table class="resulttable"><thead><tr>' +
+          '<th>№</th><th>Ваш ответ</th><th>Правильный ответ</th><th>Балл</th>' +
+          '</tr></thead><tbody>';
+  TASKS.forEach(t => {
+    const u = USER[t.id];
+    const raw = u ? u.raw : '—';
+    const ok = u ? u.correct : false;
+    if(u && ok) total++;
+    const correctStr = t.type === 'multi' ? t.answer.join(', ') : String(t.answer);
+    h += '<tr>' +
+         '<td>' + t.id + '</td>' +
+         '<td class="' + (u ? (ok ? 'ok' : 'no') : '') + '">' + escapeHtml(raw) + '</td>' +
+         '<td class="ans-ok">' + escapeHtml(correctStr) + '</td>' +
+         '<td class="pts ' + (u ? (ok ? 'ok' : 'no') : '') + '">' + (u ? (ok ? '1' : '0') : '—') + '</td>' +
+         '</tr>';
+  });
+  h += '</tbody></table>';
+  wrap.innerHTML = h;
+  return total;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
 document.getElementById('checkAllBtn').addEventListener('click', function(){
-  let correct = 0;
-  TASKS.forEach(t => { if(checkTask(t.id)) correct++; });
-  const total = TASKS.length;
-  const percent = Math.round(correct / total * 100);
+  TASKS.forEach(t => {
+    if(!USER[t.id]){
+      const card = document.getElementById('task-' + t.id);
+      let raw = '';
+      if(t.type === 'input'){
+        const inp = document.getElementById('ans-' + t.id);
+        raw = inp ? inp.value.trim() : '';
+      }else if(t.type === 'choice'){
+        const sel = card.querySelector('input[type=radio]:checked');
+        raw = sel ? sel.value : '';
+      }else if(t.type === 'multi'){
+        const sel = Array.from(card.querySelectorAll('input[type=checkbox]:checked')).map(el => el.value);
+        raw = sel.join(', ');
+      }
+      const correctSet = new Set(t.answer);
+      let ok = false;
+      if(t.type === 'multi'){
+        const userSet = new Set(raw.split(', ').filter(Boolean));
+        ok = userSet.size === correctSet.size && [...correctSet].every(x => userSet.has(x));
+      }else{
+        ok = raw === String(t.answer);
+      }
+      USER[t.id] = {raw, correct: ok};
+    }
+  });
+
+  const correct = buildResultTable();
+  const totalN = TASKS.length;
+  const percent = Math.round(correct / totalN * 100);
   let grade = '2', message = '';
-  if(percent >= 90){ grade = '5'; message = '🏆 Отлично! Тема усвоена.'; }
-  else if(percent >= 70){ grade = '4'; message = '👍 Хорошо! Ещё немного практики.'; }
-  else if(percent >= 50){ grade = '3'; message = '📖 Неплохо, но стоит повторить теорию.'; }
-  else { grade = '2'; message = '💪 Не расстраивайтесь! Вернитесь к теории.'; }
+  if(percent >= 90){ grade = '5'; message = '🏆 Отлично!'; }
+  else if(percent >= 70){ grade = '4'; message = '👍 Хорошо!'; }
+  else if(percent >= 50){ grade = '3'; message = '📖 Неплохо, повторите теорию.'; }
+  else { grade = '2'; message = '💪 Вернитесь к теории.'; }
 
   document.getElementById('correctCount').textContent = correct;
-  document.getElementById('wrongCount').textContent = total - correct;
-  document.getElementById('totalCount').textContent = total;
+  document.getElementById('wrongCount').textContent = totalN - correct;
+  document.getElementById('totalCount').textContent = totalN;
   document.getElementById('gradeText').textContent = 'Оценка: ' + grade;
   document.getElementById('gradeMessage').textContent = message;
-  document.getElementById('percentLine').textContent = 'Выполнено: ' + percent + '% (' + correct + ' из ' + total + ')';
-  document.getElementById('resultPanel').style.display = 'flex';
+  document.getElementById('percentLine').textContent = 'Выполнено: ' + percent + '% (' + correct + ' из ' + totalN + ')';
   document.getElementById('beforeCheck').style.display = 'none';
   document.getElementById('checkAllBtn').style.display = 'none';
 });
 
 /* ================= кнопки задач ================= */
 stage.addEventListener('click', e => {
-  const chk = e.target.closest('button[data-check]');
-  if(chk){ checkTask(+chk.dataset.check); return; }
-
-  const sol = e.target.closest('button[data-sol]');
-  if(sol){
-    const t = TASKS.find(x => x.id === +sol.dataset.sol);
-    document.getElementById('soltitle').textContent = 'Решение · Задача ' + t.id;
-    let body = '<div class="sollexpr">' + t.expr + '</div>' +
-               '<div class="solgiven">' + t.given + '</div>';
-    t.steps.forEach((st, i) => {
-      body += '<div class="steprow"><span class="stepn">' + (i+1) + '</span><span>' + st + '</span></div>';
-    });
-    document.getElementById('solbody').innerHTML = body;
-    document.getElementById('solmodal').classList.add('open');
-    return;
-  }
+  const conf = e.target.closest('button[data-confirm]');
+  if(conf){ confirmTask(+conf.dataset.confirm); return; }
 });
 
 /* ================= подсказка (теория) ================= */
@@ -935,6 +992,7 @@ function openKeypad(el){
 stage.addEventListener('click', e => {
   const t = e.target;
   if(t.matches('.numfield, .cellin')){
+    if(t.disabled) return;
     openKeypad(t);
     e.stopPropagation();
     return;
@@ -943,19 +1001,39 @@ stage.addEventListener('click', e => {
   keypad.classList.remove('open');
 });
 stage.addEventListener('focusin', e => {
-  if(e.target.matches('.numfield, .cellin')) openKeypad(e.target);
+  if(e.target.matches('.numfield, .cellin') && !e.target.disabled) openKeypad(e.target);
 });
 keypad.addEventListener('click', e => {
   const b = e.target.closest('button[data-k]');
   if(!b) return;
   const k = b.dataset.k;
   if(k === 'close'){ keypad.classList.remove('open'); return; }
-  if(!keyTarget) return;
+  if(!keyTarget || keyTarget.disabled) return;
   if(k === 'del'){ keyTarget.value = ''; }
   else if(k === 'done'){ keypad.classList.remove('open'); }
   else { keyTarget.value = k; }
   keyTarget.dispatchEvent(new Event('input', { bubbles:true }));
   keyTarget.focus();
+});
+
+/* ================= координатные прямые в примерах ================= */
+document.getElementById('ex1-line').innerHTML = numberLine({
+  min:18, max:38,
+  points:[
+    {v:25, label:25, color:'#cb3e43', kind:'bound'},
+    {v:21, label:21, color:'#5b8fae', kind:'mult'},
+    {v:28, label:28, color:'#148250', kind:'answer'},
+    {v:35, label:35, color:'#5b8fae', kind:'mult'}
+  ]
+});
+document.getElementById('ex2-line').innerHTML = numberLine({
+  min:66, max:84,
+  points:[
+    {v:80, label:80, color:'#cb3e43', kind:'bound'},
+    {v:72, label:72, color:'#5b8fae', kind:'mult'},
+    {v:79, label:79, color:'#148250', kind:'answer'},
+    {v:81, label:81, color:'#5b8fae', kind:'mult'}
+  ]
 });
 
 /* ================= масштабирование ================= */
