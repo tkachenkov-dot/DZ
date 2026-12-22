@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Квест «Расшифровка архива» · 10 класс</title>
+<style>
+:root{
+  --ink:#07061a; --surface:#120f2e; --surface2:#1a1640;
+  --line:#2c2560; --line2:#3b3183;
+  --violet:#a78bfa; --violet2:#c4b5fd;
+  --magenta:#f472b6; --gold:#fcd34d; --gold2:#fde68a;
+  --cyan:#22d3ee; --acid:#4ade80; --amber:#fbbf24; --red:#fb7185;
+  --holly:#ff4d5e; --pine:#3ddc84;
+  --ice:#e8ebfa; --muted:#9aa3c7; --warm:#fff4d6;
+  --accent:var(--violet);
+  --hud-h:92px;
+  --mono:ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,"Courier New",monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+body.teacher{--accent:var(--amber)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0;font-family:var(--sans);color:var(--ice);background:var(--ink);line-height:1.55;
+  overflow-x:hidden;min-height:100vh;
+  background-image:
+    radial-gradient(62% 52% at 10% -4%, rgba(167,139,250,.28), transparent 64%),
+    radial-gradient(52% 44% at 92% 4%, rgba(244,114,182,.20), transparent 62%),
+    radial-gradient(70% 60% at 50% 108%, rgba(34,211,238,.14), transparent 66%),
+    linear-gradient(rgba(167,139,250,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(167,139,250,.045) 1px, transparent 1px);
+  background-size:auto,auto,auto,48px 48px,48px 48px;
+  background-attachment:fixed;
+}
+body.lock,body[data-view="final"]{overflow:hidden}
+*{scrollbar-width:thin;scrollbar-color:var(--accent) #0d0a26}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#0d0a26;border-left:1px solid var(--line)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--violet),var(--magenta));border:2px solid #0d0a26;border-radius:20px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--gold),var(--magenta))}
+::-webkit-scrollbar-corner{background:#0d0a26}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.aurora{position:fixed;inset:-25%;z-index:0;pointer-events:none;filter:blur(46px);opacity:.9;
+  background:radial-gradient(38% 38% at 20% 26%, rgba(167,139,250,.24), transparent 62%),
+             radial-gradient(40% 40% at 80% 16%, rgba(244,114,182,.20), transparent 62%),
+             radial-gradient(44% 44% at 62% 84%, rgba(34,211,238,.14), transparent 62%);
+  animation:drift 28s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate3d(-2%,-1%,0) scale(1)}100%{transform:translate3d(3%,2%,0) scale(1.09)}}
+.grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes shake{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(5px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+@keyframes slidein{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@keyframes blink{50%{opacity:.35}}
+
+/* ---------- HUD ---------- */
+.hud{position:sticky;top:0;z-index:70;background:linear-gradient(180deg,rgba(7,6,26,.97),rgba(7,6,26,.86));
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
+  box-shadow:0 14px 44px rgba(0,0,0,.6),inset 0 -1px 0 rgba(252,211,77,.2)}
+body[data-view="final"] .hud{display:none}
+.hud-in{max-width:1280px;margin:0 auto;padding:8px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none;filter:drop-shadow(0 0 9px rgba(167,139,250,.6))}
+.brand b{display:block;font-size:.88rem;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;
+  background:linear-gradient(92deg,var(--violet2),var(--gold),var(--magenta));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.brand span{display:block;font-size:.6rem;color:var(--muted);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
+.tbadge-top{display:none;font-size:.54rem;letter-spacing:.16em;padding:3px 8px;border-radius:20px;
+  background:linear-gradient(120deg,var(--amber),#f59e0b);color:#2a1c02;font-weight:800;margin-left:6px;-webkit-text-fill-color:#2a1c02}
+body.teacher .tbadge-top{display:inline-block}
+.gauges{display:flex;align-items:center;gap:14px;margin-left:auto;flex-wrap:wrap}
+.gauge{display:flex;align-items:center;gap:8px}
+.gauge .lab{font-size:.56rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.gauge .val{font-family:var(--mono);font-size:1.2rem;font-weight:800;color:var(--gold2);line-height:1;display:inline-block}
+.gauge .val.bump{animation:bump .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bump{0%{transform:scale(1)}45%{transform:scale(1.45);color:var(--acid)}100%{transform:scale(1)}}
+.timer-wrap{position:relative;width:42px;height:42px;flex:none}
+.timer-wrap svg{transform:rotate(-90deg)}
+.tr-bg{stroke:#1c1546}
+.tr-fg{stroke:var(--cyan);transition:stroke-dashoffset .9s linear,stroke .4s}
+.hud.warn .tr-fg{stroke:var(--amber)} .hud.crit .tr-fg{stroke:var(--red)}
+.hud.crit #timeText{color:var(--red);animation:blink 1s steps(2,end) infinite}
+.keys{display:flex;gap:5px;align-items:center;max-width:min(42vw,400px);overflow-x:auto;padding:4px 2px}
+.kslot{width:32px;height:32px;flex:none;border-radius:9px;display:grid;place-items:center;font-family:var(--mono);font-size:.8rem;font-weight:800;
+  color:#5b5490;background:#0e0b28;border:1px dashed #3a3180;transition:.3s}
+.kslot.filled{background:linear-gradient(140deg,var(--gold2),var(--gold));color:#2a1c02;border:1px solid var(--gold2);box-shadow:0 0 14px rgba(252,211,77,.45)}
+.kslot.peek{color:var(--amber);border-color:rgba(251,191,36,.5)}
+.kslot.pop{animation:keypop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes keypop{0%{transform:scale(.3) rotate(-25deg)}60%{transform:scale(1.35) rotate(8deg)}100%{transform:scale(1)}}
+.hud-btns{display:flex;gap:6px}
+.ib{height:36px;min-width:36px;padding:0 10px;border-radius:10px;display:inline-flex;align-items:center;gap:6px;justify-content:center;cursor:pointer;
+  background:#150f38;border:1px solid var(--line2);color:var(--ice);transition:.2s;font-family:var(--sans);font-weight:700;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+.ib:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-2px);box-shadow:0 6px 16px rgba(34,211,238,.22)}
+.ib.off{color:#7b83ab}
+.ib.on{background:linear-gradient(120deg,var(--amber),#f59e0b);color:#2a1c02;border-color:var(--gold2);box-shadow:0 0 18px rgba(251,191,36,.35)}
+.ib:focus-visible,.btn:focus-visible,.chip:focus-visible,.dcard:focus-visible,.mini:focus-visible,.lchip:focus-visible,.bucket:focus-visible,.hot:focus-visible,input:focus-visible,.tv-idx a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.pbar{height:3px;background:#150f38}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta),var(--gold));transition:width .6s cubic-bezier(.3,1,.4,1);box-shadow:0 0 12px rgba(244,114,182,.6)}
+body:not(.teacher) .teacher-only{display:none!important}
+
+/* ---------- LAYOUT ---------- */
+main{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:16px 18px 60px}
+body[data-view="final"] main{display:none}
+.card{background:linear-gradient(158deg,rgba(26,22,64,.93),rgba(14,11,38,.95));border:1px solid var(--line);border-radius:18px;box-shadow:0 22px 60px rgba(0,0,0,.5)}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:.64rem;letter-spacing:.26em;text-transform:uppercase;
+  color:var(--gold);border:1px solid rgba(252,211,77,.34);padding:6px 14px;border-radius:30px;background:rgba(252,211,77,.07)}
+.btn{font-family:var(--sans);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.82rem;padding:13px 24px;border-radius:12px;border:none;cursor:pointer;transition:.2s;
+  background:linear-gradient(120deg,var(--gold2),var(--gold) 45%,#f59e0b);color:#2a1c02;box-shadow:0 10px 26px rgba(252,211,77,.26)}
+.btn:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(252,211,77,.38)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.big{font-size:.98rem;padding:16px 32px}
+.btn.mag{background:linear-gradient(120deg,var(--magenta),var(--violet));color:#fff;box-shadow:0 10px 26px rgba(244,114,182,.3)}
+.btn.ghost{background:transparent;border:1px solid var(--cyan);color:var(--cyan);box-shadow:none}
+.btn.ghost:hover{background:rgba(34,211,238,.1)}
+.btn.red{background:linear-gradient(120deg,var(--holly),#c0264a);color:#fff;box-shadow:0 10px 26px rgba(255,77,94,.3)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none}
+.mini{font-family:var(--sans);font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:7px 12px;border-radius:9px;background:transparent;border:1px solid var(--line2);color:var(--cyan);cursor:pointer;transition:.2s}
+.mini:hover{border-color:var(--cyan);background:rgba(34,211,238,.1);transform:translateY(-2px)}
+.mini.on{background:linear-gradient(120deg,var(--violet),var(--magenta));color:#fff;border-color:transparent}
+
+/* ---------- HERO ---------- */
+.hero{padding:34px 32px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(58% 88% at 90% 6%, rgba(244,114,182,.18), transparent 60%),
+  radial-gradient(52% 82% at 4% 96%, rgba(34,211,238,.15), transparent 60%)}
+.hero-grid{display:grid;grid-template-columns:1.4fr .6fr;gap:26px;align-items:center;position:relative}
+.hero h1{font-size:clamp(2rem,5.4vw,3.6rem);line-height:1.03;margin:14px 0 10px;font-weight:800;letter-spacing:-.02em;
+  background:linear-gradient(100deg,#fff6e0 6%,var(--gold) 30%,var(--magenta) 66%,var(--violet) 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero .lead{color:#cdd3ee;font-size:1rem;max-width:66ch;margin:0}
+.hero .lead b{color:var(--gold2)}
+.metarow{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 4px}
+.meta{padding:10px 14px;border-radius:13px;background:rgba(9,7,26,.6);border:1px solid var(--line2);min-width:100px}
+.meta .ml{font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.meta .mv{font-family:var(--mono);font-size:1.22rem;font-weight:800;color:var(--gold2);line-height:1.25}
+.hero-art{display:grid;place-items:center}
+.orb{width:190px;height:190px;animation:float 8s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px) rotate(3deg)}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.panel{padding:20px 22px}
+.panel h3{margin:0 0 12px;font-size:1rem;color:var(--gold2)}
+.rulelist,.flow{display:grid;gap:8px}
+.rule{display:flex;gap:10px;align-items:flex-start;font-size:.87rem;color:#c8cfea;background:rgba(9,7,26,.5);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.rule i{font-style:normal;font-family:var(--mono);font-weight:800;flex:none;min-width:54px;text-align:center;padding:2px 8px;border-radius:7px;font-size:.8rem}
+.rule.good i{background:rgba(74,222,128,.16);color:var(--acid)}
+.rule.bad i{background:rgba(251,113,133,.16);color:var(--red)}
+.rule.key i{background:rgba(252,211,77,.16);color:var(--gold)}
+.rule.seq i{background:rgba(34,211,238,.16);color:var(--cyan)}
+.flow{counter-reset:f}
+.flow div{display:flex;gap:10px;align-items:center;font-size:.87rem;color:#c8cfea;background:rgba(9,7,26,.5);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.flow div:before{counter-increment:f;content:counter(f);font-family:var(--mono);font-weight:800;font-size:.78rem;width:24px;height:24px;flex:none;border-radius:8px;display:grid;place-items:center;background:linear-gradient(140deg,var(--violet),var(--magenta));color:#fff}
+
+/* ---------- TASK ---------- */
+.fitbox{position:relative;width:100%}
+.fitcard{transform-origin:top center;will-change:transform}
+.task{display:grid;grid-template-columns:92px 1fr;overflow:hidden;opacity:0;transition:opacity .5s ease;scroll-margin-top:calc(var(--hud-h) + 84px)}
+.task.in{opacity:1}
+.task.shake{animation:shake .45s}
+.task.demo{opacity:1}
+.task.filtered{display:none}
+.rail{background:linear-gradient(180deg,rgba(167,139,250,.14),rgba(9,7,26,.5));border-right:1px solid var(--line);padding:18px 10px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.num{font-family:var(--mono);font-size:2.2rem;font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--accent)}
+.bank{text-align:center;width:100%}
+.bank .bl{font-size:.52rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.bank .bv{font-family:var(--mono);font-size:1.35rem;font-weight:800;color:var(--acid);line-height:1.2}
+.bank.low .bv{color:var(--amber)} .bank.zero .bv{color:var(--red)}
+.bank.got .bv{color:var(--gold2)}
+.pips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:6px}
+.pip{width:6px;height:11px;border-radius:2px;background:linear-gradient(180deg,var(--acid),#22a35a);box-shadow:0 0 6px rgba(74,222,128,.35);transition:.3s}
+.pip.dead{background:#1b1546;box-shadow:none}
+.railk{font-family:var(--mono);font-size:.62rem;color:var(--muted);text-align:center;line-height:1.3}
+.railk b{display:block;font-size:.95rem;color:var(--gold2)}
+.body{padding:18px 22px;min-width:0}
+.tag{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);display:inline-block;border-left:2px solid var(--magenta);padding-left:8px;margin-bottom:6px}
+.body h2{margin:0 0 10px;font-size:1.3rem;color:var(--gold2);letter-spacing:-.01em}
+.work{display:grid;gap:12px 20px;grid-template-columns:minmax(240px,.85fr) 1.15fr;grid-template-areas:"main viz" "side viz";align-items:start}
+.work.solo{grid-template-columns:1fr;grid-template-areas:"main" "side"}
+.w-main{grid-area:main;min-width:0}.w-viz{grid-area:viz;min-width:0}.w-side{grid-area:side;min-width:0}
+.prompt{margin:0;color:#dde2f7;font-size:.97rem}
+.prompt b{color:#fff}
+code,.mono{font-family:var(--mono);color:var(--gold2);background:rgba(252,211,77,.1);padding:2px 6px;border-radius:6px}
+.known{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.known span{font-family:var(--mono);font-size:.84rem;padding:5px 10px;border-radius:9px;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.35);color:var(--cyan)}
+.ans{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.field{position:relative;display:flex;align-items:center;flex:1;min-width:150px}
+.field input{font-family:var(--mono);font-size:1.1rem;padding:12px 15px;width:100%;color:var(--gold2);background:#0b0824;border:1px solid var(--line2);border-radius:11px;transition:.2s}
+.field input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(252,211,77,.16)}
+.field input:disabled{opacity:.6}
+.field .unit{position:absolute;right:13px;font-size:.72rem;color:var(--muted);pointer-events:none}
+.field.bin input{letter-spacing:.3em;font-size:1.35rem;text-align:center}
+.fb{margin-top:11px;padding:10px 13px;border-radius:11px;font-size:.9rem;display:none;animation:slidein .35s}
+.fb.show{display:block}
+.fb.ok{background:rgba(74,222,128,.13);border-left:3px solid var(--acid);color:#bdf3d3}
+.fb.no{background:rgba(251,113,133,.13);border-left:3px solid var(--red);color:#ffc3cb}
+.fb.zero{background:rgba(251,191,36,.13);border-left:3px solid var(--amber);color:#ffe3b0}
+.fb b{color:#fff}
+.teacher-layer{display:none;margin-top:12px;padding:13px 15px;border-radius:13px;background:linear-gradient(120deg,rgba(251,191,36,.12),rgba(244,114,182,.07));border:1px solid rgba(251,191,36,.35)}
+body.teacher .teacher-layer{display:block;animation:slidein .4s}
+.teacher-layer .tl{font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.teacher-layer .av{font-family:var(--mono);font-size:1.02rem;font-weight:800;color:var(--gold2);margin-bottom:6px}
+.teacher-layer p{margin:0;color:#e2d9c4;font-size:.89rem}
+.steps{display:grid;gap:6px;margin-top:9px}
+.step{display:flex;gap:10px;align-items:flex-start;background:rgba(9,7,26,.55);border:1px solid rgba(251,191,36,.25);border-radius:10px;padding:8px 11px;font-size:.85rem;color:#e6ddc9}
+.step i{font-style:normal;font-family:var(--mono);font-weight:800;font-size:.74rem;flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:rgba(251,191,36,.2);color:var(--gold2)}
+.step b{color:#fff}
+.sol-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;margin-top:9px}
+.sol-list div{font-size:.8rem;padding:7px 10px;border-radius:9px;background:rgba(9,7,26,.55);border:1px solid var(--line)}
+.sol-list .yes{border-color:rgba(74,222,128,.45)} .sol-list .no{border-color:rgba(251,113,133,.4)}
+.sol-list b{color:var(--gold2)} .sol-list em{font-style:normal;color:var(--muted);display:block;font-size:.72rem}
+.anskey{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.86rem;padding:8px 14px;border-radius:11px;background:linear-gradient(140deg,var(--gold2),var(--gold));color:#2a1c02;font-weight:800}
+
+/* ---------- SUBPANELS ---------- */
+.subpanel{border:1px solid var(--line);border-radius:14px;background:rgba(7,6,26,.55);padding:11px}
+.subhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.subhead h4{margin:0;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--violet2)}
+.readout{margin-top:9px;padding:9px 12px;border-radius:10px;background:rgba(9,7,26,.7);border:1px solid var(--line);font-family:var(--mono);font-size:.8rem;color:var(--violet2);min-height:38px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.readout b{color:var(--gold2)} .readout .ok{color:var(--acid)} .readout .no{color:var(--red)}
+.mb-svg{width:100%;height:auto;max-height:min(44vh,400px);display:block;touch-action:manipulation}
+.ft{width:100%;height:auto;max-height:min(34vh,300px);display:block;touch-action:manipulation}
+.task.demo .mb-svg{max-height:340px}
+.task.demo .ft{max-height:280px}
+.hot{cursor:pointer}
+.hot .halo{fill:rgba(252,211,77,.05);stroke:rgba(252,211,77,.45);stroke-width:2;stroke-dasharray:7 6;opacity:0;transition:.25s}
+.hot:hover .halo{opacity:.85}
+.hot.on .halo{opacity:1;stroke:var(--gold);stroke-dasharray:none;fill:rgba(252,211,77,.13);filter:drop-shadow(0 0 9px rgba(252,211,77,.75))}
+.hot .bgc{fill:#0b0824;stroke:var(--gold);stroke-width:1.6;transition:.25s}
+.hot.on .bgc{fill:var(--gold)}
+.hot .bgn{fill:var(--gold);font:800 14px var(--mono);transition:.25s}
+.hot.on .bgn{fill:#2a1c02}
+.fan-spin{transform-box:fill-box;transform-origin:center;animation:spin 8s linear infinite}
+.fan-spin.slow{animation-duration:12s}
+.trace-flow{stroke-dasharray:10 14;animation:flow 2.6s linear infinite}
+.parts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+.chip{display:flex;align-items:center;gap:7px;padding:8px 9px;border-radius:10px;cursor:pointer;text-align:left;background:#130f33;border:1px solid var(--line2);color:#c8cfea;font-size:.76rem;font-family:var(--sans);transition:.2s}
+.chip:hover{border-color:var(--violet);transform:translateY(-2px)}
+.chip.on{border-color:var(--gold);background:rgba(252,211,77,.13);color:#fff4d6}
+.chip i{font-style:normal;width:20px;height:20px;flex:none;border-radius:6px;display:grid;place-items:center;font-family:var(--mono);font-size:.68rem;font-weight:800;background:#1c1546;color:var(--gold);border:1px solid rgba(252,211,77,.35)}
+.chip.on i{background:var(--gold);color:#2a1c02}
+.conn{display:none;font-style:normal;font-size:.66rem;color:var(--muted)}
+body.teacher .conn{display:block}
+.mb-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:11px}
+.counter{font-family:var(--mono);font-size:.88rem;color:var(--muted)}
+.counter b{color:var(--gold2);font-size:1.2rem}
+.ft-edge{stroke:#3b3183;stroke-width:2;transition:.22s}
+.ft-edge.hot{stroke:var(--gold);stroke-width:3.6;filter:drop-shadow(0 0 6px rgba(252,211,77,.85))}
+.ft-node{fill:#1b1546;stroke:#6d5bb8;stroke-width:1.4}
+.ft-nlabel{fill:var(--violet2);font:700 12px var(--mono)}
+.ft-leaf{stroke:var(--cyan);stroke-width:1.8;transition:.25s}
+.ft-letter{fill:#062a33;font:800 15px var(--sans);pointer-events:none}
+.ft-code{fill:var(--gold2);font:700 13px var(--mono);pointer-events:none}
+.ft-leafg{cursor:pointer}
+.ft-leafg.on .ft-letter{fill:#2a1c02}
+.lchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.lchip{width:40px;height:40px;border-radius:11px;font-family:var(--sans);font-size:1rem;font-weight:800;cursor:pointer;transition:.2s;background:#130f33;border:1px solid rgba(34,211,238,.45);color:var(--cyan)}
+.lchip:hover{border-color:var(--gold);transform:translateY(-3px)}
+.lchip.on{background:linear-gradient(140deg,var(--gold2),var(--gold));color:#2a1c02;border-color:var(--gold2);box-shadow:0 0 16px rgba(252,211,77,.4)}
+
+/* ---------- DRAG & DROP CLASSIFIER ---------- */
+.buckets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:9px}
+.bucket{min-height:112px;border:2px dashed var(--line2);border-radius:13px;padding:10px;background:rgba(7,6,26,.5);transition:.2s;cursor:pointer}
+.bucket.dropready{border-color:rgba(252,211,77,.5)}
+.bucket.over{border-color:var(--gold);background:rgba(252,211,77,.12);box-shadow:inset 0 0 30px rgba(252,211,77,.16);transform:scale(1.01)}
+.bucket.armed{border-color:var(--violet)}
+.bucket.bad{animation:shake .45s;border-color:var(--red)}
+.bucket h5{margin:0 0 8px;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);text-align:center;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.bucket.out h5{color:var(--magenta)}
+.drop{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:40px}
+.poollab{font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.pool{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:10px;border-radius:12px;background:rgba(7,6,26,.35);border:1px solid var(--line);max-height:22vh;overflow-y:auto;transition:.2s}
+.pool.dropready{outline:2px dashed rgba(252,211,77,.45);outline-offset:2px}
+.pool.over{outline-color:var(--gold);background:rgba(252,211,77,.1)}
+.task.demo .pool{max-height:220px}
+.dcard{display:inline-flex;align-items:center;gap:7px;font-family:var(--sans);font-size:.8rem;padding:8px 14px;border-radius:30px;cursor:grab;transition:border-color .2s,background .2s,color .2s,transform .12s;
+  background:linear-gradient(135deg,#1c1546,#130f33);border:1px solid var(--line2);color:#d5daf3;touch-action:none;user-select:none;-webkit-user-select:none}
+.dcard:hover{border-color:var(--violet);transform:translateY(-2px)}
+.dcard.placed{background:linear-gradient(135deg,rgba(167,139,250,.2),#151038);border-color:var(--violet);color:#e9e5ff}
+.dcard.sel{border-color:var(--gold);background:rgba(252,211,77,.16);color:#fff4d6;box-shadow:0 0 0 3px rgba(252,211,77,.14)}
+.dcard.ok{background:rgba(74,222,128,.16);border-color:var(--acid);color:#bdf3d3}
+.dcard.dragging{opacity:.22;cursor:grabbing}
+.dragghost{position:fixed;z-index:96;pointer-events:none;margin:0;cursor:grabbing;
+  box-shadow:0 20px 44px rgba(0,0,0,.65),0 0 24px rgba(252,211,77,.4);
+  border-color:var(--gold)!important;background:linear-gradient(135deg,#2a1f5e,#1c1546)!important;color:#fff4d6!important;transform-origin:center}
+.tbadge{display:none;font-style:normal;font-size:.58rem;font-family:var(--mono);padding:2px 6px;border-radius:20px;background:rgba(9,7,26,.6);border:1px solid var(--line2)}
+body.teacher .tbadge{display:inline-block}
+.tbadge.in{color:var(--cyan);border-color:rgba(34,211,238,.5)}
+.tbadge.out{color:var(--magenta);border-color:rgba(244,114,182,.5)}
+.tbadge.x{color:var(--amber);border-color:rgba(251,191,36,.5)}
+.draghint{font-size:.72rem;color:var(--muted);margin:8px 0 0}
+
+/* ---------- TEACHER FEED ---------- */
+#teacherView{display:none}
+body.teacher #teacherView{display:block}
+body.teacher #studentView,body.teacher #megaView{display:none}
+.tv-bar{position:sticky;top:var(--hud-h);z-index:55;margin:0 0 16px;padding:12px 14px;border-radius:14px;
+  background:linear-gradient(120deg,rgba(26,22,64,.97),rgba(14,11,38,.97));border:1px solid rgba(251,191,36,.35);
+  backdrop-filter:blur(12px);box-shadow:0 14px 34px rgba(0,0,0,.5);display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.tv-bar .tv-title{font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);font-weight:800;margin-right:4px}
+.tv-search{position:relative;flex:1;min-width:170px;max-width:270px}
+.tv-search input{width:100%;font-family:var(--sans);font-size:.82rem;padding:8px 30px 8px 13px;border-radius:30px;background:#0b0824;border:1px solid var(--line2);color:var(--ice)}
+.tv-search input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.14)}
+.tv-search button{position:absolute;right:5px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;padding:3px 6px;border-radius:50%}
+.tv-search button:hover{color:var(--red)}
+.tv-count{font-family:var(--mono);font-size:.76rem;color:var(--muted)}
+.tv-grid{display:grid;grid-template-columns:184px 1fr;gap:18px;align-items:start}
+.tv-idx{position:sticky;top:calc(var(--hud-h) + 82px);padding:12px;border-radius:14px;background:rgba(9,7,26,.6);border:1px solid var(--line)}
+.tv-idx h4{margin:0 0 9px;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.tv-idx a{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:9px;text-decoration:none;color:#b9c0e0;font-size:.78rem;transition:.18s;border:1px solid transparent}
+.tv-idx a:hover{background:rgba(167,139,250,.12);color:#fff}
+.tv-idx a.active{background:rgba(252,211,77,.12);border-color:rgba(252,211,77,.35);color:var(--gold2)}
+.tv-idx a b{font-family:var(--mono);font-size:.72rem;opacity:.8;width:22px}
+.tv-idx a span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv-idx a i{font-style:normal;font-family:var(--mono);font-size:.7rem;color:var(--gold)}
+.tv-feed{display:grid;gap:16px;min-width:0}
+.tv-empty{padding:34px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:16px}
+
+/* ---------- MEGA SCREEN ---------- */
+#megaView{display:none}
+body[data-view="mega"] #megaView{display:block}
+body[data-view="mega"] #studentView{display:none}
+.mega{padding:30px 32px;position:relative;overflow:hidden;border-color:rgba(252,211,77,.4);
+  background:radial-gradient(70% 100% at 18% 0%, rgba(252,211,77,.16), transparent 60%),
+             radial-gradient(60% 100% at 92% 100%, rgba(244,114,182,.18), transparent 60%),
+             linear-gradient(158deg,rgba(26,22,64,.96),rgba(14,11,38,.97))}
+.mega:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background:repeating-linear-gradient(0deg,rgba(34,211,238,.05) 0 1px,transparent 1px 4px)}
+.mega h2{font-size:clamp(1.5rem,3.8vw,2.4rem);margin:8px 0 10px;position:relative;
+  background:linear-gradient(100deg,var(--gold2),var(--gold),var(--magenta));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.megakeys{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 6px;position:relative}
+.megakeys b{position:relative;font-family:var(--mono);font-size:1.05rem;padding:10px 15px 8px;border-radius:12px;
+  background:linear-gradient(140deg,var(--gold2),var(--gold));color:#2a1c02;box-shadow:0 6px 18px rgba(252,211,77,.25)}
+.megakeys b small{display:block;font-size:.5rem;letter-spacing:.14em;opacity:.65;font-family:var(--sans)}
+.eq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;font-family:var(--mono);position:relative}
+.eq b{background:rgba(252,211,77,.14);border:1px solid rgba(252,211,77,.4);color:var(--gold2);padding:6px 12px;border-radius:9px;font-size:.98rem}
+.eq i{color:var(--muted);font-style:normal}
+.eq u{text-decoration:none;color:var(--cyan);font-size:1.3rem}
+.mega .ans,.mega .fb,.mega .prompt{position:relative}
+
+/* ---------- RESULTS / JOURNAL ---------- */
+.results{margin-top:4px;padding:26px 28px;border-color:rgba(74,222,128,.35);
+  background:radial-gradient(60% 100% at 12% 0%, rgba(74,222,128,.14), transparent 60%),linear-gradient(158deg,rgba(26,22,64,.95),rgba(14,11,38,.96))}
+.results h2{margin:8px 0 6px;font-size:1.7rem;color:var(--acid)}
+.log{margin-top:20px}
+.log h3{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.lrow{border:1px solid var(--line);border-radius:12px;background:rgba(9,18,32,.6);margin-bottom:8px;overflow:hidden}
+.lhead{display:flex;align-items:center;gap:12px;padding:10px 14px;flex-wrap:wrap}
+.lnum{font-family:var(--mono);font-size:.78rem;color:var(--muted);width:24px}
+.lname{font-size:.88rem;color:#c9dcf2;flex:1;min-width:120px}
+.lkey{font-family:var(--mono);font-weight:800;font-size:.78rem;padding:4px 10px;border-radius:20px;background:linear-gradient(140deg,var(--gold2),var(--gold));color:#2a1c02}
+.lpts{font-family:var(--mono);font-size:.8rem;color:var(--acid)}
+.lpts.zero{color:var(--amber)}
+.lsol{display:none;padding:12px 15px 15px;color:#b7cbe4;font-size:.88rem;border-top:1px solid var(--line)}
+.lsol.open{display:block;animation:slidein .35s}
+
+/* ---------- OVERLAYS ---------- */
+.overlay{position:fixed;inset:0;z-index:90;overflow-y:auto;padding:calc(var(--hud-h) + 22px) 18px 50px;background:rgba(5,4,18,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+body[data-view="final"] .overlay{padding-top:80px}
+.ov-card{max-width:620px;margin:0 auto;padding:30px;text-align:center;position:relative;z-index:2}
+.ov-card h2{font-size:clamp(1.5rem,5vw,2.3rem);margin:8px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}
+.stat{padding:14px 10px;border-radius:13px;background:rgba(9,19,33,.8);border:1px solid var(--line)}
+.stat .sl{font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.stat .sv{font-family:var(--mono);font-size:1.4rem;font-weight:800;color:var(--gold2);margin-top:4px}
+.ov-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.pw-card{max-width:430px}
+.pw-card input{font-family:var(--mono);font-size:1.5rem;padding:14px 16px;width:100%;text-align:center;letter-spacing:.4em;
+  background:#0b0824;border:1px solid var(--line2);border-radius:12px;color:var(--gold2);margin:14px 0 6px}
+.pw-card input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(252,211,77,.16)}
+.pw-err{min-height:22px;color:var(--red);font-size:.86rem}
+.pw-card.bad{animation:shake .45s}
+
+/* ---------- FINAL PAGE ---------- */
+#finalPage{position:fixed;inset:0;z-index:60;overflow-y:auto;display:none;background:#050412}
+body[data-view="final"] #finalPage{display:block}
+#fw{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#conf{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.fp-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:10px 18px;background:linear-gradient(180deg,rgba(5,4,18,.95),rgba(5,4,18,.72));backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(252,211,77,.28)}
+.fp-bar .fp-name{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;font-weight:800;
+  background:linear-gradient(92deg,var(--gold2),var(--magenta),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.fp-bar .fp-score{font-family:var(--mono);font-size:.84rem;color:var(--gold2);margin-left:auto}
+.fp-inner{position:relative;z-index:2;max-width:940px;margin:0 auto;padding:22px 18px 70px}
+.garland{display:flex;justify-content:space-between;align-items:flex-start;padding:0 14px;position:relative;height:32px;margin-bottom:-8px}
+.garland:before{content:"";position:absolute;left:6px;right:6px;top:7px;height:3px;border-radius:3px;background:linear-gradient(90deg,#3b3183,#6d5bb8,#3b3183)}
+.bulb{position:relative;width:13px;height:19px;border-radius:50% 50% 46% 46%;top:9px;animation:bulbglow 1.8s ease-in-out infinite}
+.bulb:before{content:"";position:absolute;top:-6px;left:4px;width:5px;height:6px;border-radius:2px;background:#4b4380}
+@keyframes bulbglow{0%,100%{opacity:.35;filter:brightness(.7)}50%{opacity:1;filter:brightness(1.5)}}
+.greet{padding:30px 30px 26px;text-align:center;position:relative;overflow:hidden;border-radius:22px;border:1px solid rgba(252,211,77,.45);
+  background:radial-gradient(70% 90% at 12% 0%, rgba(61,220,132,.18), transparent 60%),
+             radial-gradient(60% 90% at 88% 4%, rgba(255,77,94,.18), transparent 60%),
+             radial-gradient(80% 70% at 50% 110%, rgba(252,211,77,.16), transparent 62%),
+             linear-gradient(165deg,rgba(32,18,58,.95),rgba(9,8,30,.96));
+  box-shadow:0 34px 100px rgba(0,0,0,.7),inset 0 1px 0 rgba(253,230,138,.3);animation:pop .85s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.greet:after{content:"";position:absolute;top:0;left:-60%;width:45%;height:100%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.09),transparent);animation:sweep 5.5s ease-in-out infinite}
+@keyframes sweep{0%{left:-60%}55%,100%{left:120%}}
+.fin-row{display:grid;grid-template-columns:110px 1fr 110px;gap:12px;align-items:center}
+.tree{width:110px;height:160px;flex:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+.tree .star{transform-box:fill-box;transform-origin:center;animation:starpulse 2.2s ease-in-out infinite}
+@keyframes starpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.tree .orn{animation:ornblink 2.4s ease-in-out infinite}
+@keyframes ornblink{0%,100%{opacity:.55}50%{opacity:1}}
+.yr{font-family:var(--mono);letter-spacing:.34em;font-size:.64rem;color:var(--cyan);text-transform:uppercase}
+.yearchip{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:800;font-size:.95rem;letter-spacing:.22em;padding:5px 15px;border-radius:30px;margin:8px 0 2px;color:#2a1c02;background:linear-gradient(120deg,var(--gold2),var(--gold));box-shadow:0 0 22px rgba(252,211,77,.5)}
+.greet h1{font-size:clamp(1.9rem,7vw,3.4rem);line-height:1.04;margin:10px 0 6px;font-weight:800;
+  background:linear-gradient(100deg,#fff6e0,var(--gold) 26%,var(--holly) 52%,var(--magenta) 74%,var(--cyan) 100%);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hue 7s linear infinite}
+@keyframes hue{to{background-position:220% 0}}
+.greet .sub{font-size:clamp(1rem,2.6vw,1.3rem);color:var(--warm);font-weight:700;margin:6px 0 10px}
+.greet p{color:#d6dcf3;max-width:60ch;margin:0 auto 10px;font-size:.95rem}
+.codebadge{display:inline-flex;align-items:center;gap:12px;font-family:var(--mono);font-size:.9rem;padding:11px 20px;border-radius:14px;margin:8px 0;background:rgba(252,211,77,.12);border:1px solid rgba(252,211,77,.4);color:var(--gold2);flex-wrap:wrap;justify-content:center}
+.codebadge b{font-size:1.35rem;letter-spacing:.22em;color:#fff}
+.giftbtn{margin:12px auto 0;display:inline-flex;align-items:center;gap:10px;font-family:var(--sans);font-weight:800;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;padding:12px 22px;border-radius:14px;cursor:pointer;border:1px solid rgba(255,77,94,.5);color:#fff;background:linear-gradient(120deg,var(--holly),#c0264a);box-shadow:0 10px 26px rgba(255,77,94,.32);transition:.22s}
+.giftbtn:hover{transform:translateY(-3px) rotate(-1deg)}
+.giftbtn:disabled{opacity:.6;cursor:default;transform:none}
+.giftmsg{display:none;margin:14px auto 0;max-width:56ch;padding:16px 18px;border-radius:16px;text-align:left;background:linear-gradient(140deg,rgba(61,220,132,.16),rgba(252,211,77,.1));border:1px solid rgba(61,220,132,.45);color:#e9f7ee;font-size:.94rem}
+.giftmsg.open{display:block;animation:slidein .5s}
+.giftmsg b{color:var(--gold2)}
+.fin-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.scoretable{margin-top:20px;padding:20px 22px;border-radius:18px;background:rgba(9,8,30,.82);border:1px solid rgba(252,211,77,.28)}
+.scoretable h3{margin:0 0 12px;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold2)}
+.st-row{display:grid;grid-template-columns:34px 1fr 70px 70px;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;font-size:.85rem;color:#cdd3ee}
+.st-row:nth-child(odd){background:rgba(167,139,250,.07)}
+.st-row.head{font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);background:none}
+.st-row b{font-family:var(--mono);color:var(--gold2)}
+.st-row .pts{font-family:var(--mono);color:var(--acid);text-align:right}
+.st-row .pts.zero{color:var(--amber)}
+.st-row.total{margin-top:8px;background:linear-gradient(120deg,rgba(252,211,77,.16),rgba(244,114,182,.1));font-weight:800;color:#fff}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);z-index:95;opacity:0;padding:12px 22px;border-radius:14px;font-weight:700;pointer-events:none;font-size:.88rem;background:linear-gradient(120deg,var(--gold2),var(--gold));color:#2a1c02;box-shadow:0 16px 40px rgba(0,0,0,.5);transition:.35s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.flykey{position:fixed;z-index:92;pointer-events:none;font-family:var(--mono);font-weight:800;font-size:1.05rem;padding:7px 13px;border-radius:11px;background:linear-gradient(140deg,var(--gold2),var(--gold));color:#2a1c02;box-shadow:0 0 26px rgba(252,211,77,.8);transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .7s;margin:-17px 0 0 -21px}
+.spop{position:fixed;z-index:95;pointer-events:none;font-family:var(--mono);font-weight:800;font-size:1rem;padding:5px 12px;border-radius:20px;transition:transform .95s cubic-bezier(.2,.8,.3,1),opacity .95s}
+.spop.plus{background:linear-gradient(120deg,var(--acid),#22a35a);color:#04240f;box-shadow:0 0 20px rgba(74,222,128,.6)}
+.spop.minus{background:linear-gradient(120deg,var(--red),#c0264a);color:#fff;box-shadow:0 0 20px rgba(251,113,133,.6)}
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.76rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#printSheet{display:none}
+
+@media (max-width:1020px){
+  .hero-grid{grid-template-columns:1fr}.hero-art{display:none}
+  .grid2{grid-template-columns:1fr}
+  .work{grid-template-columns:1fr;grid-template-areas:"main" "viz" "side"}
+  .parts{grid-template-columns:repeat(2,1fr)}
+  .task{grid-template-columns:1fr}
+  .rail{flex-direction:row;justify-content:flex-start;gap:18px;border-right:none;border-bottom:1px solid var(--line);padding:11px 16px}
+  .bank{width:auto;display:flex;align-items:center;gap:9px}.pips{margin-top:0}
+  .num{font-size:1.7rem}
+  .mb-svg{max-height:min(32vh,290px)}
+  .ft{max-height:min(26vh,230px)}
+  .tv-grid{grid-template-columns:1fr}
+  .tv-idx{position:static;display:flex;gap:6px;overflow-x:auto;padding:9px}
+  .tv-idx h4{display:none}
+  .tv-idx a{flex:none}
+  .tv-idx a span{display:none}
+}
+@media (max-width:760px){
+  .hud-in{padding:7px 12px;gap:9px}
+  .brand span{display:none}
+  .gauges{gap:10px;width:100%;margin-left:0;justify-content:space-between}
+  .keys{max-width:100%;order:3;width:100%}
+  .gauge .val{font-size:1.02rem}
+  .ib .lbl{display:none}.ib{padding:0 9px}
+  main{padding:12px 10px 50px}
+  .hero{padding:22px 18px}.panel{padding:17px}.body{padding:15px 15px}.mega{padding:20px 16px}
+  .buckets{grid-template-columns:1fr}
+  .fin-row{grid-template-columns:1fr}.tree{display:none}
+  .greet{padding:22px 16px}
+  .bulb{width:10px;height:15px}
+  .pool{max-height:20vh}
+  .st-row{grid-template-columns:28px 1fr 56px 56px;font-size:.78rem}
+  .tv-bar{position:static}
+  .megakeys b{font-size:.92rem;padding:8px 11px 6px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.05ms!important}
+  html{scroll-behavior:auto}.task{opacity:1}
+}
+@media print{
+  .hud,#bg,.aurora,.grain,.overlay,.toast,main,#finalPage{display:none!important}
+  #printSheet{display:block!important}
+  body{background:#fff!important;color:#111!important;background-image:none!important;overflow:visible!important}
+  #printSheet h1{font-size:19pt;margin:0 0 6pt}
+  #printSheet h2{font-size:12pt;margin:13pt 0 4pt;border-bottom:1px solid #999;padding-bottom:3pt}
+  #printSheet p{margin:4pt 0;font-size:10.5pt}
+  #printSheet .ps-a{font-size:10pt;color:#333;background:#f4f4f4;padding:5pt;margin-top:4pt;border-left:3px solid #999}
+  #printSheet .ps-meta{font-size:9pt;color:#555}
+}
+</style>
+</head>
+<body data-view="quest">
+<canvas id="bg"></canvas>
+<div class="aurora"></div>
+<div class="grain"></div>
+
+<header class="hud" id="hud">
+  <div class="hud-in">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+        <rect x="7" y="7" width="20" height="20" rx="4" fill="#1a1640" stroke="#a78bfa" stroke-width="1.6"/>
+        <rect x="13" y="13" width="8" height="8" rx="1.5" fill="#fcd34d"/>
+        <g stroke="#22d3ee" stroke-width="1.6" stroke-linecap="round"><path d="M11 7V3M17 7V3M23 7V3M11 31v-4M17 31v-4M23 31v-4M7 11H3M7 17H3M7 23H3M31 11h-4M31 17h-4M31 23h-4"/></g>
+      </svg>
+      <div><b>Расшифровка архива<span class="tbadge-top">учитель</span></b><span id="hudPhase">Квест · информатика · 10 класс</span></div>
+    </div>
+    <div class="gauges">
+      <div class="gauge">
+        <div class="timer-wrap"><svg width="42" height="42"><circle class="tr-bg" cx="21" cy="21" r="18" fill="none" stroke-width="4"/>
+          <circle id="ring" class="tr-fg" cx="21" cy="21" r="18" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="0"/></svg></div>
+        <div><div class="lab">Время</div><div class="val" id="timeText">40:00</div></div>
+      </div>
+      <div class="gauge"><div><div class="lab">Очки</div><div class="val" id="scoreText">0</div></div></div>
+      <div class="gauge"><div><div class="lab">Ключи</div><div class="val" id="keyCount">0/10</div></div></div>
+      <div class="keys" id="keys"></div>
+    </div>
+    <div class="hud-btns">
+      <button class="ib" id="teacherBtn" aria-pressed="false" title="Режим учителя (пароль)">🔑 <span class="lbl">Учитель</span></button>
+      <button class="ib teacher-only" id="pauseBtn" title="Пауза">⏸</button>
+      <button class="ib" id="sndBtn" title="Звук" aria-label="Звук включён">🔊</button>
+      <button class="ib" id="restartBtn" title="Пройти заново (пароль)">⟳</button>
+    </div>
+  </div>
+  <div class="pbar"><i id="pbar"></i></div>
+</header>
+
+<main>
+  <!-- ============ STUDENT ============ -->
+  <div id="studentView">
+    <section class="card hero" id="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">◆ 10 заданий · отдельный финальный экран</span>
+          <h1>Квест «Расшифровка&nbsp;архива»</h1>
+          <p class="lead">Археологи нашли цифровой архив древней цивилизации. Он защищён кодом, а каждый фрагмент кода добывается одним заданием. Каждое задание — <b>на отдельном экране</b> и открывается только после прохождения предыдущего. В классификации устройств <b>перетаскивайте плашки</b> в категории и нажимайте «Подтвердить» — очки начисляются только после подтверждения. Последнее задание и мега-вопрос вынесены на <b>отдельные экраны</b>, а финал — на отдельную праздничную страницу.</p>
+          <div class="metarow">
+            <div class="meta"><div class="ml">Заданий</div><div class="mv">10</div></div>
+            <div class="meta"><div class="ml">Максимум</div><div class="mv">164</div></div>
+            <div class="meta"><div class="ml">Время</div><div class="mv">40:00</div></div>
+            <div class="meta"><div class="ml">Подсказок</div><div class="mv">нет</div></div>
+          </div>
+          <div style="margin-top:20px"><button class="btn big" id="startBtn">▶ Начать квест</button></div>
+        </div>
+        <div class="hero-art">
+          <div class="orb">
+            <svg viewBox="0 0 210 210" width="190" height="190">
+              <defs><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1f5e"/><stop offset="1" stop-color="#120f2e"/></linearGradient>
+              <linearGradient id="og2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fcd34d"/></linearGradient></defs>
+              <g stroke="#a78bfa" stroke-width="2" opacity=".6" stroke-linecap="round"><path d="M65 45V18M105 45V18M145 45V18M65 192v-27M105 192v-27M145 192v-27M45 65H18M45 105H18M45 145H18M192 65h-27M192 105h-27M192 145h-27"/></g>
+              <rect x="45" y="45" width="120" height="120" rx="16" fill="url(#og)" stroke="#a78bfa" stroke-width="2"/>
+              <rect x="75" y="75" width="60" height="60" rx="9" fill="url(#og2)"/>
+              <text x="105" y="113" text-anchor="middle" font-family="monospace" font-size="22" font-weight="800" fill="#2a1c02">10</text>
+              <g fill="#22d3ee"><circle cx="60" cy="60" r="3"/><circle cx="150" cy="60" r="3"/><circle cx="60" cy="150" r="3"/><circle cx="150" cy="150" r="3"/></g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card panel">
+          <h3>◆ Правила начисления очков</h3>
+          <div class="rulelist">
+            <div class="rule good"><i>10–20</i><span>Банк очков задания. Верный ответ забирает весь оставшийся банк в общий счёт.</span></div>
+            <div class="rule bad"><i>−2</i><span>Неверное подтверждение уменьшает банк задания на 2 очка.</span></div>
+            <div class="rule key"><i>0 + 🗝</i><span>Банк обнулился — задание даёт 0 очков, но ключ выдаётся, квест идёт дальше.</span></div>
+            <div class="rule seq"><i>→</i><span>Перетаскивание плашек не оценивается: баллы меняются только после «Подтвердить».</span></div>
+          </div>
+        </div>
+        <div class="card panel">
+          <h3>◆ Как пройти квест</h3>
+          <div class="flow">
+            <div>Решите задание на своём экране и подтвердите ответ.</div>
+            <div>За верный ответ получите очки и числовой ключ.</div>
+            <div>Соберите 10 ключей — откроется отдельный экран мега-вопроса.</div>
+            <div>Сложите ключи и переведите сумму в двоичный код.</div>
+            <div>Финальная страница: салют, конфетти и поздравление!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quest" hidden><div id="stage"></div></section>
+    <section id="results" hidden></section>
+  </div>
+
+  <!-- ============ MEGA SCREEN ============ -->
+  <div id="megaView"></div>
+
+  <!-- ============ TEACHER FEED ============ -->
+  <div id="teacherView">
+    <div class="tv-bar">
+      <span class="tv-title">◆ Лента заданий · режим учителя</span>
+      <div class="tv-search"><input type="search" id="tvSearch" placeholder="Поиск по формулировкам…" aria-label="Поиск"><button id="tvClear" title="Очистить">✕</button></div>
+      <span class="tv-count" id="tvCount">11 из 11</span>
+      <button class="mini" id="tvExpand">Свернуть разборы</button>
+      <button class="mini" id="tvCopy">⧉ Копировать</button>
+      <button class="mini" id="tvPrint">🖨 Печать</button>
+      <button class="mini" id="tvPreview">🎆 Превью финала</button>
+      <button class="mini" id="tvExit">✕ Выйти из режима</button>
+    </div>
+    <div class="tv-grid">
+      <nav class="tv-idx" id="tvIdx"><h4>Задания</h4></nav>
+      <div class="tv-feed" id="tvFeed"></div>
+    </div>
+    <div class="tv-empty" id="tvEmpty" hidden>Ничего не найдено. Измените запрос.</div>
+  </div>
+
+  <footer>
+    <span>Квест «Расшифровка архива» · информатика · 10 класс</span>
+    <span id="footState">Режим ученика · ответы скрыты</span>
+  </footer>
+</main>
+
+<!-- ============ FINAL PAGE ============ -->
+<div id="finalPage">
+  <canvas id="fw"></canvas><canvas id="conf"></canvas>
+  <div class="fp-bar">
+    <span class="fp-name">🎄 Архив открыт · финальная страница</span>
+    <span class="fp-score" id="fpScore"></span>
+    <button class="ib" id="sndBtn2" title="Звук">🔊</button>
+    <button class="ib" id="backBtn">← Итоги</button>
+    <button class="ib" id="restart2" title="Пройти заново (пароль)">⟳</button>
+  </div>
+  <div class="fp-inner">
+    <div class="garland" id="garland"></div>
+    <div class="greet">
+      <div class="fin-row">
+        <div id="treeL"></div>
+        <div>
+          <div class="yr">◆ сервер запущен · код принят ◆</div>
+          <div class="yearchip">✦ 2027 ✦</div>
+          <h1>С Новым годом!</h1>
+          <div class="sub">🎄 Поздравляю с окончанием I полугодия! 🎄</div>
+        </div>
+        <div id="treeR"></div>
+      </div>
+      <div class="codebadge">КОД АРХИВА <b id="finCode">—</b> <span style="color:var(--muted)" id="finDec"></span></div>
+      <p>Все 10 ключей добыты: материнская плата, переводы между системами счисления, двоичная арифметика, объёмы текста, графики и звука, условие Фано и устройства ввода-вывода. Архив древней цивилизации открыт — и он оказался новогодним!</p>
+      <div class="stats" id="finStats"></div>
+      <button class="giftbtn" id="giftBtn">🎁 Открыть подарок</button>
+      <div class="giftmsg" id="giftMsg">
+        <b>🎄 Дорогой десятиклассник!</b><br>
+        Пусть второе полугодие будет как хорошо отлаженный код: без ошибок, с понятными условиями и красивым результатом.
+        Желаю крепкого здоровья, тёплых каникул, верных друзей рядом и задач, которые решаются с первой попытки.
+        Пусть каждый твой ключ подходит к нужной двери, а любой «архив» открывается с первого раза! ✨🎁
+      </div>
+      <div class="fin-actions">
+        <button class="btn mag" id="saluteBtn">🎆 Ещё салют</button>
+        <button class="btn" id="confBtn">🎊 Конфетти</button>
+        <button class="btn red" id="restart3">⟳ Пройти заново</button>
+      </div>
+    </div>
+    <div class="scoretable" id="scoreTable"></div>
+  </div>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="overlay" id="pwOv" hidden>
+  <div class="card ov-card pw-card" id="pwCard">
+    <span class="eyebrow">◆ Доступ к ответам</span>
+    <h2 style="color:var(--amber)">🔑 Пароль учителя</h2>
+    <p style="color:var(--muted);margin:0;font-size:.92rem">Открывает ленту всех заданий с ответами, разборами и служебными кнопками.</p>
+    <input type="password" id="pwInput" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Пароль учителя">
+    <div class="pw-err" id="pwErr"></div>
+    <div class="ov-actions"><button class="btn" id="pwOk">Войти</button><button class="btn ghost" id="pwCancel">Отмена</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="rsOv" hidden>
+  <div class="card ov-card pw-card" id="rsCard">
+    <span class="eyebrow" style="color:var(--red);border-color:rgba(251,113,133,.4)">◆ Сброс прогресса</span>
+    <h2 style="color:var(--red)">⟳ Пройти заново</h2>
+    <p style="color:var(--muted);margin:0;font-size:.92rem">Все ключи и очки будут сброшены. Введите пароль для перезапуска.</p>
+    <input type="password" id="rsInput" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Пароль перезапуска">
+    <div class="pw-err" id="rsErr"></div>
+    <div class="ov-actions"><button class="btn red" id="rsOk">Сбросить и начать</button><button class="btn ghost" id="rsCancel">Отмена</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="pauseOv" hidden>
+  <div class="card ov-card">
+    <span class="eyebrow">◆ Пауза</span>
+    <h2 style="color:var(--cyan)">Квест приостановлен</h2>
+    <p style="color:var(--muted)">Таймер остановлен. Обсудите задание с классом и продолжайте.</p>
+    <div class="ov-actions"><button class="btn" id="resumeBtn">▶ Продолжить</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="timeOv" hidden>
+  <div class="card ov-card">
+    <span class="eyebrow" style="color:var(--red);border-color:rgba(251,113,133,.4)">◆ Время вышло</span>
+    <h2 style="color:var(--red)">СТОП · 00:00</h2>
+    <p style="color:var(--muted)">Квест остановлен, итоги зафиксированы.</p>
+    <div class="stats" id="timeStats"></div>
+    <div class="ov-actions"><button class="btn ghost" id="showLogBtn">Показать итоги</button><button class="btn red" id="againBtn">⟳ Пройти заново</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="printSheet"></div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TOTAL_TIME=2400, RING_C=113.1, PW_TEACHER="1951", PW_RESTART="1973";
+let uidN=0; const uid=()=>"g"+(++uidN);
+
+/* ---------- SOUND ---------- */
+const SFX={
+  ctx:null,master:null,on:true,noise:null,
+  init(){ if(this.ctx){ if(this.ctx.state==="suspended")this.ctx.resume(); return; }
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+    try{this.ctx=new AC();}catch(e){return;}
+    this.master=this.ctx.createGain(); this.master.gain.value=this.on?.36:0; this.master.connect(this.ctx.destination);
+    const len=Math.floor(this.ctx.sampleRate*.55),b=this.ctx.createBuffer(1,len,this.ctx.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.3);
+    this.noise=b; },
+  setOn(v){ this.on=v; if(this.master&&this.ctx)this.master.gain.setTargetAtTime(v?.36:0,this.ctx.currentTime,.02); },
+  blip(f,dur=.16,type="triangle",vol=.2,delay=0){ if(!this.ctx||!this.on)return;
+    const t=this.ctx.currentTime+delay,o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+.05); },
+  pick(){this.blip(680,.06,"sine",.11);},
+  drop(){this.blip(440,.09,"sine",.13);},
+  click(){this.blip(720,.08,"sine",.13);},
+  correct(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>this.blip(f,.34,"triangle",.22,i*.07));},
+  wrong(){this.blip(160,.2,"sawtooth",.15);this.blip(104,.3,"square",.1,.05);},
+  key(){[880,1174.66,1567.98].forEach((f,i)=>this.blip(f,.45,"sine",.19,i*.06));},
+  tick(){this.blip(1250,.045,"square",.06);},
+  start(){[392,523.25,659.25,783.99].forEach((f,i)=>this.blip(f,.4,"triangle",.2,i*.09));},
+  bells(){[1046.5,1318.5,1567.98,2093].forEach((f,i)=>this.blip(f,.7,"sine",.16,i*.09));},
+  boom(){ if(!this.ctx||!this.on||!this.noise)return;
+    const t=this.ctx.currentTime,s=this.ctx.createBufferSource();s.buffer=this.noise;
+    const f=this.ctx.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(1900,t);f.frequency.exponentialRampToValueAtTime(240,t+.42);
+    const g=this.ctx.createGain();g.gain.setValueAtTime(.27,t);g.gain.exponentialRampToValueAtTime(.001,t+.55);
+    s.connect(f);f.connect(g);g.connect(this.master);s.start(t);this.blip(68,.32,"sine",.2); },
+  melody(){ [[659.25,0],[659.25,.22],[659.25,.44],[659.25,.88],[659.25,1.1],[659.25,1.32],[659.25,1.76],[783.99,1.98],[523.25,2.2],[587.33,2.42],[659.25,2.64],
+    [698.46,3.1],[698.46,3.32],[698.46,3.54],[698.46,3.76],[698.46,3.98],[659.25,4.2],[659.25,4.42],[659.25,4.64],[587.33,4.86],[587.33,5.08],[659.25,5.3],[587.33,5.52],[783.99,5.74]]
+    .forEach(([f,d])=>{this.blip(f,.42,"triangle",.17,d);this.blip(f*2,.3,"sine",.05,d);}); }
+};
+function syncSound(){["#sndBtn","#sndBtn2"].forEach(s=>{const b=$(s);if(!b)return;
+  b.textContent=SFX.on?"🔊":"🔇";b.classList.toggle("off",!SFX.on);
+  b.setAttribute("aria-label",SFX.on?"Звук включён":"Звук выключен");});}
+function toggleSound(){SFX.init();SFX.setOn(!SFX.on);syncSound();if(SFX.on)SFX.blip(880,.14,"triangle",.18);}
+
+/* ---------- BACKGROUND ---------- */
+(function(){ if(RM)return;
+  const cv=$("#bg"),cx=cv.getContext("2d");let w=0,h=0,dots=[],sprite=null,raf=0;
+  function spr(){const s=document.createElement("canvas");s.width=s.height=28;const c=s.getContext("2d");
+    const g=c.createRadialGradient(14,14,0,14,14,14);g.addColorStop(0,"rgba(255,255,255,.9)");g.addColorStop(.4,"rgba(196,181,253,.45)");g.addColorStop(1,"rgba(196,181,253,0)");
+    c.fillStyle=g;c.fillRect(0,0,28,28);return s;}
+  function resize(){const dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;
+    cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+"px";cv.style.height=h+"px";cx.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.min(70,Math.round(w/20));
+    dots=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.7,s:Math.random()*.22+.06,d:Math.random()*6.28,a:Math.random()*.45+.2,g:Math.random()<.2}));}
+  function loop(){cx.clearRect(0,0,w,h);
+    for(const p of dots){p.y+=p.s;p.d+=.007;p.x+=Math.sin(p.d)*.28;
+      if(p.y>h+8){p.y=-8;p.x=Math.random()*w}
+      cx.globalAlpha=p.a;
+      if(p.g){cx.fillStyle="rgba(252,211,77,.85)";cx.beginPath();cx.arc(p.x,p.y,p.r*.55,0,6.283);cx.fill();}
+      else cx.drawImage(sprite,p.x-p.r*3,p.y-p.r*3,p.r*6,p.r*6);}
+    cx.globalAlpha=1;raf=requestAnimationFrame(loop);}
+  sprite=spr();resize();loop();addEventListener("resize",resize);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else if(!raf)loop();});
+})();
+
+/* ---------- DATA ---------- */
+const PARTS=[
+ {id:"cpu",n:1,name:"Процессор",ok:true,conn:"Сокет LGA / AM5"},
+ {id:"ram",n:2,name:"Оперативная память",ok:true,conn:"Слоты DIMM"},
+ {id:"gpu",n:3,name:"Видеокарта",ok:true,conn:"Слот PCI-E x16"},
+ {id:"ssd",n:4,name:"SSD M.2",ok:true,conn:"Слот M.2"},
+ {id:"psu",n:5,name:"Блок питания",ok:true,conn:"ATX 24-pin + EPS 8-pin"},
+ {id:"cooler",n:6,name:"Кулер процессора",ok:true,conn:"Разъём CPU_FAN"},
+ {id:"monitor",n:7,name:"Монитор",ok:false,conn:"Видеовыход видеокарты"},
+ {id:"vram",n:8,name:"Видеопамять (VRAM)",ok:false,conn:"Распаяна на плате видеокарты"}
+];
+const CLS_ITEMS=[
+ {id:"mon",n:"🖥️ Монитор",t:"out"},{id:"cpu",n:"🧠 Процессор",t:"x"},
+ {id:"kbd",n:"⌨️ Клавиатура",t:"in"},{id:"head",n:"🎧 Наушники",t:"out"},
+ {id:"ram",n:"💾 Оперативная память",t:"x"},{id:"mouse",n:"🖱️ Мышь",t:"in"},
+ {id:"print",n:"🖨️ Принтер",t:"out"},{id:"psu",n:"⚡ Блок питания",t:"x"},
+ {id:"mic",n:"🎤 Микрофон",t:"in"},{id:"ssd",n:"🗄️ SSD-накопитель",t:"x"},
+ {id:"proj",n:"📽️ Проектор",t:"out"},{id:"scan",n:"📷 Сканер",t:"in"},
+ {id:"gpu",n:"🎮 Видеокарта",t:"x"},{id:"fan",n:"🌀 Кулер",t:"x"}
+];
+const KNOWN={"Д":"11","Е":"10","Ж":"001","З":"011"};
+const TASKS=[
+ {n:"00",kind:"mobo",topic:"Устройство ПК",title:"Материнская плата",bank:20,key:6,unit:"устройств",
+  text:'Отметьте устройства, которые подключаются <b>непосредственно к материнской плате</b> — в её сокеты, слоты и разъёмы. Ключ — количество отмеченных устройств.',
+  sol:'Напрямую к материнской плате подключаются <b>6</b> устройств. Монитор подключается к видеовыходу видеокарты, а микросхемы видеопамяти распаяны на самой видеокарте.'},
+ {n:"01",kind:"num",topic:"Системы счисления",title:"Десятичная → двоичная",bank:10,key:2,unit:"единиц",
+  text:'Переведите число <code>136₁₀</code> в двоичную систему счисления. <b>Сколько единиц</b> содержит полученная двоичная запись?',
+  sol:'136 = 128 + 8 = 2⁷ + 2³ → <b>10001000₂</b>. В записи две единицы. Ключ = 2.'},
+ {n:"02",kind:"num",topic:"Системы счисления",title:"Двоичная → десятичная",bank:10,key:21,unit:"₁₀",
+  text:'Переведите число <code>10101₂</code> в десятичную систему счисления.',
+  sol:'10101₂ = 1·2⁴ + 0·2³ + 1·2² + 0·2¹ + 1·2⁰ = 16 + 4 + 1 = <b>21</b>. Ключ = 21.'},
+ {n:"03",kind:"num",topic:"Двоичная арифметика",title:"Деление и вычитание",bank:16,key:7,unit:"₁₀",
+  text:'Вычислите значение выражения <code>1111001₂ : 1011₂ − 100₂</code>. Ответ запишите в <b>десятичной</b> системе счисления.',
+  sol:'1111001₂ = 121, 1011₂ = 11, 100₂ = 4. 121 : 11 = 11; 1011 − 100 = 111₂ = <b>7</b>. Ключ = 7.'},
+ {n:"04",kind:"num",topic:"Объём текстовой информации",title:"Объём текста",bank:12,key:2,unit:"КБ",
+  text:'Статья содержит <b>2048 символов</b>. Для кодирования используется <b>256-символьный алфавит</b>. Каков объём статьи в <b>КБайтах</b>?',
+  sol:'256 = 2⁸ → 8 бит = 1 байт на символ. 2048 · 1 = 2048 байт. 2048 : 1024 = <b>2 КБ</b>. Ключ = 2.'},
+ {n:"05",kind:"num",topic:"Объём графической информации",title:"Фотографии и карты памяти",bank:14,key:18,unit:"карт",
+  text:'Фотограф делает цветные фотографии размером <b>3840 × 2160 пикселей</b>, используя палитру из <b>2²⁴ цветов</b>. Для сохранения снимков он использует сменные карты памяти, каждая из которых вмещает <b>не более 8 Гбайт</b> данных. Когда на карте остаётся недостаточно места для записи новой фотографии, фотограф заменяет карту на следующую свободную. Известно, что фотограф сделал <b>5922 снимка</b>. Какое <b>минимальное количество карт</b> понадобится фотографу? В ответе запишите целое число.',
+  sol:'На карту помещается 345 снимков; 5922 : 345 = 17,16… → <b>18 карт</b>. Ключ = 18.',
+  steps:['2²⁴ цветов → 24 бита = <b>3 байта</b> на пиксель','3840 × 2160 = <b>8 294 400</b> пикселей',
+    '8 294 400 × 3 = <b>24 883 200 байт</b> — один снимок','8 Гбайт = 8 × 1024³ = <b>8 589 934 592 байт</b>',
+    '8 589 934 592 : 24 883 200 = <b>345</b> снимков на карту','5922 : 345 = 17,16… → 17 карт = 5865 снимков, остаётся 57','17 + 1 = <b>18 карт</b>']},
+ {n:"06",kind:"num",topic:"Объём звуковой информации",title:"Оцифровка звукового сообщения",bank:18,key:9,unit:"Мбайт",
+  text:'Перед отправкой сообщение оцифровывается в формате <b>моно</b> с частотой дискретизации <b>20 КГц</b> и глубиной кодирования <b>16 бит</b>. Определите <b>наименьшее количество Мбайт</b>, необходимое для сохранения сообщения в памяти, если его длительность — <b>4 минуты 18 секунд</b>. В ответе укажите только <b>целую часть</b> полученного числа.',
+  sol:'Объём ≈ 9,84 Мбайт, целая часть — <b>9</b>. Ключ = 9.',
+  steps:['4 мин 18 с = <b>258 секунд</b>','20 КГц = <b>20 000 Гц</b>; 16 бит = <b>2 байта</b>; моно = 1 канал',
+    '20 000 × 2 × 258 = <b>10 320 000 байт</b>','10 320 000 : 1024 = <b>10 078,125 Кбайт</b>',
+    '10 078,125 : 1024 ≈ <b>9,84 Мбайт</b>','Целая часть = <b>9</b>']},
+ {n:"07",kind:"num",topic:"Кодирование · условие Фано",title:"Кодовые слова для букв",bank:20,key:4,unit:"единиц",extra:"tree",
+  text:'Буквы <b>А, Б, В, Г, Д, Е, Ж и З</b> закодировали с соблюдением <b>условия Фано</b>. Известны коды: <b>Е — 10, Ж — 001, З — 011, Д — 11</b>. Какое <b>наименьшее количество двоичных знаков</b> требуется для кодирования четырёх оставшихся букв? В ответе запишите <b>суммарное количество единиц</b> в кодовых словах для букв А, Б, В, Г.',
+  known:["Е — 10","Ж — 001","З — 011","Д — 11"],
+  sol:'Свободны только поддеревья 000 и 010: А = 0000, Б = 0001, В = 0100, Г = 0101 — минимум 16 знаков. Единиц: 0 + 1 + 1 + 2 = <b>4</b>. Ключ = 4.',
+  steps:['Заняты ветви <b>10, 11, 001, 011</b>','Свободны только поддеревья <b>000</b> и <b>010</b>',
+    'Делим каждое пополам: <b>0000, 0001, 0100, 0101</b>','4 × 4 = <b>16 двоичных знаков</b> — меньше невозможно','Единиц: 0 + 1 + 1 + 2 = <b>4</b>']},
+ {n:"08",kind:"num",topic:"Устройства ввода и вывода",title:"Устройства ввода",bank:10,key:5,unit:"устройств",
+  text:'Определите <b>количество устройств ввода</b> в списке: <i>клавиатура, мышь, монитор, принтер, сканер, микрофон, колонки, веб-камера</i>.',
+  sol:'Ввод: клавиатура, мышь, сканер, микрофон, веб-камера — <b>5</b>. Вывод: монитор, принтер, колонки. Ключ = 5.'},
+ {n:"09",kind:"cls",topic:"Устройства ввода и вывода",title:"Классификация устройств",bank:14,key:8,unit:"устройства",
+  text:'<b>Перетащите плашки</b> устройств в категории «Ввод» и «Вывод». <b>Лишние устройства</b> не относятся ни к одной категории — оставьте их в пуле. В каждой категории по <b>4 устройства</b>. Когда всё распределено, нажмите <b>«Подтвердить»</b>: только тогда начисляются или списываются баллы. Ключ — количество верно распределённых устройств.',
+  devs:CLS_ITEMS.map(x=>x.n.replace(/^[^\s]+\s/,"")),
+  sol:'Ввод: клавиатура, мышь, микрофон, сканер. Вывод: монитор, наушники, принтер, проектор. Лишние: процессор, ОЗУ, блок питания, SSD, видеокарта, кулер. Ключ = <b>8</b>.'}
+];
+const KEY_SUM=TASKS.reduce((a,t)=>a+t.key,0);
+const FINAL_CODE=KEY_SUM.toString(2);
+const MAX_SCORE=TASKS.reduce((a,t)=>a+t.bank,0)+20;
+
+/* ---------- HELPERS ---------- */
+const strip=h=>{const d=document.createElement("div");d.innerHTML=h;return (d.textContent||"").replace(/\s+/g," ").trim();};
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._id);t._id=setTimeout(()=>t.classList.remove("show"),1900);}
+function measureHud(){document.documentElement.style.setProperty("--hud-h",$("#hud").offsetHeight+"px");}
+function floatPop(text,kind,anchor){
+  if(!anchor||RM)return;
+  const r=anchor.getBoundingClientRect(); if(!r.width)return;
+  const el=document.createElement("div");el.className="spop "+kind;el.textContent=text;
+  el.style.left=(r.left+r.width/2-24)+"px";el.style.top=(r.top-6)+"px";
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>{el.style.transform="translateY(-46px) scale(1.1)";el.style.opacity="0";});
+  setTimeout(()=>el.remove(),1000);
+}
+function cardScale(card){const r=card.getBoundingClientRect();return card.offsetWidth?Math.max(.35,Math.min(1,r.width/card.offsetWidth)):1;}
+
+/* ---------- STATE ---------- */
+let S,timerId=null,fitRO=null,fitPair=null,tvBuilt=false,tvSpy=null;
+function fresh(){return{phase:"idle",time:TOTAL_TIME,score:0,idx:0,keys:[],teacher:false,finished:false,previewFinal:false,
+  rt:TASKS.map(t=>({pool:t.bank,tries:0,done:false,earned:0,sel:new Set(),placed:{}})),
+  mega:{pool:20,tries:0,done:false,earned:0}};}
+
+/* ---------- AUTOFIT ---------- */
+function attachFit(box,card){
+  if(fitRO){fitRO.disconnect();fitRO=null;}
+  fitPair={box,card};
+  if(window.ResizeObserver){fitRO=new ResizeObserver(()=>doFit());fitRO.observe(card);}
+  doFit();
+}
+function doFit(){
+  if(!fitPair)return;
+  const {box,card}=fitPair;
+  const v=document.body.dataset.view;
+  if(!document.body.contains(card)||S.teacher||(v!=="quest"&&v!=="mega"))return;
+  const h=card.offsetHeight; if(!h)return;
+  const avail=Math.max(250,innerHeight-$("#hud").offsetHeight-30);
+  const s=Math.min(1,avail/h);
+  card.style.transform=s<0.999?"scale("+s.toFixed(4)+")":"none";
+  box.style.height=Math.ceil(h*s)+"px";
+}
+addEventListener("resize",()=>{measureHud();doFit();});
+
+/* ---------- HUD ---------- */
+function buildKeys(){$("#keys").innerHTML=TASKS.map((t,i)=>'<div class="kslot" data-i="'+i+'">'+(i+1)+'</div>').join("");}
+function renderKeys(){
+  $$("#keys .kslot").forEach((el,i)=>{
+    const v=S.keys[i];el.classList.remove("peek");
+    if(v!==undefined){el.textContent=v;el.classList.add("filled");}
+    else{el.classList.remove("filled");
+      if(S.teacher){el.textContent=TASKS[i].key;el.classList.add("peek");}else el.textContent=i+1;}
+  });
+  $("#keyCount").textContent=S.keys.length+"/10";
+  $("#pbar").style.width=(S.keys.length/10*100)+"%";
+  $("#fpScore").textContent="Очки: "+S.score+" / "+MAX_SCORE+" · ключи "+S.keys.length+"/10";
+}
+function recalcScore(){
+  let total=0;
+  S.rt.forEach(r=>{if(r.done)total+=r.earned;});
+  if(S.mega.done)total+=S.mega.earned;
+  S.score=total;
+  const el=$("#scoreText");el.textContent=String(total);
+  el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump");
+  $("#fpScore").textContent="Очки: "+total+" / "+MAX_SCORE+" · ключи "+S.keys.length+"/10";
+}
+function renderTime(){
+  const m=Math.floor(S.time/60),s=S.time%60;
+  $("#timeText").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  $("#ring").style.strokeDashoffset=RING_C*(1-S.time/TOTAL_TIME);
+  $("#hud").classList.toggle("warn",S.time<=300&&S.time>60);
+  $("#hud").classList.toggle("crit",S.time<=60);
+}
+function rankName(){return S.score>=140?"🎄 Главный инженер":S.score>=105?"✨ Системный архитектор":S.score>=70?"🔧 Инженер-сборщик":"🎓 Стажёр";}
+function statsHTML(){
+  const used=TOTAL_TIME-S.time,m=Math.floor(used/60),s=used%60;
+  return '<div class="stat"><div class="sl">Очки</div><div class="sv">'+S.score+'<span style="font-size:.72rem;color:var(--muted)">/'+MAX_SCORE+'</span></div></div>'+
+    '<div class="stat"><div class="sl">Ключи</div><div class="sv">'+S.keys.length+'/10</div></div>'+
+    '<div class="stat"><div class="sl">Время</div><div class="sv">'+m+':'+String(s).padStart(2,"0")+'</div></div>'+
+    '<div class="stat"><div class="sl">Ранг</div><div class="sv" style="font-size:.88rem;font-family:var(--sans)">'+rankName()+'</div></div>';
+}
+function startTimer(){
+  clearInterval(timerId);
+  timerId=setInterval(()=>{
+    if(S.phase!=="playing"||S.previewFinal||document.hidden)return;
+    S.time--;
+    if(S.time<=60&&S.time>0)SFX.tick();
+    renderTime();
+    if(S.time<=0){S.time=0;renderTime();timeUp();}
+  },1000);
+}
+function timeUp(){
+  S.phase="timeup";clearInterval(timerId);
+  $$("#stage input,#stage button,#megaView input,#megaView button").forEach(e=>e.disabled=true);
+  renderResults(true);
+  $("#timeStats").innerHTML=statsHTML();
+  $("#timeOv").hidden=false;document.body.classList.add("lock");SFX.wrong();
+}
+
+/* ---------- SVG BOARD ---------- */
+function pinGrid(x,y,w,h,cols,rows,r){let s="";
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)
+    s+='<circle cx="'+(x+(i+.5)*(w/cols)).toFixed(1)+'" cy="'+(y+(j+.5)*(h/rows)).toFixed(1)+'" r="'+r+'" fill="#0a0722" stroke="rgba(252,211,77,.32)" stroke-width=".6"/>';
+  return s;}
+function fan(cx,cy,r,cls,u){let b="";
+  for(let i=0;i<7;i++)b+='<path d="M '+cx+' '+cy+' L '+(cx+r*.92)+' '+(cy-r*.26)+' A '+(r*.92)+' '+(r*.92)+' 0 0 1 '+(cx+r*.5)+' '+(cy+r*.78)+' Z" transform="rotate('+(i*360/7)+' '+cx+' '+cy+')" fill="url(#fan'+u+')" opacity=".9"/>';
+  return '<circle cx="'+cx+'" cy="'+cy+'" r="'+(r+4)+'" fill="#0d0a26" stroke="rgba(34,211,238,.3)"/><g class="fan-spin '+(cls||"")+'">'+b+'</g><circle cx="'+cx+'" cy="'+cy+'" r="'+(r*.24)+'" fill="#161036" stroke="rgba(252,211,77,.5)"/>';}
+function hot(id,inner,halo,bx,by,n){
+  const p=PARTS.find(p=>p.id===id);
+  return '<g class="hot" data-part="'+id+'" tabindex="0" role="button" aria-label="'+p.name+'">'+inner+
+    '<rect class="halo" x="'+halo[0]+'" y="'+halo[1]+'" width="'+halo[2]+'" height="'+halo[3]+'" rx="9"/>'+
+    '<circle class="bgc" cx="'+bx+'" cy="'+by+'" r="12.5"/><text class="bgn" x="'+bx+'" y="'+(by+5)+'" text-anchor="middle">'+n+'</text>'+
+    '<rect x="'+halo[0]+'" y="'+halo[1]+'" width="'+halo[2]+'" height="'+halo[3]+'" fill="transparent" pointer-events="all"/></g>';}
+function boardSVG(u){
+  let traces="";
+  ["M100 270 L150 270 L180 300 L330 300","M100 288 L142 288 L172 318 L340 318","M322 110 L356 110","M322 140 L356 140",
+   "M322 170 L356 170","M486 180 L520 180","M486 208 L520 208","M390 340 L360 340 L340 360 L180 360","M492 380 L520 380",
+   "M110 420 L110 448 L146 486"].forEach((d,i)=>{traces+='<path d="'+d+'" fill="none" stroke="rgba(252,211,77,'+(i%3?.2:.38)+')" stroke-width="1.5"'+(i%4===0?' class="trace-flow"':'')+'/>';});
+  let caps="";[[140,110],[140,140],[140,170],[500,450],[528,450],[500,486],[528,486],[110,270],[110,306]].forEach(c=>{
+    caps+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="7" fill="#191243" stroke="rgba(34,211,238,.35)"/><path d="M'+(c[0]-4)+' '+c[1]+' h8" stroke="rgba(34,211,238,.5)"/>';});
+  let io="";for(let i=0;i<5;i++)io+='<rect x="32" y="'+(44+i*34)+'" width="48" height="23" rx="3" fill="#1a1440" stroke="rgba(232,235,250,.22)"/>';
+  const dims=[360,388,416,444].map((x,i)=>{const f=(i===0||i===2);
+    return '<rect x="'+x+'" y="64" width="20" height="200" rx="3" fill="#0d0a26" stroke="rgba(252,211,77,.35)"/>'+
+      (f?'<rect x="'+(x+2)+'" y="68" width="16" height="192" rx="2" fill="url(#ram'+u+')"/>'+
+        [0,1,2,3,4].map(k=>'<rect x="'+(x+5)+'" y="'+(84+k*34)+'" width="10" height="21" rx="1.5" fill="#0a0722" stroke="rgba(74,222,128,.35)"/>').join("")+
+        '<rect x="'+(x+2)+'" y="68" width="16" height="9" fill="url(#gold'+u+')"/>':"");}).join("");
+  const vram=[[306,412],[336,412],[366,412],[306,498],[336,498],[366,498]].map(p=>
+    '<rect x="'+p[0]+'" y="'+p[1]+'" width="24" height="12" rx="2" fill="#1c1546" stroke="rgba(244,114,182,.75)"/>').join("");
+  return '<svg class="mb-svg" viewBox="0 0 920 560" role="img" aria-label="Материнская плата и восемь устройств">'+
+  '<defs><linearGradient id="board'+u+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#241a5c"/><stop offset="1" stop-color="#0f0b2c"/></linearGradient>'+
+  '<linearGradient id="gold'+u+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#c9922f"/></linearGradient>'+
+  '<linearGradient id="ram'+u+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d3f5e"/><stop offset="1" stop-color="#12283d"/></linearGradient>'+
+  '<linearGradient id="cpu'+u+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2e8f5"/><stop offset="1" stop-color="#8b93b8"/></linearGradient>'+
+  '<linearGradient id="gpu'+u+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#221b52"/><stop offset="1" stop-color="#0d0a26"/></linearGradient>'+
+  '<linearGradient id="fan'+u+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b3183"/><stop offset="1" stop-color="#1a1440"/></linearGradient>'+
+  '<linearGradient id="scr'+u+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1f5e"/><stop offset=".5" stop-color="#4a1d47"/><stop offset="1" stop-color="#12283d"/></linearGradient></defs>'+
+  '<rect x="24" y="24" width="580" height="512" rx="12" fill="url(#board'+u+')" stroke="rgba(167,139,250,.55)" stroke-width="2"/>'+
+  [[46,46],[582,46],[46,514],[582,514]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="6" fill="#0a0722" stroke="rgba(252,211,77,.5)"/>').join("")+
+  traces+caps+'<rect x="24" y="36" width="62" height="188" rx="5" fill="#100c2c" stroke="rgba(232,235,250,.18)"/>'+io+
+  '<text x="55" y="240" text-anchor="middle" fill="rgba(232,235,250,.38)" font-family="monospace" font-size="9">REAR I/O</text>'+
+  '<rect x="520" y="80" width="42" height="110" rx="4" fill="#161036" stroke="rgba(252,211,77,.5)"/>'+pinGrid(523,83,36,104,2,12,2.4)+
+  '<text x="541" y="204" text-anchor="middle" fill="rgba(252,211,77,.5)" font-family="monospace" font-size="8.5">ATX_PWR</text>'+
+  '<rect x="490" y="36" width="64" height="24" rx="3" fill="#161036" stroke="rgba(252,211,77,.5)"/>'+pinGrid(493,39,58,18,4,2,2.2)+
+  '<rect x="300" y="44" width="32" height="12" rx="2" fill="#161036" stroke="rgba(34,211,238,.6)"/>'+
+  '<text x="316" y="70" text-anchor="middle" fill="rgba(34,211,238,.55)" font-family="monospace" font-size="8.5">CPU_FAN</text>'+
+  '<rect x="390" y="300" width="100" height="80" rx="7" fill="#1a1440" stroke="rgba(34,211,238,.35)"/>'+
+  [0,1,2,3,4,5].map(i=>'<rect x="'+(397+i*15)+'" y="307" width="7" height="66" rx="2" fill="#0f0b2c"/>').join("")+
+  '<text x="440" y="394" text-anchor="middle" fill="rgba(34,211,238,.45)" font-family="monospace" font-size="9">CHIPSET</text>'+
+  '<rect x="505" y="300" width="60" height="70" rx="5" fill="#130f33" stroke="rgba(252,211,77,.3)"/>'+
+  [0,1,2,3].map(i=>'<rect x="511" y="'+(306+i*16)+'" width="48" height="10" rx="2" fill="#241d55"/>').join("")+
+  '<circle cx="536" cy="418" r="19" fill="#1c1546" stroke="rgba(232,235,250,.35)"/><text x="536" y="422" text-anchor="middle" fill="rgba(232,235,250,.45)" font-family="monospace" font-size="8">CMOS</text>'+
+  '<g fill="none" stroke-linecap="round">'+
+    '<path d="M562 130 C 600 130, 612 104, 650 104" stroke="#fcd34d" stroke-width="6" opacity=".85"/>'+
+    '<path d="M554 48 C 600 48, 612 80, 650 84" stroke="#fcd34d" stroke-width="4" opacity=".6"/>'+
+    '<path d="M316 56 C 330 110, 580 180, 650 268" stroke="#22d3ee" stroke-width="3.5" opacity=".7"/>'+
+    '<path d="M462 438 C 540 438, 590 460, 650 430" stroke="#f472b6" stroke-width="4.5" opacity=".8"/></g>'+
+  hot("cpu",'<rect x="170" y="80" width="150" height="150" rx="7" fill="#120e30" stroke="rgba(252,211,77,.55)"/>'+pinGrid(177,87,136,136,11,11,1.9)+
+    '<rect x="188" y="98" width="114" height="114" rx="5" fill="url(#cpu'+u+')" stroke="#eef2fb" stroke-width="1.1"/>'+
+    '<text x="245" y="152" text-anchor="middle" font-family="monospace" font-size="19" font-weight="800" fill="#2b2f45">CPU</text>'+
+    '<text x="245" y="170" text-anchor="middle" font-family="monospace" font-size="9" fill="#454b66">SOCKET</text>'+
+    '<text x="245" y="252" text-anchor="middle" fill="#e8ebfa" font-size="12.5" font-weight="600">Процессор</text>',[162,72,166,166],176,86,1)+
+  hot("ram",dims+'<text x="412" y="286" text-anchor="middle" fill="#e8ebfa" font-size="12.5" font-weight="600">Оперативная память</text>',[352,56,120,216],366,70,2)+
+  hot("ssd",'<rect x="160" y="300" width="190" height="24" rx="4" fill="#0d0a26" stroke="rgba(252,211,77,.45)"/>'+
+    '<rect x="169" y="303" width="168" height="18" rx="2" fill="url(#ram'+u+')" stroke="rgba(74,222,128,.3)"/>'+
+    '<rect x="176" y="306" width="24" height="11" rx="1.5" fill="#0a0722" stroke="rgba(74,222,128,.45)"/>'+
+    '<rect x="208" y="306" width="42" height="11" rx="1.5" fill="#0a0722" stroke="rgba(74,222,128,.45)"/>'+
+    '<rect x="258" y="306" width="42" height="11" rx="1.5" fill="#0a0722" stroke="rgba(74,222,128,.45)"/>'+
+    '<rect x="316" y="305" width="16" height="14" fill="url(#gold'+u+')"/>'+
+    '<text x="255" y="292" text-anchor="middle" fill="#e8ebfa" font-size="12.5" font-weight="600">SSD M.2</text>',[152,292,206,40],166,306,4)+
+  hot("gpu",'<rect x="110" y="386" width="310" height="18" rx="3" fill="#0d0a26" stroke="rgba(252,211,77,.45)"/>'+
+    '<text x="116" y="382" fill="rgba(252,211,77,.5)" font-family="monospace" font-size="8.5">PCIEX16</text>'+
+    '<rect x="140" y="400" width="160" height="10" fill="url(#gold'+u+')"/>'+
+    '<rect x="100" y="406" width="360" height="120" rx="9" fill="url(#gpu'+u+')" stroke="rgba(34,211,238,.45)" stroke-width="1.6"/>'+
+    fan(160,466,36,"",u)+fan(255,466,36,"slow",u)+
+    '<rect x="320" y="430" width="64" height="64" rx="5" fill="#1c1546" stroke="rgba(34,211,238,.7)"/>'+
+    '<text x="352" y="468" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#22d3ee">GPU</text>'+
+    '<rect x="446" y="424" width="14" height="20" rx="2" fill="#241d55" stroke="rgba(244,114,182,.7)"/>'+
+    '<rect x="446" y="452" width="14" height="20" rx="2" fill="#241d55" stroke="rgba(244,114,182,.7)"/>'+
+    '<text x="185" y="424" text-anchor="middle" fill="#e8ebfa" font-size="12.5" font-weight="600">Видеокарта</text>',[94,398,374,136],106,412,3)+
+  hot("vram",vram+'<text x="352" y="520" text-anchor="middle" fill="#e8ebfa" font-size="11.5" font-weight="600">Видеопамять (VRAM)</text>',[300,404,100,110],390,414,8)+
+  hot("psu",'<rect x="650" y="50" width="240" height="130" rx="9" fill="#161036" stroke="rgba(252,211,77,.55)" stroke-width="1.6"/>'+
+    fan(712,115,36,"slow",u)+[0,1,2,3,4].map(i=>'<rect x="'+(782+i*18)+'" y="74" width="8" height="82" rx="3" fill="#0f0b2c"/>').join("")+
+    '<text x="828" y="170" text-anchor="middle" fill="#e8ebfa" font-size="12.5" font-weight="600">Блок питания</text>',[644,44,252,142],656,56,5)+
+  hot("cooler",'<rect x="650" y="210" width="170" height="130" rx="9" fill="#130f33" stroke="rgba(34,211,238,.5)" stroke-width="1.6"/>'+
+    [0,1,2,3,4,5,6].map(i=>'<rect x="'+(659+i*10)+'" y="219" width="5" height="112" rx="2" fill="#241d55"/>').join("")+
+    fan(770,275,34,"",u)+'<text x="735" y="358" text-anchor="middle" fill="#e8ebfa" font-size="12.5" font-weight="600">Кулер процессора</text>',[644,204,182,142],656,216,6)+
+  hot("monitor",'<rect x="650" y="370" width="240" height="140" rx="8" fill="#0f0b2c" stroke="rgba(244,114,182,.55)" stroke-width="1.6"/>'+
+    '<rect x="659" y="379" width="222" height="122" rx="5" fill="url(#scr'+u+')"/>'+
+    '<path d="M674 482 L712 430 L748 468 L786 414 L828 458 L868 424" fill="none" stroke="rgba(74,222,128,.65)" stroke-width="2.4"/>'+
+    '<path d="M745 510 h50 l9 22 h-68 z" fill="#1a1440" stroke="rgba(244,114,182,.4)"/>'+
+    '<rect x="720" y="532" width="100" height="8" rx="4" fill="#1a1440" stroke="rgba(244,114,182,.4)"/>'+
+    '<text x="770" y="556" text-anchor="middle" fill="#e8ebfa" font-size="12.5" font-weight="600">Монитор</text>',[644,364,252,182],656,376,7)+
+  '</svg>';
+}
+
+/* ---------- TREE ---------- */
+function treeSVG(u){
+  const nodes={};
+  const ensure=c=>nodes[c]||(nodes[c]={code:c,children:[],letter:null});
+  ensure("");
+  Object.keys(KNOWN).forEach(L=>{const c=KNOWN[L];
+    for(let i=1;i<=c.length;i++){const p=c.slice(0,i-1),ch=c.slice(0,i);ensure(p);ensure(ch);
+      if(nodes[p].children.indexOf(ch)<0)nodes[p].children.push(ch);}
+    nodes[c].letter=L;});
+  const leaves=Object.keys(nodes).map(k=>nodes[k]).filter(n=>n.letter).sort((a,b)=>a.code<b.code?-1:1);
+  const W=720,slot=W/leaves.length;
+  leaves.forEach((n,i)=>{n.x=(i+.5)*slot;});
+  (function setX(c){const n=nodes[c];if(n.letter)return n.x;n.children.forEach(setX);
+    n.x=n.children.reduce((a,k)=>a+nodes[k].x,0)/n.children.length;return n.x;})("");
+  Object.keys(nodes).forEach(k=>{nodes[k].y=58+k.length*82;});
+  let s='<svg class="ft" data-ft viewBox="0 0 720 350" role="img" aria-label="Дерево кодов: у каждого узла подписан его код">'+
+    '<defs><linearGradient id="lc'+u+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5f3fc"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>'+
+    '<linearGradient id="lg'+u+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fcd34d"/></linearGradient></defs>';
+  Object.keys(nodes).forEach(k=>{const n=nodes[k];
+    n.children.forEach(c=>{const m=nodes[c];
+      s+='<line class="ft-edge" data-code="'+c+'" x1="'+n.x.toFixed(1)+'" y1="'+n.y+'" x2="'+m.x.toFixed(1)+'" y2="'+m.y+'"/>';});});
+  Object.keys(nodes).forEach(k=>{const n=nodes[k];
+    if(n.letter){
+      s+='<g class="ft-leafg" data-letter="'+n.letter+'" data-code="'+n.code+'" tabindex="0" role="button" aria-label="Буква '+n.letter+', код '+n.code+'">'+
+        '<circle class="ft-leaf" cx="'+n.x.toFixed(1)+'" cy="'+n.y+'" r="19" fill="url(#lc'+u+')"/>'+
+        '<text class="ft-letter" x="'+n.x.toFixed(1)+'" y="'+(n.y+6)+'" text-anchor="middle">'+n.letter+'</text>'+
+        '<text class="ft-code" x="'+n.x.toFixed(1)+'" y="'+(n.y+36)+'" text-anchor="middle">'+n.code+'</text></g>';
+    } else {
+      s+='<circle class="ft-node" cx="'+n.x.toFixed(1)+'" cy="'+n.y+'" r="'+(k===""?8:6)+'"/>'+
+         '<text class="ft-nlabel" x="'+n.x.toFixed(1)+'" y="'+(n.y-13)+'" text-anchor="middle">'+(k===""?"корень":k)+'</text>';
+    }});
+  s+='<text x="16" y="20" fill="#9aa3c7" font-family="monospace" font-size="11">код узла — путь от корня · показаны только заданные буквы</text></svg>';
+  return s;
+}
+const ftCSS=u=>'.ft-edge{stroke:#3b3183;stroke-width:2}.ft-edge.hot{stroke:#fcd34d;stroke-width:3.6}.ft-node{fill:#1b1546;stroke:#6d5bb8;stroke-width:1.4}.ft-nlabel{fill:#c4b5fd;font:700 12px monospace}.ft-leaf{fill:url(#lc'+u+');stroke:#22d3ee;stroke-width:1.8}.ft-letter{fill:#062a33;font:800 15px sans-serif}.ft-code{fill:#fde68a;font:700 13px monospace}.ft-leafg.on .ft-leaf{fill:url(#lg'+u+');stroke:#fde68a}.ft-leafg.on .ft-letter{fill:#2a1c02}';
+
+/* ---------- SOLUTION ---------- */
+function solHTML(t){
+  let s='<p>'+t.sol+'</p>';
+  if(t.steps)s+='<div class="steps">'+t.steps.map((x,i)=>'<div class="step"><i>'+(i+1)+'</i><span>'+x+'</span></div>').join("")+'</div>';
+  if(t.kind==="mobo")s+='<div class="sol-list">'+PARTS.map(p=>'<div class="'+(p.ok?"yes":"no")+'">'+(p.ok?"✔ ":"✘ ")+'<b>'+p.name+'</b><em>'+p.conn+'</em></div>').join("")+'</div>';
+  if(t.kind==="cls"){const g=k=>CLS_ITEMS.filter(x=>x.t===k).map(x=>x.n).join(", ");
+    s+='<div class="sol-list"><div class="yes"><b>Ввод (4)</b><em>'+g("in")+'</em></div><div class="yes"><b>Вывод (4)</b><em>'+g("out")+'</em></div><div class="no"><b>Лишние (6)</b><em>'+g("x")+'</em></div></div>';}
+  return s;
+}
+
+/* ---------- TASK MARKUP ---------- */
+function bankHTML(t,rt){
+  const total=Math.ceil(t.bank/2),alive=Math.ceil(rt.pool/2);
+  let p="";for(let i=0;i<total;i++)p+='<span class="pip'+(i<alive?"":" dead")+'"></span>';
+  return '<div class="bank'+(rt.pool<=6?" low":"")+(rt.pool===0?" zero":"")+'" data-bank><div class="bl" data-bl>Банк</div><div class="bv" data-bv>'+rt.pool+'</div><div class="pips">'+p+'</div></div>';
+}
+function taskHTML(t,rt,i,mode){
+  const u=uid();
+  let viz="",side="";
+  if(t.kind==="num"){
+    side='<div class="ans"><div class="field"><input type="text" inputmode="numeric" autocomplete="off" data-inp placeholder="Ваш ответ" aria-label="Ответ">'+
+      (t.unit?'<span class="unit">'+t.unit+'</span>':"")+'</div><button class="btn" data-sub>Проверить</button>'+
+      (mode==="demo"?'<span class="anskey">Ответ: '+t.key+'</span>':"")+'</div>';
+    if(t.extra==="tree"){
+      viz='<div class="subpanel"><div class="subhead"><h4>◆ Дерево кодов</h4>'+
+        '<button class="mini" data-tree-reset>Сбросить подсветку</button>'+
+        '<button class="mini teacher-only" data-svg-copy>Копировать SVG</button>'+
+        '<button class="mini teacher-only" data-svg-dl>Скачать SVG</button></div>'+treeSVG(u)+
+        '<div class="lchips" data-lchips>'+Object.keys(KNOWN).sort().map(l=>'<button class="lchip" data-letter="'+l+'">'+l+'</button>').join("")+'</div>'+
+        '<div class="readout" data-tread>Нажмите на букву — подсветится путь от корня к её коду.</div></div>';
+    }
+  } else if(t.kind==="mobo"){
+    viz='<div class="subpanel"><div class="subhead"><h4>◆ Схема платы · нажмите на устройство</h4>'+
+      '<button class="mini" data-board-reset>Сбросить выбор</button></div>'+boardSVG(u)+
+      '<div class="parts">'+PARTS.map(p=>'<button class="chip" data-chip="'+p.id+'"><i>'+p.n+'</i><span>'+p.name+
+      '<em class="conn">'+p.conn+'</em></span></button>').join("")+'</div>'+
+      '<div class="readout" data-bread>Выберите устройство на схеме или в списке.</div></div>';
+    side='<div class="mb-bar"><div class="counter">Отмечено: <b data-count>0</b> из 8</div>'+
+      '<button class="btn" data-sub disabled>Подтвердить</button>'+
+      (mode==="demo"?'<span class="anskey">Ответ: 6</span>':"")+'</div>';
+  } else {
+    viz='<div class="subpanel" data-cls><div class="subhead"><h4>◆ Перетащите плашки в категории</h4>'+
+      '<button class="mini" data-cls-reset>Сбросить</button></div>'+
+      '<div class="buckets"><div class="bucket in" data-b="in" tabindex="0" role="button" aria-label="Категория Ввод"><h5>⌨ Ввод · <span data-cin>0</span></h5><div class="drop" data-din></div></div>'+
+      '<div class="bucket out" data-b="out" tabindex="0" role="button" aria-label="Категория Вывод"><h5>🖥 Вывод · <span data-cout>0</span></h5><div class="drop" data-dout></div></div></div>'+
+      '<p class="poollab">Пул устройств · лишние останутся здесь</p><div class="pool" data-pool tabindex="0" role="button" aria-label="Пул устройств"></div>'+
+      '<p class="draghint">Перетаскивание не оценивается. Баллы меняются только после кнопки «Подтвердить».</p>'+
+      '<div class="readout" data-clsread></div></div>';
+    side='<div class="mb-bar"><div class="counter">В категориях: <b data-clscount>0</b> из 14</div>'+
+      '<button class="btn" data-sub disabled>Подтвердить</button>'+
+      (mode==="demo"?'<span class="anskey">Ответ: 8</span>':"")+'</div>';
+  }
+  const known=t.known?'<div class="known">'+t.known.map(k=>"<span>"+k+"</span>").join("")+'</div>':"";
+  const solo=!viz;
+  const inner='<div class="rail"><div class="num">'+t.n+'</div>'+bankHTML(t,rt)+
+    '<div class="railk">ключ '+(i+1)+(mode==="demo"?'<b>'+t.key+'</b>':"")+'</div></div>'+
+    '<div class="body"><span class="tag">'+t.topic+'</span><h2>'+t.title+'</h2>'+
+    '<div class="work'+(solo?" solo":"")+'"><div class="w-main"><p class="prompt">'+t.text+'</p>'+known+'</div>'+
+    (viz?'<div class="w-viz">'+viz+'</div>':"")+
+    '<div class="w-side">'+side+'<div class="fb" data-fb role="status" aria-live="polite"></div></div></div>'+
+    '<div class="teacher-layer"><div class="tl">Ответ и разбор</div>'+
+    '<div class="av">Ответ: '+t.key+' · ключ '+(i+1)+': '+t.key+' · банк: '+t.bank+' очков</div>'+solHTML(t)+'</div></div>';
+  const cls="card task"+(mode==="demo"?" demo in":"");
+  const search=strip(t.title+" "+t.topic+" "+t.text+" "+(t.devs||[]).join(" ")).toLowerCase();
+  if(mode==="demo") return '<article class="'+cls+'" id="tv-'+t.n+'" data-search="'+search+'" data-i="'+i+'">'+inner+'</article>';
+  return '<div class="fitbox" data-fitbox><article class="'+cls+'" data-fitcard data-i="'+i+'">'+inner+'</article></div>';
+}
+
+/* ---------- BIND ---------- */
+function bindTask(card,t,rt,i,mode){
+  const sub=card.querySelector("[data-sub]");
+  const fit=()=>{if(mode==="play")doFit();};
+  const say=(cls,html)=>{const f=card.querySelector("[data-fb]");f.className="fb show "+cls;f.innerHTML=html;fit();};
+  card.__say=say;
+  const active=()=>!rt.done&&(mode==="demo"||S.phase==="playing");
+  if(t.kind==="num"){
+    const inp=card.querySelector("[data-inp]");
+    const go=()=>{
+      if(!active())return;
+      const v=inp.value.trim();
+      if(!/^-?\d+$/.test(v)){say("no","Введите число.");return;}
+      const ok=parseInt(v,10)===t.key;
+      if(mode==="demo"){say(ok?"ok":"no",ok?"Верно. Ответ: <b>"+t.key+"</b>":"Неверно. Правильный ответ: <b>"+t.key+"</b>");ok?SFX.correct():SFX.wrong();return;}
+      judge(card,t,rt,i,ok,sub);
+    };
+    sub.addEventListener("click",go);
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter")go();});
+  }
+  if(t.extra==="tree"){
+    const svg=card.querySelector("[data-ft]");
+    const m=svg?svg.innerHTML.match(/id="lc(g\d+)"/):null;
+    bindTree(card,m?m[1]:"g1");
+  }
+  if(t.kind==="mobo"){
+    const cnt=card.querySelector("[data-count]"),read=card.querySelector("[data-bread]");
+    const sync=()=>{
+      cnt.textContent=rt.sel.size;
+      sub.disabled=rt.sel.size===0||rt.done;
+      sub.textContent="Подтвердить · "+rt.sel.size;
+      PARTS.forEach(p=>{
+        const on=rt.sel.has(p.id);
+        const g=card.querySelector('.hot[data-part="'+p.id+'"]'),c=card.querySelector('.chip[data-chip="'+p.id+'"]');
+        if(g)g.classList.toggle("on",on);if(c)c.classList.toggle("on",on);});
+      fit();
+    };
+    const info=id=>{const p=PARTS.find(x=>x.id===id);
+      read.innerHTML='<b>'+p.n+'. '+p.name+'</b>'+(S.teacher?' · '+p.conn+' · <span class="'+(p.ok?"ok":"no")+'">'+(p.ok?"✔ к плате":"✘ не к плате")+'</span>':(rt.sel.has(id)?" · отмечено":" · не отмечено"));};
+    const toggle=id=>{ if(!active())return;
+      rt.sel.has(id)?rt.sel.delete(id):rt.sel.add(id);
+      SFX.blip(rt.sel.has(id)?880:520,.09,"sine",.14);sync();info(id); };
+    card.querySelectorAll(".hot").forEach(g=>{
+      g.addEventListener("click",()=>toggle(g.dataset.part));
+      g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(g.dataset.part);}});});
+    card.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>toggle(c.dataset.chip)));
+    card.querySelector("[data-board-reset]").addEventListener("click",()=>{
+      if(!active())return;rt.sel.clear();sync();read.textContent="Выбор сброшен.";SFX.click();});
+    sub.addEventListener("click",()=>{
+      if(!active())return;
+      const ok=PARTS.filter(p=>p.ok).every(p=>rt.sel.has(p.id))&&rt.sel.size===6;
+      if(mode==="demo"){say(ok?"ok":"no",ok?"Верно: подключаются <b>6</b> устройств.":"Неверно. Правильный ответ: <b>6</b> устройств.");ok?SFX.correct():SFX.wrong();return;}
+      judge(card,t,rt,i,ok,sub);});
+    sync();
+  }
+  if(t.kind==="cls") bindClassifier(card,t,rt,i,mode,sub,say,active,fit);
+}
+function bindClassifier(card,t,rt,i,mode,sub,say,active,fit){
+  const root=card.querySelector("[data-cls]");
+  const pool=root.querySelector("[data-pool]"),din=root.querySelector("[data-din]"),dout=root.querySelector("[data-dout]");
+  const buckets=Array.from(root.querySelectorAll(".bucket"));
+  const zones=[...buckets,pool];
+  const placed=rt.placed||(rt.placed={});
+  let sel=null,success=false;
+  const count=()=>Object.keys(placed).length;
+  const draw=msg=>{
+    pool.innerHTML="";din.innerHTML="";dout.innerHTML="";
+    CLS_ITEMS.forEach(it=>{
+      const b=document.createElement("button");b.type="button";b.dataset.id=it.id;
+      b.className="dcard"+(placed[it.id]?" placed":"")+(sel===it.id?" sel":"")+(success&&placed[it.id]?" ok":"");
+      b.innerHTML='<span>'+it.n+'</span><em class="tbadge '+it.t+'">'+(it.t==="in"?"ввод":it.t==="out"?"вывод":"лишнее")+'</em>';
+      if(rt.done&&!success)b.disabled=true;
+      if(success)b.disabled=true;
+      (placed[it.id]==="in"?din:placed[it.id]==="out"?dout:pool).appendChild(b);});
+    const nIn=Object.keys(placed).filter(k=>placed[k]==="in").length;
+    const nOut=Object.keys(placed).filter(k=>placed[k]==="out").length;
+    root.querySelector("[data-cin]").textContent=nIn;root.querySelector("[data-cout]").textContent=nOut;
+    const c=card.querySelector("[data-clscount]");if(c)c.textContent=count();
+    root.querySelector("[data-clsread]").innerHTML=msg||(success
+      ? '<span class="ok">Подтверждено: все 8 устройств на местах, 6 лишних остались в пуле.</span>'
+      : 'В категориях: <b>'+count()+'</b> · в пуле: <b>'+(CLS_ITEMS.length-count())+'</b>. Нажмите «Подтвердить», когда будете готовы.');
+    sub.disabled=rt.done||count()===0;
+    sub.textContent=success?"Подтверждено ✓":"Подтвердить";
+    buckets.forEach(b=>b.classList.toggle("armed",!!sel&&!rt.done));
+    fit();
+  };
+  card.__clsDraw=draw;
+  const moveTo=(id,zone)=>{
+    if(!active())return;
+    if(zone==="pool")delete placed[id];else placed[id]=zone;
+    sel=null;SFX.drop();draw();
+  };
+  const clickChip=id=>{
+    if(!active())return;
+    if(placed[id]){delete placed[id];sel=null;SFX.click();draw("Плашка возвращена в пул.");return;}
+    sel=sel===id?null:id;SFX.pick();draw();
+  };
+  /* pointer drag */
+  root.addEventListener("pointerdown",e=>{
+    const chip=e.target.closest(".dcard");
+    if(!chip||!active())return;
+    if(e.button!==0&&e.pointerType==="mouse")return;
+    const id=chip.dataset.id,sx=e.clientX,sy=e.clientY;
+    const sc=cardScale(card);
+    let moved=false,ghost=null;
+    const move=ev=>{
+      if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>6){
+        moved=true;
+        ghost=chip.cloneNode(true);
+        ghost.className="dcard dragghost";
+        ghost.style.width=chip.offsetWidth+"px";
+        ghost.style.transform="translate(-50%,-50%) scale("+sc+")";
+        document.body.appendChild(ghost);
+        chip.classList.add("dragging");
+        zones.forEach(z=>z.classList.add("dropready"));
+        SFX.pick();
+      }
+      if(moved&&ghost){
+        ghost.style.left=ev.clientX+"px";ghost.style.top=ev.clientY+"px";
+        const el=document.elementFromPoint(ev.clientX,ev.clientY);
+        const z=el?el.closest(".bucket,[data-pool]"):null;
+        zones.forEach(zz=>zz.classList.toggle("over",zz===z&&root.contains(zz)));
+      }
+    };
+    const up=ev=>{
+      removeEventListener("pointermove",move);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);
+      zones.forEach(z=>z.classList.remove("dropready","over"));
+      if(ghost){ghost.remove();ghost=null;}
+      chip.classList.remove("dragging");
+      if(moved){
+        const el=document.elementFromPoint(ev.clientX,ev.clientY);
+        const z=el?el.closest(".bucket,[data-pool]"):null;
+        if(z&&root.contains(z)) moveTo(id,z.classList.contains("bucket")?z.dataset.b:"pool");
+        else draw();
+      } else clickChip(id);
+    };
+    addEventListener("pointermove",move);addEventListener("pointerup",up);addEventListener("pointercancel",up);
+    e.preventDefault();
+  });
+  /* keyboard chips */
+  root.addEventListener("click",e=>{
+    if(e.detail!==0)return;
+    const chip=e.target.closest(".dcard");
+    if(chip){clickChip(chip.dataset.id);return;}
+    const b=e.target.closest(".bucket");
+    if(b&&sel){moveTo(sel,b.dataset.b);return;}
+    if(e.target.closest("[data-pool]")&&sel)moveTo(sel,"pool");
+  });
+  /* click zones with selected chip */
+  buckets.forEach(b=>b.addEventListener("click",e=>{
+    if(e.target.closest(".dcard"))return;
+    if(sel)moveTo(sel,b.dataset.b);
+  }));
+  pool.addEventListener("click",e=>{ if(e.target.closest(".dcard"))return; if(sel)moveTo(sel,"pool"); });
+  root.querySelector("[data-cls-reset]").addEventListener("click",()=>{
+    if(!active())return;
+    Object.keys(placed).forEach(k=>delete placed[k]);sel=null;SFX.click();draw("Все плашки возвращены в пул.");
+  });
+  sub.addEventListener("click",()=>{
+    if(!active())return;
+    const ok=count()===8&&CLS_ITEMS.filter(x=>x.t!=="x").every(x=>placed[x.id]===x.t);
+    if(mode==="demo"){
+      if(ok){success=true;SFX.correct();say("ok","Верно: <b>8</b> устройств распределены правильно, 6 лишних остались в пуле.");draw();}
+      else{SFX.wrong();say("no","Пока не всё верно. Правильный ответ: по 4 устройства в каждой категории, 6 лишних в пуле.");}
+      return;
+    }
+    if(ok){success=true;draw();judge(card,t,rt,i,true,sub);}
+    else{
+      wrong(card,t,rt,i,sub);
+      if(!rt.done) say("no","Не всё распределено верно. <b>−2 очка</b> из банка. Осталось: <b>"+rt.pool+"</b>. Попытка "+rt.tries+". Переставьте плашки и подтвердите снова.");
+    }
+  });
+  draw();
+}
+function bindTree(card,u){
+  const ft=card.querySelector("[data-ft]"),read=card.querySelector("[data-tread]");
+  if(!ft)return;
+  const hotPath=code=>{
+    $$(".ft-edge",ft).forEach(e=>e.classList.toggle("hot",!!code&&code.indexOf(e.dataset.code)===0));
+    $$(".ft-leafg",ft).forEach(g=>{
+      const on=!!code&&g.dataset.code===code;
+      g.classList.toggle("on",on);
+      const c=g.querySelector(".ft-leaf");if(c)c.setAttribute("fill","url(#"+(on?"lg":"lc")+u+")");});
+  };
+  const pick=L=>{const code=KNOWN[L];if(!code)return;
+    $$("[data-lchips] .lchip",card).forEach(c=>c.classList.toggle("on",c.dataset.letter===L));
+    hotPath(code);
+    read.innerHTML='<b>'+L+'</b> = <b>'+code+'</b> · длина: <b>'+code.length+'</b> · единиц: <b>'+((code.match(/1/g)||[]).length)+'</b>';
+    SFX.blip(660+code.length*110,.14,"triangle",.16);};
+  card.querySelector("[data-lchips]").addEventListener("click",e=>{const b=e.target.closest(".lchip");if(b)pick(b.dataset.letter);});
+  ft.addEventListener("click",e=>{const g=e.target.closest("[data-letter]");if(g)pick(g.dataset.letter);});
+  ft.addEventListener("keydown",e=>{const g=e.target.closest("[data-letter]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(g.dataset.letter);}});
+  ft.addEventListener("mouseover",e=>{const g=e.target.closest("[data-letter]");if(g)hotPath(g.dataset.code);});
+  ft.addEventListener("mouseleave",()=>{const on=card.querySelector(".lchip.on");hotPath(on?KNOWN[on.dataset.letter]:null);});
+  card.querySelector("[data-tree-reset]").addEventListener("click",()=>{
+    $$(".lchip",card).forEach(c=>c.classList.remove("on"));hotPath(null);
+    read.textContent="Нажмите на букву — подсветится путь от корня к её коду.";SFX.click();});
+  const src=()=>{const clone=ft.cloneNode(true);clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
+    const st=document.createElementNS("http://www.w3.org/2000/svg","style");st.textContent=ftCSS(u);
+    const bg=document.createElementNS("http://www.w3.org/2000/svg","rect");
+    bg.setAttribute("width","720");bg.setAttribute("height","350");bg.setAttribute("fill","#0b0824");
+    clone.insertBefore(bg,clone.firstChild);clone.insertBefore(st,clone.firstChild);
+    return '<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(clone);};
+  const dl=card.querySelector("[data-svg-dl]"),cp=card.querySelector("[data-svg-copy]");
+  if(dl)dl.addEventListener("click",()=>{
+    const url=URL.createObjectURL(new Blob([src()],{type:"image/svg+xml;charset=utf-8"}));
+    const a=document.createElement("a");a.href=url;a.download="fano-codes.svg";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);toast("SVG сохранён");SFX.key();});
+  if(cp)cp.addEventListener("click",async()=>{const s=src();
+    try{await navigator.clipboard.writeText(s);}catch(e){const ta=document.createElement("textarea");ta.value=s;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(_){}ta.remove();}
+    toast("SVG скопирован");SFX.key();});
+}
+
+/* ---------- SCORING ---------- */
+function updBank(card,rt){
+  const b=card.querySelector("[data-bank]");if(!b)return;
+  b.querySelector("[data-bv]").textContent=rt.pool;
+  b.classList.toggle("low",rt.pool<=6);b.classList.toggle("zero",rt.pool===0);
+  const alive=Math.ceil(rt.pool/2);
+  Array.from(b.querySelectorAll(".pip")).forEach((p,i)=>p.classList.toggle("dead",i>=alive));
+}
+function wrong(card,t,rt,i,srcEl){
+  rt.tries++;rt.pool=Math.max(0,rt.pool-2);
+  updBank(card,rt);SFX.wrong();
+  floatPop("−2","minus",card.querySelector("[data-bank]"));
+  card.classList.add("shake");setTimeout(()=>card.classList.remove("shake"),460);
+  if(rt.pool===0)complete(card,t,rt,i,false,srcEl);
+  else if(t.kind!=="cls")card.__say("no","Неверно. <b>−2 очка</b> из банка задания. Осталось: <b>"+rt.pool+"</b>. Попытка "+rt.tries+".");
+}
+function judge(card,t,rt,i,ok,srcEl){
+  if(rt.done||S.phase!=="playing")return;
+  if(ok)complete(card,t,rt,i,true,srcEl);else wrong(card,t,rt,i,srcEl);
+}
+function complete(card,t,rt,i,success,srcEl){
+  rt.done=true;rt.earned=success?rt.pool:0;
+  S.keys.push(t.key);
+  const b=card.querySelector("[data-bank]");
+  if(b){b.classList.add("got");b.querySelector("[data-bl]").textContent="Получено";b.querySelector("[data-bv]").textContent=rt.earned;}
+  $$("button,input",card).forEach(e=>{ if(!e.classList.contains("dcard")||!success)e.disabled=true; });
+  $$(".hot",card).forEach(g=>g.style.pointerEvents="none");
+  $$(".dcard",card).forEach(c=>c.style.pointerEvents="none");
+  if(success){SFX.correct();card.__say("ok","Верно! <b>+"+rt.earned+" очков</b> в общий счёт. Ключ №"+(i+1)+": <b>"+t.key+"</b>");}
+  else card.__say("zero","Банк исчерпан — <b>0 очков</b>. Ключ №"+(i+1)+" выдан: <b>"+t.key+"</b>. Разбор будет доступен в итогах.");
+  recalcScore();
+  if(rt.earned>0)floatPop("+"+rt.earned,"plus",$("#scoreText"));
+  renderKeys();
+  flyKey(t.key,srcEl||card.querySelector("[data-fb]"),i);
+  SFX.key();
+  setTimeout(()=>{
+    if(S.phase==="timeup")return;
+    S.idx++;
+    if(S.idx<TASKS.length)renderTask(S.idx);
+    else{renderMega();location.hash="#mega";}
+  },1250);
+}
+function flyKey(v,fromEl,idx){
+  const slot=$('#keys .kslot[data-i="'+idx+'"]');
+  if(!fromEl||!slot||RM){renderKeys();return;}
+  const a=fromEl.getBoundingClientRect(),b=slot.getBoundingClientRect();
+  const el=document.createElement("div");el.className="flykey";el.textContent=v;
+  el.style.left=(a.left+a.width/2)+"px";el.style.top=(a.top+a.height/2)+"px";
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>{el.style.transform="translate("+(b.left+b.width/2-(a.left+a.width/2))+"px,"+(b.top+b.height/2-(a.top+a.height/2))+"px) scale(.65)";el.style.opacity="0.15";});
+  setTimeout(()=>{el.remove();renderKeys();slot.classList.add("pop");setTimeout(()=>slot.classList.remove("pop"),620);},700);
+}
+function renderTask(i){
+  const t=TASKS[i],rt=S.rt[i],stage=$("#stage");
+  stage.innerHTML=taskHTML(t,rt,i,"play");
+  const box=stage.querySelector("[data-fitbox]"),card=stage.querySelector("[data-fitcard]");
+  bindTask(card,t,rt,i,"play");
+  requestAnimationFrame(()=>card.classList.add("in"));
+  $("#hudPhase").textContent="Задание "+t.n+" · "+t.title;
+  window.scrollTo({top:0,behavior:RM?"auto":"smooth"});
+  attachFit(box,card);
+  setTimeout(doFit,80);setTimeout(doFit,340);
+  const inp=card.querySelector("[data-inp]");
+  if(inp)setTimeout(()=>inp.focus({preventScroll:true}),420);
+}
+
+/* ---------- MEGA SCREEN ---------- */
+function renderMega(){
+  const v=$("#megaView");
+  v.innerHTML='<div class="fitbox" data-megabox><div class="card mega fitcard" data-megacard>'+
+    '<span class="tag" style="border-color:var(--gold)">◆ Отдельный экран · последнее задание</span>'+
+    '<h2>Мега-вопрос: код разблокировки архива</h2>'+
+    '<p class="prompt">Все 10 ключей собраны. <b>Сложите все ключи.</b> Получившуюся сумму <b>переведите в двоичный код</b> — это код разблокировки архива. Банк мега-вопроса: <b>20 очков</b>, каждое неверное подтверждение −2.</p>'+
+    '<div class="megakeys">'+S.keys.map((k,i)=>'<b>'+k+'<small>ключ '+(i+1)+'</small></b>').join("")+'</div>'+
+    '<div class="eq">'+S.keys.map(k=>"<b>"+k+"</b>").join('<i>+</i>')+'<i>=</i><u>?</u><i>→</i><u>двоичный код</u></div>'+
+    '<div class="ans"><div class="field bin"><input type="text" inputmode="numeric" autocomplete="off" data-megainp placeholder="0000000" aria-label="Двоичный код"></div>'+
+    '<button class="btn big" data-megabtn>🔓 Открыть архив</button>'+
+    '<div class="bank" data-megabank style="margin-left:6px"><div class="bl">Банк</div><div class="bv" data-megaval>20</div></div></div>'+
+    '<div class="fb" data-megafb role="status" aria-live="polite"></div>'+
+    '<div class="teacher-layer"><div class="tl">Режим учителя</div><div class="av">'+TASKS.map(t=>t.key).join(" + ")+" = "+KEY_SUM+" → "+FINAL_CODE+'₂</div>'+
+    '<p>После верного кода ученик попадает на отдельную финальную страницу с салютом и поздравлением.</p></div></div></div>';
+  const box=v.querySelector("[data-megabox]"),card=v.querySelector("[data-megacard]");
+  const inp=v.querySelector("[data-megainp]"),btn=v.querySelector("[data-megabtn]"),f=v.querySelector("[data-megafb]");
+  const go=()=>{
+    if(S.mega.done||S.phase!=="playing")return;
+    const raw=inp.value.replace(/[\s_]/g,"");
+    if(!/^[01]+$/.test(raw)){f.className="fb show no";f.textContent="Введите код из нулей и единиц.";doFit();return;}
+    const norm=raw.replace(/^0+/,"")||"0";
+    if(norm===FINAL_CODE){
+      S.mega.done=true;S.mega.earned=S.mega.pool;recalcScore();
+      floatPop("+"+S.mega.earned,"plus",$("#scoreText"));
+      f.className="fb show ok";f.innerHTML="Код принят! <b>+"+S.mega.earned+" очков</b>. Сумма ключей = <b>"+KEY_SUM+"</b> → <b>"+FINAL_CODE+"₂</b>";
+      inp.disabled=true;btn.disabled=true;SFX.correct();doFit();
+      setTimeout(finishRun,1000);
+    } else {
+      S.mega.tries++;S.mega.pool=Math.max(0,S.mega.pool-2);
+      v.querySelector("[data-megaval]").textContent=S.mega.pool;SFX.wrong();
+      floatPop("−2","minus",v.querySelector("[data-megabank]"));
+      card.classList.add("shake");setTimeout(()=>card.classList.remove("shake"),460);
+      if(S.mega.pool===0){
+        S.mega.done=true;S.mega.earned=0;recalcScore();inp.disabled=true;btn.disabled=true;
+        f.className="fb show zero";f.innerHTML="Банк исчерпан. Код архива: <b>"+FINAL_CODE+"</b> (сумма ключей "+KEY_SUM+").";
+        doFit();setTimeout(finishRun,1400);
+      } else {f.className="fb show no";f.innerHTML="Неверно. <b>−2 очка</b>. В банке: <b>"+S.mega.pool+"</b>. Сначала сложите ключи, затем переведите сумму в двоичную систему.";doFit();}
+    }};
+  btn.addEventListener("click",go);
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter")go();});
+  $("#hudPhase").textContent="Мега-вопрос · отдельный экран";
+  attachFit(box,card);
+  setTimeout(()=>{doFit();inp.focus({preventScroll:true});},140);
+  toast("Все 10 ключей собраны!");
+}
+function finishRun(){
+  S.finished=true;S.phase="done";clearInterval(timerId);
+  renderResults(false);
+  location.hash="#final";
+}
+function renderResults(timeover){
+  const r=$("#results");r.hidden=false;
+  let rows="";
+  TASKS.forEach((t,i)=>{
+    const rt=S.rt[i];
+    rows+='<div class="lrow"><div class="lhead"><span class="lnum">'+t.n+'</span><span class="lname">'+t.title+'</span>'+
+      '<span class="lkey">🗝 '+(rt.done?t.key:"—")+'</span><span class="lpts'+(rt.earned?"":" zero")+'">'+(rt.done?"+"+rt.earned:"—")+'</span>'+
+      (rt.done?'<button class="mini" data-sol="'+i+'">Разбор</button>':"")+'</div>'+
+      (rt.done?'<div class="lsol" data-solbox="'+i+'">'+solHTML(t)+'</div>':"")+'</div>';
+  });
+  r.innerHTML='<div class="card results"><span class="eyebrow">◆ '+(timeover?"Время вышло":"Квест завершён")+'</span>'+
+    '<h2>'+(timeover?"Итоги попытки":"Архив открыт!")+'</h2>'+
+    '<p class="prompt">Сумма ключей <b>'+KEY_SUM+'</b> → двоичный код <b>'+FINAL_CODE+'</b>. below — журнал заданий с разборами.</p>'+
+    '<div class="stats">'+statsHTML()+'</div>'+
+    '<div class="ov-actions" style="justify-content:flex-start">'+
+    (S.finished?'<button class="btn mag" id="openFinal">🎆 Финальная страница</button>':"")+
+    '<button class="btn red" id="restart4">⟳ Пройти заново</button></div>'+
+    '<div class="log"><h3>◆ Журнал заданий</h3>'+rows+'</div></div>';
+  r.querySelectorAll("[data-sol]").forEach(btn=>btn.addEventListener("click",()=>{
+    const box=r.querySelector('[data-solbox="'+btn.dataset.sol+'"]');
+    box.classList.toggle("open");btn.textContent=box.classList.contains("open")?"Свернуть":"Разбор";SFX.click();}));
+  const of=$("#openFinal");if(of)of.addEventListener("click",()=>{location.hash="#final";});
+  $("#restart4").addEventListener("click",openRs);
+}
+
+/* ---------- TEACHER FEED ---------- */
+function buildTeacherFeed(){
+  const feed=$("#tvFeed");feed.innerHTML="";
+  TASKS.forEach((t,i)=>{
+    const rt={pool:t.bank,tries:0,done:false,earned:0,sel:new Set(),placed:{}};
+    const wrap=document.createElement("div");
+    wrap.innerHTML=taskHTML(t,rt,i,"demo");
+    const card=wrap.firstElementChild;
+    feed.appendChild(card);
+    bindTask(card,t,rt,i,"demo");
+  });
+  const mega=document.createElement("article");
+  mega.className="card task demo in";mega.id="tv-mega";mega.dataset.search="мега-вопрос сумма ключей двоичный код отдельный экран";
+  mega.innerHTML='<div class="rail"><div class="num">★</div><div class="bank got"><div class="bl">Банк</div><div class="bv">20</div></div><div class="railk">финал<b>'+FINAL_CODE+'</b></div></div>'+
+    '<div class="body"><span class="tag">Отдельный экран · Мега-вопрос</span><h2>Код разблокировки архива</h2>'+
+    '<p class="prompt">Сложите все 10 ключей. Получившуюся сумму переведите в двоичный код.</p>'+
+    '<div class="eq">'+TASKS.map(t=>"<b>"+t.key+"</b>").join('<i>+</i>')+'<i>=</i><u>'+KEY_SUM+'</u><i>→</i><u>'+FINAL_CODE+'</u></div>'+
+    '<div class="teacher-layer"><div class="tl">Ответ</div><div class="av">'+KEY_SUM+'₁₀ = '+FINAL_CODE+'₂</div>'+
+    '<p>Максимум за квест: <b>'+MAX_SCORE+'</b> очков (144 за задания + 20 за мега-вопрос). Мега-вопрос показывается на отдельном экране, финал — на отдельной странице.</p></div></div>';
+  feed.appendChild(mega);
+  const idx=$("#tvIdx");
+  idx.innerHTML='<h4>Задания</h4>'+TASKS.map(t=>'<a href="#tv-'+t.n+'" data-t="tv-'+t.n+'"><b>'+t.n+'</b><span>'+t.title+'</span><i>'+t.key+'</i></a>').join("")+
+    '<a href="#tv-mega" data-t="tv-mega"><b>★</b><span>Мега-вопрос</span><i>'+FINAL_CODE+'</i></a>';
+  if(tvSpy)tvSpy.disconnect();
+  tvSpy=new IntersectionObserver(es=>{
+    es.forEach(en=>{ if(en.isIntersecting){
+      $$("#tvIdx a").forEach(a=>a.classList.toggle("active",a.dataset.t===en.target.id));}});
+  },{rootMargin:"-30% 0px -60% 0px"});
+  $$("#tvFeed .task").forEach(c=>tvSpy.observe(c));
+  tvBuilt=true;tvFilter();
+}
+function destroyTeacherFeed(){
+  if(tvSpy){tvSpy.disconnect();tvSpy=null;}
+  $("#tvFeed").innerHTML="";$("#tvIdx").innerHTML="<h4>Задания</h4>";tvBuilt=false;
+}
+function tvFilter(){
+  const q=($("#tvSearch").value||"").trim().toLowerCase();
+  let n=0;
+  $$("#tvFeed .task").forEach(c=>{
+    const ok=!q||(c.dataset.search||"").indexOf(q)>=0;
+    c.classList.toggle("filtered",!ok);if(ok)n++;
+  });
+  $("#tvCount").textContent=n+" из 11";
+  $("#tvEmpty").hidden=n>0;
+}
+$("#tvIdx").addEventListener("click",e=>{
+  const a=e.target.closest("a[data-t]");if(!a)return;
+  e.preventDefault();
+  const el=document.getElementById(a.dataset.t);
+  if(el){el.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});SFX.click();}
+});
+$("#tvSearch").addEventListener("input",tvFilter);
+$("#tvClear").addEventListener("click",()=>{$("#tvSearch").value="";tvFilter();SFX.click();});
+let tvCollapsed=false;
+$("#tvExpand").addEventListener("click",()=>{
+  tvCollapsed=!tvCollapsed;
+  $$("#tvFeed .teacher-layer").forEach(l=>l.style.display=tvCollapsed?"none":"");
+  $("#tvExpand").textContent=tvCollapsed?"Развернуть разборы":"Свернуть разборы";
+  $("#tvExpand").classList.toggle("on",tvCollapsed);SFX.click();
+});
+$("#tvCopy").addEventListener("click",copyList);
+$("#tvPrint").addEventListener("click",doPrint);
+$("#tvPreview").addEventListener("click",()=>{SFX.init();S.previewFinal=true;location.hash="#final";});
+$("#tvExit").addEventListener("click",()=>setTeacher(false));
+
+/* ---------- TEACHER MODE ---------- */
+function setTeacher(on){
+  S.teacher=on;document.body.classList.toggle("teacher",on);
+  const b=$("#teacherBtn");b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));
+  $("#footState").textContent=on?"Режим учителя · лента всех заданий с ответами":"Режим ученика · ответы скрыты";
+  if(on){ if(!tvBuilt)buildTeacherFeed(); window.scrollTo({top:0,behavior:RM?"auto":"smooth"}); }
+  else destroyTeacherFeed();
+  renderKeys();
+  const card=$("#stage [data-fitcard]");
+  if(card&&card.__clsDraw)card.__clsDraw();
+  requestAnimationFrame(doFit);setTimeout(doFit,90);
+  if(on){SFX.bells();toast("Режим учителя: лента всех заданий");}else{SFX.click();toast("Режим ученика");}
+}
+function openPw(){$("#pwOv").hidden=false;document.body.classList.add("lock");
+  $("#pwInput").value="";$("#pwErr").textContent="";setTimeout(()=>$("#pwInput").focus(),80);}
+function closePw(){$("#pwOv").hidden=true;syncLock();}
+function tryPw(){
+  const v=$("#pwInput").value.replace(/\s+/g,"");
+  if(v===PW_TEACHER){closePw();setTeacher(true);}
+  else{$("#pwErr").textContent="Неверный пароль.";
+    $("#pwCard").classList.add("bad");setTimeout(()=>$("#pwCard").classList.remove("bad"),470);
+    $("#pwInput").value="";$("#pwInput").focus();SFX.wrong();}
+}
+$("#teacherBtn").addEventListener("click",()=>{SFX.init();if(S.teacher)setTeacher(false);else openPw();});
+$("#pwOk").addEventListener("click",tryPw);
+$("#pwInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();tryPw();}if(e.key==="Escape")closePw();});
+$("#pwCancel").addEventListener("click",()=>{closePw();SFX.click();});
+
+/* ---------- RESTART PASSWORD ---------- */
+function openRs(){$("#rsOv").hidden=false;document.body.classList.add("lock");
+  $("#rsInput").value="";$("#rsErr").textContent="";setTimeout(()=>$("#rsInput").focus(),80);}
+function closeRs(){$("#rsOv").hidden=true;syncLock();}
+function tryRs(){
+  const v=$("#rsInput").value.replace(/\s+/g,"");
+  if(v===PW_RESTART){closeRs();resetAll();toast("Квест перезапущен");SFX.start();}
+  else{$("#rsErr").textContent="Неверный пароль. Сброс невозможен.";
+    $("#rsCard").classList.add("bad");setTimeout(()=>$("#rsCard").classList.remove("bad"),470);
+    $("#rsInput").value="";$("#rsInput").focus();SFX.wrong();}
+}
+$("#rsOk").addEventListener("click",tryRs);
+$("#rsInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();tryRs();}if(e.key==="Escape")closeRs();});
+$("#rsCancel").addEventListener("click",()=>{closeRs();SFX.click();});
+["#restartBtn","#againBtn","#restart2","#restart3"].forEach(s=>$(s).addEventListener("click",openRs));
+function syncLock(){
+  const anyOpen=["#pwOv","#rsOv","#pauseOv","#timeOv"].some(s=>!$(s).hidden);
+  if(!anyOpen&&document.body.dataset.view!=="final")document.body.classList.remove("lock");
+}
+
+/* ---------- COPY / PRINT ---------- */
+function buildText(){
+  let out="КВЕСТ «РАСШИФРОВКА АРХИВА» · информатика · 10 класс\n";
+  out+="Верный ответ забирает банк задания (10–20 очков); неверное подтверждение −2 из банка; банк обнулился → 0 очков и ключ. Каждое задание — на отдельном экране, мега-вопрос — на отдельном экране, финал — на отдельной странице. В классификации плашки перетаскиваются, баллы меняются только после «Подтвердить».\n\n";
+  TASKS.forEach((x,i)=>{
+    out+="ЗАДАНИЕ "+x.n+" · "+x.topic+" · "+x.title+" (банк "+x.bank+")\n"+strip(x.text)+"\n";
+    if(x.devs)out+="Устройства: "+x.devs.join(", ")+"\n";
+    if(x.known)out+="Известные коды: "+x.known.join(", ")+"\n";
+    if(S.teacher){out+="ОТВЕТ: "+x.key+" · КЛЮЧ "+(i+1)+": "+x.key+"\nРАЗБОР: "+strip(x.sol)+"\n";
+      if(x.steps)x.steps.forEach((s,k)=>{out+="  "+(k+1)+". "+strip(s)+"\n";});}
+    out+="\n";});
+  out+="МЕГА-ВОПРОС (отдельный экран, банк 20)\nСложите все 10 ключей. Получившуюся сумму переведите в двоичный код.\n";
+  if(S.teacher)out+="ОТВЕТ: "+TASKS.map(x=>x.key).join("+")+" = "+KEY_SUM+" → "+FINAL_CODE+"₂\n";
+  return out;
+}
+async function copyList(){
+  const out=buildText();
+  try{await navigator.clipboard.writeText(out);}
+  catch(e){const ta=document.createElement("textarea");ta.value=out;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(_){}ta.remove();}
+  toast(S.teacher?"Список с ответами скопирован":"Список заданий скопирован");SFX.key();
+}
+function doPrint(){SFX.click();window.print();}
+function buildPrintSheet(){
+  let h='<h1>Квест «Расшифровка архива» · список заданий</h1>'+
+    '<p class="ps-meta">Информатика · 10 класс · 10 заданий · максимум '+MAX_SCORE+' очков. Верный ответ забирает банк (10–20), неверное подтверждение −2, банк обнулился → 0 очков и ключ. Классификация: перетаскивание плашек, оценка только после «Подтвердить».</p>';
+  TASKS.forEach((x,i)=>{
+    h+='<h2>Задание '+x.n+' · '+x.title+' ('+x.topic+', банк '+x.bank+')</h2><p>'+strip(x.text)+'</p>';
+    if(x.devs)h+='<p class="ps-meta">Устройства: '+x.devs.join(", ")+'</p>';
+    if(x.known)h+='<p class="ps-meta">Известные коды: '+x.known.join(", ")+'</p>';
+    h+='<div class="ps-a"><b>Ответ: '+x.key+' · ключ '+(i+1)+': '+x.key+'</b><br>'+strip(x.sol);
+    if(x.steps)h+='<br>'+x.steps.map((s,k)=>(k+1)+". "+strip(s)).join("<br>");
+    h+='</div>';});
+  h+='<h2>Мега-вопрос · отдельный экран (банк 20)</h2><p>Сложите все 10 ключей. Получившуюся сумму переведите в двоичный код.</p>'+
+     '<div class="ps-a"><b>'+TASKS.map(x=>x.key).join(" + ")+" = "+KEY_SUM+" → "+FINAL_CODE+'₂</b></div>';
+  $("#printSheet").innerHTML=h;
+}
+
+/* ---------- FESTIVE ---------- */
+function treeDec(id){
+  const orn=[[46,74,"#ff4d5e"],[74,86,"#fcd34d"],[36,104,"#22d3ee"],[64,112,"#f472b6"],[86,116,"#4ade80"],[50,138,"#fcd34d"],[78,142,"#ff4d5e"],[30,140,"#a78bfa"]];
+  return '<svg class="tree" viewBox="0 0 120 170" aria-hidden="true">'+
+   '<defs><linearGradient id="pg'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ddc84"/><stop offset="1" stop-color="#125c39"/></linearGradient>'+
+   '<linearGradient id="st'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6e0"/><stop offset="1" stop-color="#fcd34d"/></linearGradient></defs>'+
+   '<path class="star" d="M60 6 l6 13 14 2 -10 10 2 14 -12-7 -12 7 2-14 -10-10 14-2z" fill="url(#st'+id+')"/>'+
+   '<path d="M60 26 L86 66 H34z" fill="url(#pg'+id+')"/><path d="M60 50 L94 96 H26z" fill="url(#pg'+id+')"/><path d="M60 76 L104 132 H16z" fill="url(#pg'+id+')"/>'+
+   '<rect x="53" y="132" width="14" height="16" rx="3" fill="#6b4423"/>'+
+   orn.map((o,i)=>'<circle class="orn" cx="'+o[0]+'" cy="'+o[1]+'" r="4.5" fill="'+o[2]+'" style="animation-delay:'+(i*.28)+'s"/>').join("")+
+   '<rect x="20" y="148" width="26" height="18" rx="3" fill="#c0264a"/><rect x="31" y="148" width="4" height="18" fill="#fcd34d"/><rect x="20" y="155" width="26" height="4" fill="#fcd34d"/>'+
+   '<rect x="76" y="150" width="24" height="16" rx="3" fill="#22d3ee"/><rect x="86" y="150" width="4" height="16" fill="#fff4d6"/>'+
+   '<ellipse cx="60" cy="167" rx="52" ry="4" fill="rgba(234,246,255,.18)"/></svg>';
+}
+function buildGarland(){
+  const cols=["#fcd34d","#ff4d5e","#22d3ee","#4ade80","#f472b6","#a78bfa"];let s="";
+  for(let i=0;i<26;i++){const c=cols[i%cols.length];
+    s+='<span class="bulb" style="background:'+c+';box-shadow:0 0 12px '+c+',0 0 22px '+c+'80;animation-delay:'+(i*.11).toFixed(2)+'s"></span>';}
+  $("#garland").innerHTML=s;
+}
+const FW=(()=>{
+  const cv=$("#fw"),cx=cv.getContext("2d");
+  let w=0,h=0,raf=0,rockets=[],parts=[],last=0,running=false,auto=0;
+  const HUES=[45,350,190,140,325,265,25];
+  function resize(){const dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;
+    cv.width=w*dpr;cv.height=h*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle="#050412";cx.fillRect(0,0,w,h);}
+  function launch(tx,ty){ if(!running)return;
+    const x=tx!=null?tx:w*(.12+Math.random()*.76),targetY=ty!=null?ty:h*(.12+Math.random()*.36);
+    rockets.push({x,y:h+8,vx:(Math.random()-.5)*.8,vy:-Math.sqrt(2*.055*Math.max(60,h-targetY)),ty:targetY,hue:HUES[(Math.random()*HUES.length)|0],trail:[]});}
+  function explode(x,y,hue){ if(parts.length>2800)return;
+    const n=RM?36:(95+((Math.random()*65)|0)),base=1.4+Math.random()*2.7,twin=Math.random()<.4,h2=HUES[(Math.random()*HUES.length)|0];
+    for(let i=0;i<n;i++){const a=Math.random()*6.283,sp=base*(.35+Math.random()*.95);
+      parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0,max:58+Math.random()*56,hue:twin&&i%2?h2:hue,sz:1+Math.random()*2,white:Math.random()<.12});}
+    SFX.boom();}
+  function frame(ts){ if(!running)return;
+    const dt=Math.min(2.4,(ts-last)/16.67||1);last=ts;
+    cx.globalCompositeOperation="source-over";cx.fillStyle="rgba(5,4,18,0.19)";cx.fillRect(0,0,w,h);
+    cx.globalCompositeOperation="lighter";
+    for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];
+      r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=.055*dt;r.trail.push([r.x,r.y]);if(r.trail.length>9)r.trail.shift();
+      for(let k=0;k<r.trail.length;k++){const p=r.trail[k];cx.globalAlpha=(k/r.trail.length)*.8;
+        cx.fillStyle="hsl("+r.hue+",100%,72%)";cx.beginPath();cx.arc(p[0],p[1],1.9,0,6.283);cx.fill();}
+      cx.globalAlpha=1;
+      if(r.vy>=-.6||r.y<=r.ty){explode(r.x,r.y,r.hue);rockets.splice(i,1);}}
+    for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life+=dt;
+      p.vx*=Math.pow(.985,dt);p.vy=p.vy*Math.pow(.985,dt)+.05*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+      const t=1-p.life/p.max;if(t<=0){parts.splice(i,1);continue;}
+      cx.globalAlpha=Math.max(0,t);
+      cx.fillStyle=p.white?"rgba(255,255,255,1)":"hsl("+p.hue+",100%,"+(56+t*22)+"%)";
+      cx.beginPath();cx.arc(p.x,p.y,p.sz*(.4+t*.9),0,6.283);cx.fill();}
+    cx.globalAlpha=1;cx.globalCompositeOperation="source-over";raf=requestAnimationFrame(frame);}
+  function tickAuto(){if(!running)return;launch();if(Math.random()<.45)setTimeout(()=>launch(),200);auto=setTimeout(tickAuto,480+Math.random()*600);}
+  return{
+    start(){if(running)return;running=true;resize();last=performance.now();raf=requestAnimationFrame(frame);
+      launch(w*.28,h*.22);launch(w*.7,h*.19);setTimeout(()=>launch(w*.5,h*.14),360);auto=setTimeout(tickAuto,650);addEventListener("resize",resize);},
+    stop(){running=false;cancelAnimationFrame(raf);clearTimeout(auto);raf=0;rockets=[];parts=[];
+      cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);removeEventListener("resize",resize);},
+    burst(n){for(let i=0;i<n;i++)setTimeout(()=>launch(),i*130);},
+    at(x,y){launch(x,y);}};
+})();
+const CONF=(()=>{
+  const cv=$("#conf"),cx=cv.getContext("2d");
+  let w=0,h=0,raf=0,running=false,pieces=[],flakes=[],last=0;
+  const COL=["#fcd34d","#ff4d5e","#22d3ee","#4ade80","#f472b6","#a78bfa","#fff4d6"];
+  function resize(){const dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;
+    cv.width=w*dpr;cv.height=h*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+    flakes=Array.from({length:RM?0:70},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.6+1,s:Math.random()*.5+.2,d:Math.random()*6.28,a:Math.random()*.5+.3}));}
+  function burst(n){ if(pieces.length>420)return;
+    for(let i=0;i<n;i++)pieces.push({x:Math.random()*w,y:-30-Math.random()*h*.4,vx:(Math.random()-.5)*1.8,vy:1.6+Math.random()*2.6,
+      w:5+Math.random()*8,h:8+Math.random()*11,rot:Math.random()*6.28,vr:(Math.random()-.5)*.24,c:COL[(Math.random()*COL.length)|0],sw:Math.random()*6.28});}
+  function frame(ts){ if(!running)return;
+    const dt=Math.min(2.4,(ts-last)/16.67||1);last=ts;
+    cx.clearRect(0,0,w,h);
+    for(const f of flakes){f.y+=f.s*dt;f.d+=.01*dt;f.x+=Math.sin(f.d)*.4;
+      if(f.y>h+6){f.y=-6;f.x=Math.random()*w}
+      cx.globalAlpha=f.a;cx.fillStyle="#eaf6ff";cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill();}
+    cx.globalAlpha=1;
+    for(let i=pieces.length-1;i>=0;i--){const p=pieces[i];
+      p.sw+=.05*dt;p.x+=(p.vx+Math.sin(p.sw)*.9)*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+      if(p.y>h+40){pieces.splice(i,1);continue;}
+      cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;
+      cx.fillRect(-p.w/2,-p.h/2,p.w,p.h*(.6+Math.abs(Math.cos(p.sw))*.5));cx.restore();}
+    raf=requestAnimationFrame(frame);}
+  return{
+    start(){if(running)return;running=true;resize();last=performance.now();raf=requestAnimationFrame(frame);burst(RM?40:170);addEventListener("resize",resize);},
+    stop(){running=false;cancelAnimationFrame(raf);raf=0;pieces=[];flakes=[];
+      cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);removeEventListener("resize",resize);},
+    burst(n){burst(n);}};
+})();
+function renderFinalPage(){
+  $("#finCode").textContent=FINAL_CODE;
+  $("#finDec").textContent="= "+KEY_SUM+"₁₀";
+  $("#finStats").innerHTML=statsHTML();
+  $("#fpScore").textContent="Очки: "+S.score+" / "+MAX_SCORE+" · ключи "+S.keys.length+"/10";
+  let rows='<div class="st-row head"><span>№</span><span>Задание</span><span>Ключ</span><span style="text-align:right">Очки</span></div>';
+  TASKS.forEach((t,i)=>{
+    const rt=S.rt[i];
+    rows+='<div class="st-row"><b>'+t.n+'</b><span>'+t.title+'</span><b>'+(rt.done?t.key:"—")+'</b>'+
+      '<span class="pts'+(rt.earned?"":" zero")+'">'+(rt.done?"+"+rt.earned:"—")+'</span></div>';
+  });
+  rows+='<div class="st-row"><b>★</b><span>Мега-вопрос</span><b>'+(S.mega.done?FINAL_CODE:"—")+'</b><span class="pts'+(S.mega.earned?"":" zero")+'">'+(S.mega.done?"+"+S.mega.earned:"—")+'</span></div>';
+  rows+='<div class="st-row total"><span></span><span>Итого · '+rankName()+'</span><b>'+KEY_SUM+'</b><span class="pts">'+S.score+'</span></div>';
+  $("#scoreTable").innerHTML='<h3>◆ Итоги по заданиям</h3>'+rows;
+}
+
+/* ---------- ROUTER ---------- */
+function applyRoute(){
+  const h=location.hash;
+  let view="quest";
+  if(h==="#final"&&(S.finished||S.previewFinal))view="final";
+  else if(h==="#mega"&&S.keys.length===TASKS.length&&!S.finished)view="mega";
+  else if(h!=="#quest"){location.hash="#quest";return;}
+  document.body.dataset.view=view;
+  if(view==="final"){
+    renderFinalPage();document.body.classList.add("lock");
+    FW.start();CONF.start();
+    if(!S.previewFinal)SFX.melody();else SFX.bells();
+    $("#finalPage").scrollTop=0;
+  } else {
+    FW.stop();CONF.stop();S.previewFinal=false;
+    document.body.classList.remove("lock");syncLock();
+    if(view==="mega"){$("#hudPhase").textContent="Мега-вопрос · отдельный экран";}
+    else if(S.finished||S.phase==="timeup"){$("#hudPhase").textContent="Итоги квеста";}
+    else if(S.phase==="playing"&&TASKS[S.idx]){$("#hudPhase").textContent="Задание "+TASKS[S.idx].n+" · "+TASKS[S.idx].title;}
+    window.scrollTo({top:0,behavior:RM?"auto":"smooth"});
+    requestAnimationFrame(doFit);setTimeout(doFit,90);
+  }
+}
+addEventListener("hashchange",applyRoute);
+$("#backBtn").addEventListener("click",()=>{location.hash="#quest";SFX.click();});
+$("#saluteBtn").addEventListener("click",()=>{FW.burst(7);SFX.blip(1200,.2,"sine",.14);});
+$("#confBtn").addEventListener("click",()=>{CONF.burst(RM?40:160);SFX.bells();});
+$("#giftBtn").addEventListener("click",()=>{
+  $("#giftMsg").classList.add("open");$("#giftBtn").disabled=true;$("#giftBtn").textContent="🎁 Подарок открыт";
+  CONF.burst(RM?30:130);FW.burst(3);SFX.bells();
+  setTimeout(()=>$("#giftMsg").scrollIntoView({behavior:RM?"auto":"smooth",block:"center"}),120);});
+$("#finalPage").addEventListener("click",e=>{
+  if(e.target.closest("button")||e.target.closest(".scoretable")||e.target.closest(".giftmsg"))return;
+  FW.at(e.clientX,e.clientY);});
+
+/* ---------- CONTROLS ---------- */
+$("#startBtn").addEventListener("click",()=>{
+  SFX.init();SFX.start();
+  S.phase="playing";$("#hero").hidden=true;$("#quest").hidden=false;
+  measureHud();startTimer();renderTask(0);
+});
+$("#sndBtn").addEventListener("click",toggleSound);
+$("#sndBtn2").addEventListener("click",toggleSound);
+$("#pauseBtn").addEventListener("click",()=>{
+  if(S.phase==="playing"){S.phase="paused";$("#pauseOv").hidden=false;document.body.classList.add("lock");$("#pauseBtn").textContent="▶";}
+  else if(S.phase==="paused")resume();
+});
+function resume(){S.phase="playing";$("#pauseOv").hidden=true;syncLock();$("#pauseBtn").textContent="⏸";doFit();}
+$("#resumeBtn").addEventListener("click",resume);
+$("#showLogBtn").addEventListener("click",()=>{$("#timeOv").hidden=true;syncLock();
+  if(location.hash!=="#quest")location.hash="#quest";
+  setTimeout(()=>$("#results").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"}),80);});
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    if(!$("#pwOv").hidden){closePw();return;}
+    if(!$("#rsOv").hidden){closeRs();return;}
+    if(document.body.dataset.view==="final"){location.hash="#quest";return;}
+    if(S.teacher&&(S.phase==="playing"||S.phase==="paused"))$("#pauseBtn").click();
+  }});
+function resetAll(){
+  clearInterval(timerId);FW.stop();CONF.stop();
+  if(fitRO){fitRO.disconnect();fitRO=null;}fitPair=null;
+  destroyTeacherFeed();
+  const teacher=S.teacher;
+  S=fresh();S.teacher=teacher;
+  $("#stage").innerHTML="";$("#megaView").innerHTML="";
+  $("#results").hidden=true;$("#results").innerHTML="";
+  $("#quest").hidden=true;$("#hero").hidden=false;
+  $("#timeOv").hidden=true;$("#pauseOv").hidden=true;$("#pwOv").hidden=true;$("#rsOv").hidden=true;
+  $("#giftMsg").classList.remove("open");$("#giftBtn").disabled=false;$("#giftBtn").textContent="🎁 Открыть подарок";
+  $("#pauseBtn").textContent="⏸";$("#hudPhase").textContent="Квест · информатика · 10 класс";
+  document.body.classList.remove("lock");
+  if(teacher){document.body.classList.add("teacher");buildTeacherFeed();}
+  buildKeys();renderKeys();renderTime();$("#scoreText").textContent="0";
+  $("#hud").classList.remove("warn","crit");
+  if(location.hash!=="#quest")location.hash="#quest";else applyRoute();
+  window.scrollTo({top:0,behavior:RM?"auto":"smooth"});measureHud();
+}
+document.addEventListener("pointerdown",()=>SFX.init(),{once:true});
+
+/* ---------- BOOT ---------- */
+S=fresh();
+buildKeys();renderKeys();renderTime();buildGarland();buildPrintSheet();syncSound();
+$("#treeL").innerHTML=treeDec("L");$("#treeR").innerHTML=treeDec("R");
+measureHud();
+if(location.hash&&location.hash!=="#quest")location.hash="#quest";
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{measureHud();doFit();});
+</script>
+</body>
+</html>
