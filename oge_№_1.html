@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Информатика · Задание 1 ОГЭ · Интерактивный урок</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --blue:#0876b2; --navy:#173d60; --cyan:#24b8dd; --bg:#f4f8f9;
+  --light:#e4f4fa; --line:#c2dce9; --green:#148250; --red:#cb3e43;
+  --ink:#263c4c; --amber:#f5a623;
+}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#152b3a;
+  color:var(--ink);font-family:Arial,'DejaVu Sans',sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #f5b746;outline-offset:2px}
+
+#stage{position:absolute;width:1280px;height:720px;transform-origin:0 0;
+  background:var(--bg);overflow:hidden}
+.slide{position:absolute;inset:0;padding:14px 140px 0 24px;display:none;
+  border-left:10px solid #aeb8c0}
+.slide.active{display:block}
+.slide h1{font-size:21px;line-height:1.05;margin:0 0 6px;color:var(--navy);
+  border-bottom:3px solid var(--cyan);padding:0 0 5px}
+.content{height:588px;display:flex;flex-direction:column;gap:7px;
+  padding-bottom:6px;overflow:hidden}
+.sub{position:absolute;left:24px;right:140px;bottom:46px;color:#517388;
+  font-size:11px;font-weight:600}
+
+/* ---------- панель навигации ---------- */
+.toolbar{position:absolute;bottom:0;left:0;right:0;height:42px;display:flex;
+  align-items:center;gap:5px;background:#aeb8c0;padding:3px 14px 3px 9px;z-index:10}
+.motif{width:70px;height:26px;flex-shrink:0;
+  background:repeating-linear-gradient(90deg,#00a6d2 0 12px,#59c7e6 12px 21px);
+  border:3px solid #59c7e6}
+.progress{height:5px;border-radius:7px;background:#d6dfe5;flex:1;overflow:hidden;margin:0 4px}
+.progress b{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.toolbar button{border:0;background:white;color:var(--navy);border-radius:5px;
+  padding:5px 9px;font-weight:700;font-size:12px;min-height:30px}
+.toolbar button.primary{background:var(--blue);color:white}
+.toolbar button.menubtn{background:#173d60;color:#fff}
+.toolbar button:disabled{opacity:.35;cursor:default}
+.toolbar .count{color:#233d51;font-size:12px;font-weight:700;min-width:46px;text-align:center}
+
+/* ---------- док ---------- */
+.opdock{position:absolute;top:62px;right:10px;width:112px;display:flex;
+  flex-direction:column;gap:8px;z-index:20}
+.opdock button.hintbtn{height:46px;background:linear-gradient(135deg,#ffd54a,#f5a623);
+  border:2px solid #e08e0b;border-radius:10px;color:#4a3200;display:flex;
+  align-items:center;justify-content:center;gap:5px;font-weight:700;font-size:11px;
+  box-shadow:0 3px 8px #f5a62355;transition:.12s}
+.opdock button.hintbtn:hover{border-color:#c07d06;color:#2e1f00;transform:translateY(-1px)}
+.opdock button.hintbtn svg{width:19px;height:19px;flex-shrink:0}
+
+/* ---------- общие блоки ---------- */
+h2{margin:0;font-size:18px;color:var(--navy);line-height:1.12}
+h3{margin:0;font-size:15px;line-height:1.12;color:var(--navy)}
+p{margin:3px 0;line-height:1.28;font-size:13px}
+.welcome{flex:1;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:18px 26px;background:linear-gradient(135deg,#0876b2,#174967);
+  border-radius:14px;color:#fff}
+.welcome h2{font-size:25px;color:#fff;line-height:1.12}
+.welcome p{font-size:14px;margin-top:9px;color:#d6f0ff}
+.tag{font-size:11px;letter-spacing:2px;font-weight:bold;color:#b2edff;margin-bottom:8px}
+.heroart{display:flex;flex-direction:column;gap:6px;background:#ffffff18;
+  border:2px solid #ffffff33;border-radius:14px;padding:12px 16px;
+  font-size:14px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.grid2,.grid3,.grid4{display:grid;gap:8px;align-items:stretch}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.tile{background:#fff;border:2px solid var(--line);border-radius:10px;padding:7px;
+  display:flex;flex-direction:column;gap:4px;overflow:hidden;min-height:0}
+.callout{background:#e3f2fa;border-left:5px solid var(--blue);border-radius:7px;
+  padding:6px 9px;font-size:12px;font-weight:bold;color:var(--navy);line-height:1.24}
+.law{background:#fff;border:2px solid var(--line);border-left:5px solid var(--blue);
+  border-radius:7px;padding:4px 8px;font-family:'Courier New',monospace;
+  font-size:12px;font-weight:700;color:var(--navy);line-height:1.24}
+.law .arrow{color:var(--blue)}
+
+/* ссылки-кнопки */
+.linkbtns{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.linkbtn{display:flex;align-items:center;gap:9px;text-decoration:none;
+  background:linear-gradient(135deg,#e4f4fa,#d6eef8);border:2px solid var(--line);
+  border-left:6px solid var(--blue);border-radius:10px;padding:9px 12px;
+  color:var(--navy);font-size:14px;font-weight:700;transition:.14s}
+.linkbtn:hover{background:#d0eaf6;border-color:var(--blue);transform:translateX(2px)}
+.linkbtn .ico{width:26px;height:26px;border-radius:50%;background:var(--blue);
+  color:#fff;display:grid;place-items:center;font-size:12px;flex-shrink:0}
+.linkbtn small{display:block;font-size:11px;font-weight:600;color:#517388;margin-top:1px}
+
+/* большие ссылки на отдельном слайде */
+.biglinks{display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center}
+.biglink{display:flex;align-items:center;gap:16px;text-decoration:none;
+  background:linear-gradient(135deg,#ffffff,#e4f4fa);
+  border:3px solid var(--line);border-left:10px solid var(--blue);
+  border-radius:14px;padding:18px 22px;color:var(--navy);
+  font-size:20px;font-weight:700;transition:.16s;
+  box-shadow:0 4px 14px #0876b222}
+.biglink:hover{background:#d0eaf6;border-color:var(--blue);transform:translateX(4px);
+  box-shadow:0 6px 18px #0876b244}
+.biglink .ico{width:48px;height:48px;border-radius:50%;background:var(--blue);
+  color:#fff;display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.biglink small{display:block;font-size:14px;font-weight:600;color:#517388;margin-top:3px}
+.biglink .url{font-size:12px;color:#7b9aab;font-family:'Courier New',monospace;
+  margin-top:3px;word-break:break-all}
+
+/* ---------- карточки заданий (крупнее шрифт) ---------- */
+.taskcard{justify-content:flex-start;gap:6px;padding:10px 14px;overflow:hidden;min-height:0}
+.tchead{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.tnum{font-size:16px;font-weight:700;color:var(--navy)}
+.pill{background:var(--light);color:var(--blue);border:2px solid var(--line);
+  border-radius:14px;padding:1px 9px;font-size:12px;font-weight:700}
+.expr{font-size:16px;font-weight:700;color:var(--navy);line-height:1.28}
+.question{font-size:15px;color:#173d60;font-weight:700;line-height:1.26;
+  background:#eef6fa;border-left:4px solid var(--cyan);border-radius:6px;padding:5px 9px}
+.given{font-size:14px;color:#3d6a86;font-weight:600;line-height:1.26}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:auto;flex-shrink:0}
+.actions .lbl{font-size:15px;font-weight:700;color:var(--navy)}
+.answer{width:84px;height:40px;border:2px solid #92b4ca;border-radius:7px;
+  background:#fff;text-align:center;color:var(--navy);font-weight:700;font-size:19px;padding:2px}
+.answer.good{border-color:var(--green);background:#e9f8ee}
+.answer.bad{border-color:var(--red);background:#fff1f1}
+.answer::placeholder{color:#7b9aab;font-weight:400}
+.primary,.soft{border:2px solid #9cc7db;background:var(--light);color:var(--navy);
+  padding:7px 13px;border-radius:7px;font-size:15px;font-weight:700;min-height:38px}
+.primary{border-color:var(--blue);background:var(--blue);color:#fff}
+.soft.good{border-color:var(--green);background:#e9f8ee;color:var(--green)}
+.soft.bad{border-color:var(--red);background:#fff1f1;color:var(--red)}
+.primary:disabled{opacity:.45;cursor:default}
+
+/* решение (крупнее) */
+.solution{display:none;background:#f3faf4;border:2px solid #bfe3c8;
+  border-left:5px solid var(--green);border-radius:7px;padding:6px 9px;
+  font-size:13px;line-height:1.28;color:#173d60;font-weight:600;overflow:hidden}
+.solution.open{display:block}
+.solution .sl{display:flex;gap:6px;align-items:flex-start;padding:2px 0}
+.solution .sn{width:18px;height:18px;border-radius:50%;background:var(--green);
+  color:#fff;display:grid;place-items:center;font-size:11px;flex-shrink:0;font-weight:700}
+.solution b{color:var(--green)}
+
+/* ---------- тренажёр ---------- */
+.trainhead{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  flex-shrink:0}
+.counter{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);
+  border-radius:9px;padding:4px 12px;font-size:15px;font-weight:700;color:var(--navy)}
+.counter .big{font-size:20px;color:var(--blue)}
+.trainbar{height:8px;border-radius:7px;background:#d6dfe5;overflow:hidden;flex:1}
+.trainbar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#24b8dd,#148250);
+  transition:width .25s}
+.trainfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.trainfoot .msg{flex:1;font-size:14px;font-weight:700;color:var(--navy);
+  background:#e3f2fa;border-left:5px solid var(--blue);border-radius:7px;padding:7px 10px;line-height:1.26}
+.trainfoot .msg.done{background:#e9f8ee;border-left-color:#148250}
+.continue-btn{font-size:16px;font-weight:700;padding:9px 20px;min-height:40px;
+  border-radius:8px;border:2px solid var(--blue);background:var(--blue);color:#fff}
+.continue-btn:disabled{opacity:.4;cursor:default}
+
+/* ---------- таблица результатов ---------- */
+.resulttable{width:100%;border-collapse:collapse;font-size:10px;background:#fff;
+  border-radius:7px;overflow:hidden;border:2px solid var(--line)}
+.resulttable th{background:#e4f4fa;color:var(--navy);font-size:9px;font-weight:700;
+  padding:2px 4px;border:1px solid var(--line);text-align:center}
+.resulttable td{padding:1px 4px;border:1px solid var(--line);text-align:center;
+  font-weight:700;color:var(--navy);font-size:9px}
+.resulttable td.ok{background:#e9f8ee;color:var(--green)}
+.resulttable td.no{background:#fff1f1;color:var(--red)}
+.resulttable td.ans-ok{color:var(--green)}
+.resulttable tr td:first-child{font-weight:700;color:var(--navy)}
+
+/* ---------- итоги ---------- */
+.resultgrid{display:flex;gap:8px;justify-content:center;align-items:stretch;flex-wrap:wrap}
+.statbox{background:#fff;border:2px solid var(--line);border-radius:10px;
+  padding:6px 12px;text-align:center;min-width:80px}
+.statbox .num{font-size:20px;font-weight:700;color:var(--navy)}
+.statbox .lab{font-size:9px;color:#517388;font-weight:600}
+.gradebox{background:linear-gradient(135deg,#0876b2,#174967);color:#fff;
+  border-radius:10px;padding:7px 14px;text-align:center;min-width:110px}
+.gradebox .g{font-size:21px;font-weight:700}
+.gradebox .m{font-size:9px;color:#d6f0ff}
+
+/* ---------- модальные окна ---------- */
+.modal{position:absolute;inset:0;background:#152b3aaa;display:none;
+  align-items:center;justify-content:center;z-index:95}
+.modal.open{display:flex}
+.modalbox{background:#fff;border-radius:14px;padding:14px 18px;
+  box-shadow:0 20px 50px #00000055;max-width:780px;max-height:540px;
+  overflow:auto;position:relative}
+.modalbox h2{font-size:17px;margin-bottom:7px;color:var(--navy)}
+.modalclose{position:absolute;right:9px;top:7px;border:0;background:#e3f2fa;
+  border-radius:6px;width:28px;height:28px;font-size:17px;color:var(--navy);font-weight:700}
+.theory h3{font-size:13px;color:var(--navy);margin:8px 0 3px}
+.theory p{font-size:11px;color:#3d6a86}
+.theory .law{font-size:12px;padding:4px 8px}
+
+/* ---------- меню слайдов ---------- */
+.menulist{display:flex;flex-direction:column;gap:3px;min-width:330px}
+.menuitem{display:flex;align-items:center;gap:7px;padding:5px 9px;
+  border:2px solid var(--line);border-radius:7px;background:#fff;cursor:pointer;
+  font-size:11px;font-weight:700;color:var(--navy);text-align:left;transition:.12s}
+.menuitem:hover{border-color:var(--blue);background:#f5f7ff}
+.menuitem.active{border-color:var(--blue);background:#e4f4fa}
+.menuitem .mi-num{width:20px;height:20px;border-radius:50%;background:var(--blue);
+  color:#fff;display:grid;place-items:center;font-size:10px;flex-shrink:0}
+
+/* ---------- клавиатура (мельче) ---------- */
+.keypad{position:absolute;right:10px;bottom:46px;width:200px;background:#fff;
+  border:2px solid #81b0cb;border-radius:9px;box-shadow:0 8px 24px #19384d55;
+  padding:5px;display:none;z-index:92}
+.keypad.open{display:block}
+.keypad .kh{display:flex;justify-content:space-between;align-items:center;
+  font-size:10px;font-weight:700;color:var(--navy);margin-bottom:4px;gap:4px}
+.keypad .kh .modebtn{border:0;background:#0876b2;color:#fff;border-radius:4px;
+  font-size:11px;font-weight:700;padding:2px 7px;flex:1}
+.keypad .kh button.close{border:0;background:#e3f2fa;border-radius:4px;font-size:12px;
+  padding:1px 5px;color:var(--navy)}
+.keypad .kg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px}
+.keypad .kg button{height:30px;border:1px solid #a4c6d9;border-radius:5px;
+  background:#f3f8fb;color:var(--navy);font-size:14px;font-weight:700}
+.keypad .kg button.ok{background:var(--blue);color:#fff;border-color:var(--blue)}
+.keypad .kg button.del{background:#ffe4e4;color:#a02020}
+.keypad .kg.ru{grid-template-columns:repeat(6,1fr)}
+.keypad .kg.ru button{height:28px;font-size:12px;padding:0}
+.keypad .hidden{display:none}
+
+/* ---------- один блок (слайды 2, 5, 6, 7) ---------- */
+.singleblock{flex:1;display:flex;flex-direction:column;gap:10px;
+  background:#fff;border:2px solid var(--line);border-radius:14px;
+  padding:16px 20px;overflow:hidden;justify-content:center}
+.singleblock h2{font-size:22px}
+.singleblock h3{font-size:18px}
+.singleblock p,.singleblock .expr{font-size:17px;line-height:1.34}
+.singleblock .question{font-size:16px;padding:6px 10px}
+.singleblock .callout{font-size:16px;padding:9px 13px}
+.singleblock .law{font-size:17px;padding:7px 12px}
+.singleblock .step{display:flex;gap:9px;align-items:flex-start;font-size:16px;
+  color:var(--navy);font-weight:600;line-height:1.32}
+.singleblock .stepn{width:24px;height:24px;border-radius:50%;background:var(--green);
+  color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex-shrink:0}
+.singleblock .step b{color:var(--green)}
+.singleblock .given{font-size:15px;color:#3d6a86;font-weight:600}
+.singleblock .ask{background:#fef3c7;border-left:5px solid var(--amber);
+  border-radius:8px;padding:8px 12px;font-size:16px;font-weight:700;color:#7a4d00;line-height:1.3}
+.singleblock .poem{font-size:17px;font-weight:700;color:var(--navy);line-height:1.4;
+  background:#f6fbfd;border-radius:8px;padding:8px 12px;white-space:pre-line}
+
+/* ---------- слайд 3: все типы друг под другом ---------- */
+.slide3 .stack{display:flex;flex-direction:column;gap:10px;flex:1}
+.slide3 .tile{padding:10px 14px;gap:6px}
+.slide3 h3{font-size:19px}
+.slide3 .expr{font-size:17px;line-height:1.3}
+.slide3 .callout{font-size:16px;padding:8px 12px;line-height:1.32}
+</style>
+</head>
+<body>
+<main id="stage">
+
+  <!-- ===== 1. Приветствие ===== -->
+  <section class="slide active">
+    <h1>Задание 1 ОГЭ · Информатика</h1>
+    <div class="content">
+      <div class="welcome">
+        <div>
+          <div class="tag">ИНФОРМАТИКА · 9 КЛАСС · ОГЭ</div>
+          <h2>Количество информации.<br/>Кодировка текста.<br/>Лишнее слово.</h2>
+          <p>Теория → разбор типов → тренажёр (10 верных) → контрольная работа на 10 заданий.</p>
+        </div>
+        <div class="heroart">
+          <div>1 символ = 8 бит = 1 байт</div>
+          <div>1 символ = 16 бит = 2 байта</div>
+          <div>Δ байт ÷ (бит на символ)</div>
+        </div>
+      </div>
+    </div>
+    <div class="sub">Информатика · Задание 1 ОГЭ · интерактивный урок</div>
+  </section>
+
+  <!-- ===== 2. Теория ===== -->
+  <section class="slide">
+    <h1>Теория · как решать задание 1</h1>
+    <div class="content">
+      <div class="singleblock">
+        <h2>Формулы и правила</h2>
+        <div class="law">Размер текста (байт) = число символов × (бит на символ ÷ 8)</div>
+        <div class="law">Количество символов = Δ байт ÷ (бит на символ ÷ 8)</div>
+        <div class="callout">
+          КОИ-8 и Windows-1251: 1 символ = 8 бит = <b>1 байт</b><br/>
+          Unicode / UTF-16: 1 символ = 16 бит = <b>2 байта</b>
+        </div>
+        <div class="law">Δ символов = Δ байт ÷ 1 (для 8 бит) или Δ байт ÷ 2 (для 16 бит)</div>
+        <h3>Что вычеркнули?</h3>
+        <div class="callout">
+          Ученик удаляет слово <b>и</b> лишние знаки: запятую и пробел (или один пробел).<br/>
+          <b>Δ символов = длина слова + 2</b> — слово в середине списка (запятая + пробел).<br/>
+          <b>Δ символов = длина слова + 1</b> — слово в конце списка (один пробел).<br/>
+          Слово написали дважды: Δ = длина слова + 1 (пробел).<br/>
+          Слово удалили из стихотворной строки: Δ = длина слова + 1.
+        </div>
+      </div>
+    </div>
+    <div class="sub">Полная теория — в кнопке «Подсказка» справа</div>
+  </section>
+
+  <!-- ===== 3. Разбор типов: Тип А, Тип Б, Тип В — друг под другом ===== -->
+  <section class="slide slide3">
+    <h1>Разбор типов задания 1</h1>
+    <div class="content">
+      <div class="stack">
+        <div class="tile">
+          <h3>Тип А · 8 бит на символ</h3>
+          <div class="expr">КОИ-8 / Windows-1251 → 1 символ = 8 бит / 8 = 1 байт</div>
+          <div class="callout">
+            Δ = 8 байт → вычеркнули 8 символов → слово из 6 букв (6 + 2 знака).<br/>
+            Δ = 11 байт → 11 символов → слово из 9 букв.
+          </div>
+        </div>
+        <div class="tile">
+          <h3>Тип Б · 16 бит на символ</h3>
+          <div class="expr">Unicode / UTF-16 → 1 символ = 16 бит / 8 = 2 байта</div>
+          <div class="callout">
+            Δ = 16 байт → 8 символов → слово из 6 букв (6 + 2 знака).<br/>
+            Δ = 26 байт → 13 символов → слово из 11 букв.
+          </div>
+        </div>
+        <div class="tile">
+          <h3>Тип В · лишнее слово / двойное слово</h3>
+          <div class="expr">«Написал слово дважды» или «вычеркнул слово из текста»</div>
+          <div class="callout">
+            Δ = длина слова + 1 (пробел).<br/>
+            Δ = 8 байт при 8 битах → слово из 7 букв.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sub">Ссылки на тренировку — на следующем слайде</div>
+  </section>
+
+  <!-- ===== 4. Ссылки ===== -->
+  <section class="slide">
+    <h1>Где тренироваться · ссылки на сайты</h1>
+    <div class="content">
+      <div class="biglinks">
+        <a class="biglink" target="_blank" rel="noopener"
+           href="https://inf-oge.sdamgia.ru/test?a=view_many&cat_id[]=21&cat_id[]=33&filter=all">
+          <span class="ico">1</span>
+          <span>Решу ОГЭ · Задание 1
+            <small>Кодировка 8 и 16 бит · все прототипы · с ответами и решениями</small>
+            <span class="url">inf-oge.sdamgia.ru/test?a=view_many&amp;cat_id[]=21&amp;cat_id[]=33&amp;filter=all</span>
+          </span>
+        </a>
+        <a class="biglink" target="_blank" rel="noopener"
+           href="https://kpolyakov.spb.ru/school/oge/gen.php?action=viewAllEgeNo&egeId=201&cat94=on&cat124=on">
+          <span class="ico">2</span>
+          <span>К. Поляков · Задание 1
+            <small>Генератор заданий · все типы · можно создавать свои варианты</small>
+            <span class="url">kpolyakov.spb.ru/school/oge/gen.php?action=viewAllEgeNo&amp;egeId=201&amp;cat94=on&amp;cat124=on</span>
+          </span>
+        </a>
+      </div>
+      <div class="callout" style="font-size:12px">
+        Нажмите на большую кнопку — сайт откроется в новой вкладке. Ссылки также доступны в меню «☰ Меню» и в «Подсказке».
+      </div>
+    </div>
+    <div class="sub">Решу ОГЭ и К. Поляков · кликабельные ссылки</div>
+  </section>
+
+  <!-- ===== 5. Пример 1 ===== -->
+  <section class="slide">
+    <h1>Разбор · Пример 1 (8 бит)</h1>
+    <div class="content">
+      <div class="singleblock">
+        <h3>Условие</h3>
+        <div class="expr">«Обь, Лена, Волга, Москва, Макензи, Амазонка — реки»</div>
+        <div class="question">В кодировке КОИ-8 (8 бит) размер нового предложения стал на 8 байт меньше. Назовите вычеркнутое слово.</div>
+        <div class="step"><span class="stepn">1</span><span>8 бит = 1 байт, значит Δ = 8 символов</span></div>
+        <div class="step"><span class="stepn">2</span><span>Слово в середине: длина слова + 2 знака = 8</span></div>
+        <div class="step"><span class="stepn">3</span><span>Длина слова = 8 − 2 = <b>6 букв</b></span></div>
+        <div class="step"><span class="stepn">4</span><span>В списке 6 букв: <b>Москва</b></span></div>
+        <div class="ask">✏️ Ответ: вычеркнутое слово → <b>Москва</b></div>
+      </div>
+    </div>
+    <div class="sub">Пример 1 · 8 бит · слово в середине списка</div>
+  </section>
+
+  <!-- ===== 6. Пример 2 ===== -->
+  <section class="slide">
+    <h1>Разбор · Пример 2 (16 бит)</h1>
+    <div class="content">
+      <div class="singleblock">
+        <h3>Условие</h3>
+        <div class="expr">«Ель, кедр, сосна, кипарис, лиственница, можжевельник — хвойные растения»</div>
+        <div class="question">В кодировке Unicode (16 бит) размер нового предложения стал на 26 байт меньше. Укажите длину вычеркнутого слова.</div>
+        <div class="step"><span class="stepn">1</span><span>16 бит = 2 байта, значит Δ = 26 ÷ 2 = 13 символов</span></div>
+        <div class="step"><span class="stepn">2</span><span>Слово в середине: длина + 2 = 13</span></div>
+        <div class="step"><span class="stepn">3</span><span>Длина слова = 13 − 2 = <b>11 букв</b></span></div>
+        <div class="step"><span class="stepn">4</span><span>В списке 11 букв: <b>лиственница</b></span></div>
+        <div class="ask">✏️ Ответ: длина вычеркнутого слова → <b>11</b></div>
+      </div>
+    </div>
+    <div class="sub">Пример 2 · 16 бит · слово в середине списка</div>
+  </section>
+
+  <!-- ===== 7. Пример 3 ===== -->
+  <section class="slide">
+    <h1>Разбор · Пример 3 (лишнее слово)</h1>
+    <div class="content">
+      <div class="singleblock">
+        <h3>Условие</h3>
+        <div class="poem">Мой дядя самых честных правил,
+Когда не в шутку занемог...</div>
+        <div class="question">В кодировке Windows-1251 (8 бит) размер нового предложения стал на 5 байт меньше. Укажите вычеркнутое слово.</div>
+        <div class="step"><span class="stepn">1</span><span>8 бит = 1 байт, Δ = 5 символов</span></div>
+        <div class="step"><span class="stepn">2</span><span>Удалено слово и один пробел: длина + 1 = 5</span></div>
+        <div class="step"><span class="stepn">3</span><span>Длина слова = 5 − 1 = <b>4 буквы</b></span></div>
+        <div class="step"><span class="stepn">4</span><span>В тексте 4 буквы: <b>дядя</b></span></div>
+        <div class="ask">✏️ Ответ: вычеркнутое слово → <b>дядя</b></div>
+      </div>
+    </div>
+    <div class="sub">Пример 3 · 8 бит · удалено одно слово</div>
+  </section>
+
+  <!-- панель навигации -->
+  <div class="toolbar">
+    <div class="motif"></div>
+    <button id="prev">← Назад</button>
+    <button id="next" class="primary">Вперёд →</button>
+    <button id="menuBtn" class="menubtn">☰ Меню</button>
+    <button id="fsBtn" class="menubtn" title="На весь экран">⛶</button>
+    <div class="progress"><b id="prog"></b></div>
+    <span class="count" id="count">1 / 18</span>
+  </div>
+
+  <!-- док -->
+  <div class="opdock">
+    <button class="hintbtn" id="hintBtn" title="Открыть теорию">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <radialGradient id="bulbGlow" cx="50%" cy="42%" r="55%">
+            <stop offset="0%" stop-color="#fff7c2"/>
+            <stop offset="55%" stop-color="#ffd54a"/>
+            <stop offset="100%" stop-color="#f5a623"/>
+          </radialGradient>
+        </defs>
+        <g stroke="#f5a623" stroke-width="4" stroke-linecap="round">
+          <line x1="32" y1="3" x2="32" y2="11"/>
+          <line x1="10" y1="12" x2="16" y2="18"/>
+          <line x1="54" y1="12" x2="48" y2="18"/>
+          <line x1="4" y1="32" x2="12" y2="32"/>
+          <line x1="60" y1="32" x2="52" y2="32"/>
+        </g>
+        <path d="M32 14c-9 0-16 7-16 16 0 6 3 9 6 12 1.5 1.5 2 3 2 5h16c0-2 .5-3.5 2-5 3-3 6-6 6-12 0-9-7-16-16-16z"
+              fill="url(#bulbGlow)" stroke="#c07d06" stroke-width="2.5"/>
+        <path d="M26 45c0-5 3-6 3-10 0-2-2-3-2-5M38 45c0-5-3-6-3-10 0-2 2-3 2-5"
+              fill="none" stroke="#c07d06" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="25" y="49" width="14" height="4" rx="2" fill="#8a96a3"/>
+        <rect x="27" y="55" width="10" height="4" rx="2" fill="#6e7a87"/>
+      </svg>
+      <span>Подсказка</span>
+    </button>
+  </div>
+
+  <!-- модалка теории -->
+  <div id="hintmodal" class="modal">
+    <div class="modalbox" style="min-width:600px">
+      <button class="modalclose" data-close="hintmodal">×</button>
+      <h2>💡 Подсказка · теория</h2>
+      <div class="theory">
+        <h3>Размер текста</h3>
+        <div class="law">Размер (байт) = число символов × (бит на символ ÷ 8)</div>
+        <div class="law">Δ символов = Δ байт ÷ (бит на символ ÷ 8)</div>
+        <h3>Кодировки</h3>
+        <div class="law">КОИ-8, Windows-1251 → 1 символ = 8 бит = 1 байт</div>
+        <div class="law">Unicode, UTF-16 → 1 символ = 16 бит = 2 байта</div>
+        <h3>Что именно удалили</h3>
+        <p>1. Слово в середине списка: удаляется слово + запятая + пробел → Δ = длина слова + 2.</p>
+        <p>2. Слово в конце списка: удаляется слово + пробел → Δ = длина слова + 1.</p>
+        <p>3. Слово из текста (стихотворная строка): удаляется слово + пробел → Δ = длина слова + 1.</p>
+        <p>4. Слово написали дважды: добавляется слово + пробел → Δ = длина слова + 1.</p>
+        <h3>Алгоритм</h3>
+        <p>Шаг 1. Перевести Δ байт в Δ символов (разделить на 1 или на 2).</p>
+        <p>Шаг 2. Вычесть 1 или 2 (в зависимости от позиции слова).</p>
+        <p>Шаг 3. Найти в списке слово нужной длины.</p>
+        <h3>Ссылки</h3>
+        <p><a target="_blank" rel="noopener" href="https://inf-oge.sdamgia.ru/test?a=view_many&cat_id[]=21&cat_id[]=33&filter=all">Решу ОГЭ · Задание 1</a></p>
+        <p><a target="_blank" rel="noopener" href="https://kpolyakov.spb.ru/school/oge/gen.php?action=viewAllEgeNo&egeId=201&cat94=on&cat124=on">К. Поляков · Задание 1</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- модалка меню -->
+  <div id="menumodal" class="modal">
+    <div class="modalbox">
+      <button class="modalclose" data-close="menumodal">×</button>
+      <h2>☰ Переход к слайду</h2>
+      <div class="menulist" id="menulist"></div>
+    </div>
+  </div>
+
+  <!-- клавиатура: цифры + буквы с переключением -->
+  <div id="keypad" class="keypad">
+    <div class="kh">
+      <button class="modebtn" id="kpMode">123</button>
+      <button class="close" data-k="close">×</button>
+    </div>
+    <div class="kg" id="kpDigits">
+      <button data-k="1">1</button>
+      <button data-k="2">2</button>
+      <button data-k="3">3</button>
+      <button data-k="4">4</button>
+      <button data-k="5">5</button>
+      <button data-k="6">6</button>
+      <button data-k="7">7</button>
+      <button data-k="8">8</button>
+      <button data-k="9">9</button>
+      <button data-k="0">0</button>
+      <button data-k="del" class="del">⌫</button>
+      <button data-k="done" class="ok">✓</button>
+    </div>
+    <div class="kg ru hidden" id="kpLetters">
+      <button data-k="А">А</button><button data-k="Б">Б</button><button data-k="В">В</button><button data-k="Г">Г</button><button data-k="Д">Д</button><button data-k="Е">Е</button>
+      <button data-k="Ё">Ё</button><button data-k="Ж">Ж</button><button data-k="З">З</button><button data-k="И">И</button><button data-k="Й">Й</button><button data-k="К">К</button>
+      <button data-k="Л">Л</button><button data-k="М">М</button><button data-k="Н">Н</button><button data-k="О">О</button><button data-k="П">П</button><button data-k="Р">Р</button>
+      <button data-k="С">С</button><button data-k="Т">Т</button><button data-k="У">У</button><button data-k="Ф">Ф</button><button data-k="Х">Х</button><button data-k="Ц">Ц</button>
+      <button data-k="Ч">Ч</button><button data-k="Ш">Ш</button><button data-k="Щ">Щ</button><button data-k="Ъ">Ъ</button><button data-k="Ы">Ы</button><button data-k="Ь">Ь</button>
+      <button data-k="Э">Э</button><button data-k="Ю">Ю</button><button data-k="Я">Я</button>
+      <button data-k="del" class="del">⌫</button>
+      <button data-k="done" class="ok" style="grid-column:span 2">✓</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+(function(){
+'use strict';
+
+const stage   = document.getElementById('stage');
+const toolbar = document.querySelector('.toolbar');
+const keypad  = document.getElementById('keypad');
+
+/* ================= утилиты ================= */
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function len(s){ return s.length; }
+
+/* ================= пулы слов ================= */
+const POOLS = {
+  rivers:  {list:['Обь','Лена','Волга','Москва','Макензи','Амазонка','Днепр','Ока','Кама','Амур','Дон','Урал','Печора','Вятка'],
+            text:'реки'},
+  countries:{list:['Чад','Куба','Катар','Швеция','Эстония','Танзания','Сальвадор','Перу','Чили','Япония','Кения','Непал','Мали','Иран','Лаос'],
+            text:'страны'},
+  seas:    {list:['Аки','Бали','Банда','Сибуян','Камотес','Лабрадор','Линкольна','Чёрное','Белое','Красное','Мраморное','Аравийское','Японское','Охотское','Баренцево'],
+            text:'моря'},
+  fruits:  {list:['Личи','гуава','дуриан','кумкват','тамаринд','мангустин','джаботикаба','айва','хурма','яблоко','гуарана','апельсин','мангостан','папайя','киви'],
+            text:'экзотические фрукты'},
+  vegetables:{list:['Лук','репа','горох','свекла','морковь','кукуруза','картофель','топинамбур','кабачок','тыква','перец','редис','баклажан','патиссон','артишок'],
+            text:'овощи'},
+  animals: {list:['еж','лев','слон','олень','тюлень','носорог','крокодил','аллигатор','бобр','белка','суслик','выхухоль','тушканчик','хомяк','косуля'],
+            text:'дикие животные'},
+  plants:  {list:['Ель','кедр','сосна','кипарис','лиственница','можжевельник','пихта','тис','туя','липа','клён','дуб','ясень','вяз','тополь'],
+            text:'хвойные растения'},
+  cats:    {list:['Лев','тигр','ягуар','гепард','пантера','ягуарунди','рысь','каракал','сервал','леопард','пума','оцелот','кот','мангуст','барс'],
+            text:'кошачьи'},
+  langs:   {list:['D','Io','Ada','Java','Swift','Python','ColdFusion','C','C++','Ruby','Perl','Lua','Rust','Scala','Kotlin'],
+            text:'языки программирования'},
+  cities:  {list:['Уфа','Азов','Пермь','Белово','Вологда','Камбарка','Соликамск','Омск','Томск','Курск','Псков','Тула','Брянск','Орёл','Клин'],
+            text:'города России'},
+  professions:{list:['Врач','юрист','акушер','инженер','архивист','кардиолог','пилот','повар','слесарь','токарь','механик','электрик','штукатур','маляр','кузнец'],
+            text:'профессии'},
+  colors:  {list:['Алый','синий','фуксия','красный','янтарный','оранжевый','фиолетовый','канареечный','баклажановый','белый','чёрный','серый','бурый','розовый','бежевый'],
+            text:'цвета'},
+  elements:{list:['Бор','азот','гелий','натрий','водород','кислород','рентгений','менделевий','резерфордий','литий','бериллий','углерод','фтор','неон','аргон'],
+            text:'химические элементы'},
+  furniture:{list:['пуф','стул','диван','кресло','кровать','тумбочка','оттоманка','полукресло','раскладушка','шкаф','полка','комод','стол','лавка','софа'],
+            text:'предметы мебели'},
+  subjects:{list:['ОБЖ','химия','физика','алгебра','биология','география','литература','информатика','история','музыка','труд','черчение','астрономия','право','экология'],
+            text:'школьные предметы'}
+};
+const POOL_KEYS = Object.keys(POOLS);
+
+function uniqueByLength(list){
+  const seen = new Set();
+  const out = [];
+  for(const w of list){
+    const L = len(w);
+    if(!seen.has(L)){ seen.add(L); out.push(w); }
+  }
+  return out;
+}
+
+const CLEAN_POOLS = {};
+POOL_KEYS.forEach(k => {
+  const p = POOLS[k];
+  CLEAN_POOLS[k] = {list: uniqueByLength(p.list), text: p.text};
+});
+
+const DOUBLE_POOL = [
+  {words:['Ом','Бор','Кюри','Попов','Джоуль','Рентген','Курчатов','Резерфорд'], text:'великие физики'},
+  {words:['Мой','дядя','самых','честных','правил','Когда','не','шутку','занемог'], text:'строка стихотворения'},
+  {words:['Вздыхать','и','думать','про','себя','Когда','же','черт','возьмет','тебя'], text:'строка стихотворения'},
+  {words:['Скользя','по','утреннему','снегу','Друг','милый','предадимся','бегу','Нетерпеливого','коня'], text:'строка стихотворения'}
+];
+
+/* ================= генератор заданий ================= */
+function pickWordList(pool){
+  const uniq = uniqueByLength(pool.list);
+  const shuffled = shuffle(uniq);
+  return shuffled.slice(0, Math.min(7, shuffled.length));
+}
+
+function buildSolution(bits, deltaBytes, deltaChars, target, pos){
+  const perChar = bits / 8;
+  const lines = [
+    bits + ' бит = ' + perChar + ' байт, значит Δ = ' + deltaBytes + ' ÷ ' + perChar + ' = ' + deltaChars + ' символов',
+    pos === 'mid'
+      ? 'Слово в середине списка: длина слова + запятая + пробел = ' + deltaChars
+      : 'Слово в конце / в тексте: длина слова + пробел = ' + deltaChars,
+    'Длина слова = ' + deltaChars + ' − ' + (pos === 'mid' ? 2 : 1) + ' = ' + target.length + ' букв',
+    'Подходящее слово: ' + target
+  ];
+  return lines;
+}
+
+function makeType8Word(){
+  const key = pick(POOL_KEYS);
+  const pool = CLEAN_POOLS[key];
+  const words = pickWordList(pool);
+  const mid = Math.floor(Math.random()*(words.length-2)) + 1;
+  const target = words[mid];
+  const deltaChars = target.length + 2;
+  const deltaBytes = deltaChars;
+  const sentence = words.join(', ') + ' — ' + pool.text;
+  return {
+    expr: '«' + sentence + '»',
+    question: 'В кодировке КОИ-8 (8 бит на символ) размер нового предложения оказался на ' + deltaBytes + ' байт меньше. Назовите вычеркнутое слово.',
+    given: 'Слова: ' + words.join(', '),
+    answer: target,
+    answerType: 'word',
+    solution: buildSolution(8, deltaBytes, deltaChars, target, 'mid')
+  };
+}
+
+function makeType8Len(){
+  const key = pick(POOL_KEYS);
+  const pool = CLEAN_POOLS[key];
+  const words = pickWordList(pool);
+  const mid = Math.floor(Math.random()*(words.length-2)) + 1;
+  const target = words[mid];
+  const deltaChars = target.length + 2;
+  const deltaBytes = deltaChars;
+  const sentence = words.join(', ') + ' — ' + pool.text;
+  return {
+    expr: '«' + sentence + '»',
+    question: 'В кодировке КОИ-8 (8 бит на символ) размер нового предложения оказался на ' + deltaBytes + ' байт меньше. Напишите длину вычеркнутого слова (число букв).',
+    given: 'Слова: ' + words.join(', '),
+    answer: String(target.length),
+    answerType: 'number',
+    solution: buildSolution(8, deltaBytes, deltaChars, target, 'mid')
+  };
+}
+
+function makeType16Word(){
+  const key = pick(POOL_KEYS);
+  const pool = CLEAN_POOLS[key];
+  const words = pickWordList(pool);
+  const mid = Math.floor(Math.random()*(words.length-2)) + 1;
+  const target = words[mid];
+  const deltaChars = target.length + 2;
+  const deltaBytes = deltaChars * 2;
+  const sentence = words.join(', ') + ' — ' + pool.text;
+  return {
+    expr: '«' + sentence + '»',
+    question: 'В кодировке Unicode (16 бит на символ) размер нового предложения оказался на ' + deltaBytes + ' байт меньше. Назовите вычеркнутое слово.',
+    given: 'Слова: ' + words.join(', '),
+    answer: target,
+    answerType: 'word',
+    solution: buildSolution(16, deltaBytes, deltaChars, target, 'mid')
+  };
+}
+
+function makeType16Len(){
+  const key = pick(POOL_KEYS);
+  const pool = CLEAN_POOLS[key];
+  const words = pickWordList(pool);
+  const mid = Math.floor(Math.random()*(words.length-2)) + 1;
+  const target = words[mid];
+  const deltaChars = target.length + 2;
+  const deltaBytes = deltaChars * 2;
+  const sentence = words.join(', ') + ' — ' + pool.text;
+  return {
+    expr: '«' + sentence + '»',
+    question: 'В кодировке Unicode (16 бит на символ) размер нового предложения оказался на ' + deltaBytes + ' байт меньше. Напишите длину вычеркнутого слова (число букв).',
+    given: 'Слова: ' + words.join(', '),
+    answer: String(target.length),
+    answerType: 'number',
+    solution: buildSolution(16, deltaBytes, deltaChars, target, 'mid')
+  };
+}
+
+function makeTypeText(asLength){
+  const group = pick(DOUBLE_POOL);
+  const words = group.words;
+  const uniq = uniqueByLength(words);
+  const target = pick(uniq);
+  const bits = pick([8, 16]);
+  const perChar = bits / 8;
+  const deltaChars = target.length + 1;
+  const deltaBytes = deltaChars * perChar;
+  const mode = pick(['double','remove']);
+  const sentence = words.join(' ');
+  let q;
+  if(mode === 'double'){
+    q = 'В кодировке ' + (bits === 8 ? 'Windows-1251' : 'Unicode') + ' (' + bits + ' бит на символ) одно слово написали два раза подряд. Размер стал на ' + deltaBytes + ' байт больше. ' +
+        (asLength ? 'Напишите длину лишнего слова (число букв).' : 'Назовите лишнее слово.');
+  }else{
+    q = 'В кодировке ' + (bits === 8 ? 'КОИ-8' : 'Unicode') + ' (' + bits + ' бит на символ) из текста удалили одно слово. Размер стал на ' + deltaBytes + ' байт меньше. ' +
+        (asLength ? 'Напишите длину вычеркнутого слова (число букв).' : 'Назовите вычеркнутое слово.');
+  }
+  return {
+    expr: '«' + sentence + '»',
+    question: q,
+    given: 'Слова: ' + words.join(', '),
+    answer: asLength ? String(target.length) : target,
+    answerType: asLength ? 'number' : 'word',
+    solution: buildSolution(bits, deltaBytes, deltaChars, target, 'end')
+  };
+}
+
+function makeTask(){
+  const kind = pick(['8w','8l','16w','16l','tw','tl']);
+  if(kind === '8w')  return makeType8Word();
+  if(kind === '8l')  return makeType8Len();
+  if(kind === '16w') return makeType16Word();
+  if(kind === '16l') return makeType16Len();
+  if(kind === 'tw')  return makeTypeText(false);
+  return makeTypeText(true);
+}
+
+/* ================= карточка задания ================= */
+function cardHTML(t, uid, mode){
+  const isWord = t.answerType === 'word';
+  return '<div class="tile taskcard" id="card-' + uid + '">' +
+    '<div class="tchead"><span class="tnum">' + (mode === 'train' ? 'Тренировка' : 'Задание') + '</span>' +
+      '<span class="pill">' + (isWord ? 'ввод слова' : 'ввод числа') + '</span></div>' +
+    '<div class="expr">' + escapeHtml(t.expr) + '</div>' +
+    '<div class="question">' + escapeHtml(t.question) + '</div>' +
+    (t.given ? '<div class="given">' + escapeHtml(t.given) + '</div>' : '') +
+    '<div class="actions">' +
+      '<span class="lbl">' + (isWord ? 'Слово:' : 'Длина:') + '</span>' +
+      '<input class="answer numfield" id="ans-' + uid + '" data-type="' + (isWord ? 'word' : 'number') + '" inputmode="none" placeholder="?">' +
+      '<button class="primary" data-check="' + uid + '">Подтвердить</button>' +
+      (mode === 'train' ? '<button class="soft" data-solve="' + uid + '" style="display:none">Решение</button>' : '') +
+    '</div>' +
+    (mode === 'train' ? '<div class="solution" id="sol-' + uid + '"></div>' : '') +
+  '</div>';
+}
+
+/* ================= ТРЕНАЖЁР ================= */
+const TRAIN_NEED = 10;
+let trainCorrect = 0;
+let trainSlots = [];
+let trainFinished = false;
+
+function makeTrainSlide(){
+  const sec = document.createElement('section');
+  sec.className = 'slide';
+  sec.innerHTML =
+    '<h1>Тренажёр · слово или длина</h1>' +
+    '<div class="content">' +
+      '<div class="trainhead">' +
+        '<div class="counter">Верных: <span class="big" id="trainCount">0</span> / ' + TRAIN_NEED + '</div>' +
+        '<div class="trainbar"><b id="trainBar"></b></div>' +
+      '</div>' +
+      '<div class="grid2" style="flex:1;align-items:stretch" id="trainGrid"></div>' +
+      '<div class="trainfoot">' +
+        '<div class="msg" id="trainMsg">Решите 10 заданий верно. После ошибки появится кнопка «Решение», затем — «Продолжить».</div>' +
+        '<button class="continue-btn" id="continueBtn" disabled>Продолжить</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="sub">Тренажёр · 2 задания на экране · после 10 верных — контрольная</div>';
+  return sec;
+}
+
+function newTrainSlot(slotIndex){
+  const uid = 'tr' + slotIndex + '_' + Math.random().toString(36).slice(2,7);
+  const task = makeTask();
+  trainSlots[slotIndex] = {uid, task, done:false, correct:false};
+  return trainSlots[slotIndex];
+}
+
+function renderTrainSlots(){
+  const grid = document.getElementById('trainGrid');
+  if(!grid) return;
+  grid.innerHTML = '';
+  for(let i = 0; i < 2; i++){
+    if(!trainSlots[i] || trainSlots[i].done) newTrainSlot(i);
+    const slot = trainSlots[i];
+    const wrap = document.createElement('div');
+    wrap.innerHTML = cardHTML(slot.task, slot.uid, 'train');
+    grid.appendChild(wrap.firstChild);
+  }
+  updateContinueBtn();
+}
+
+function updateContinueBtn(){
+  const btn = document.getElementById('continueBtn');
+  if(!btn) return;
+  if(trainFinished){
+    btn.disabled = true;
+    btn.textContent = 'Пройдено';
+    return;
+  }
+  const allDone = trainSlots.length === 2 && trainSlots.every(s => s && s.done);
+  btn.disabled = !allDone;
+  btn.textContent = allDone ? 'Продолжить →' : 'Продолжить';
+}
+
+function continueTrain(){
+  if(trainFinished) return;
+  const allDone = trainSlots.length === 2 && trainSlots.every(s => s && s.done);
+  if(!allDone) return;
+  newTrainSlot(0);
+  newTrainSlot(1);
+  renderTrainSlots();
+  updateTrainCounter();
+}
+
+function updateTrainCounter(){
+  const c = document.getElementById('trainCount');
+  const b = document.getElementById('trainBar');
+  if(c) c.textContent = trainCorrect;
+  if(b) b.style.width = Math.min(100, trainCorrect / TRAIN_NEED * 100) + '%';
+  const msg = document.getElementById('trainMsg');
+  if(trainCorrect >= TRAIN_NEED){
+    trainFinished = true;
+    if(msg){
+      msg.innerHTML = '✅ Можешь перейти к выполнению контрольной работы.';
+      msg.classList.add('done');
+    }
+    updateNavLock();
+  }
+  updateContinueBtn();
+}
+
+function normalizeAnswer(s, type){
+  if(s === null || s === undefined) return '';
+  s = String(s).trim().toUpperCase();
+  if(type === 'number'){
+    s = s.replace(/\s+/g, '');
+    s = s.replace(/[^0-9]/g, '');
+  }else{
+    s = s.replace(/\s+/g, ' ');
+  }
+  return s;
+}
+
+function trainCheck(uid){
+  const slot = trainSlots.find(s => s.uid === uid);
+  if(!slot || slot.done) return;
+  const card = document.getElementById('card-' + uid);
+  const inp = document.getElementById('ans-' + uid);
+  const raw = inp ? inp.value.trim() : '';
+  if(raw === ''){ if(inp) inp.classList.add('bad'); return; }
+  const type = slot.task.answerType;
+  const ok = normalizeAnswer(raw, type) === normalizeAnswer(slot.task.answer, type);
+  slot.done = true;
+  slot.correct = ok;
+  if(inp){
+    inp.classList.remove('good','bad');
+    inp.classList.add(ok ? 'good' : 'bad');
+    inp.disabled = true;
+  }
+  const btn = card.querySelector('button[data-check]');
+  if(btn){ btn.disabled = true; btn.textContent = ok ? '✓ Верно' : '✗ Ошибка'; }
+  if(ok){
+    trainCorrect++;
+    updateTrainCounter();
+  }else{
+    const sb = card.querySelector('button[data-solve]');
+    if(sb) sb.style.display = '';
+  }
+  updateContinueBtn();
+}
+
+function trainSolve(uid){
+  const slot = trainSlots.find(s => s.uid === uid);
+  if(!slot) return;
+  const card = document.getElementById('card-' + uid);
+  const sol = document.getElementById('sol-' + uid);
+  const sb = card.querySelector('button[data-solve]');
+  if(!sol) return;
+  sol.innerHTML = slot.task.solution.map((s, i) =>
+    '<div class="sl"><span class="sn">' + (i+1) + '</span><span>' + escapeHtml(s) + '</span></div>'
+  ).join('');
+  sol.classList.add('open');
+  if(sb){ sb.disabled = true; sb.textContent = 'Решение открыто'; }
+  updateContinueBtn();
+}
+
+/* ================= КОНТРОЛЬНАЯ ================= */
+const EXAM_TOTAL = 10;
+const EXAM_PER_SLIDE = 2;
+let examTasks = [];
+let examSlides = [];
+
+function makeExamSlides(){
+  examTasks = [];
+  for(let i = 0; i < EXAM_TOTAL; i++){
+    const uid = 'ex' + i + '_' + Math.random().toString(36).slice(2,6);
+    examTasks.push({uid, task: makeTask(), raw:null, correct:null});
+  }
+  const perPage = EXAM_PER_SLIDE;
+  const pages = Math.ceil(EXAM_TOTAL / perPage);
+  examSlides = [];
+  for(let p = 0; p < pages; p++){
+    const chunk = examTasks.slice(p*perPage, p*perPage + perPage);
+    const sec = document.createElement('section');
+    sec.className = 'slide';
+    sec.innerHTML =
+      '<h1>Контрольная работа · задания ' + (p*perPage+1) + '–' + (p*perPage+chunk.length) + '</h1>' +
+      '<div class="content">' +
+        '<div class="grid2" style="flex:1;align-items:stretch;grid-template-rows:repeat(1,minmax(0,1fr))" id="examGrid-' + p + '"></div>' +
+        '<div class="callout" style="font-size:13px">Введите ответ в каждом задании и нажмите «Подтвердить». Правильный ответ не показывается — итог на последнем слайде.</div>' +
+      '</div>' +
+      '<div class="sub">Контрольная · ' + chunk.length + ' задания на экране</div>';
+    const grid = sec.querySelector('#examGrid-' + p);
+    chunk.forEach(item => {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = cardHTML(item.task, item.uid, 'exam');
+      grid.appendChild(wrap.firstChild);
+    });
+    examSlides.push(sec);
+  }
+  return examSlides;
+}
+
+function examCheck(uid){
+  const item = examTasks.find(x => x.uid === uid);
+  if(!item || item.raw !== null) return;
+  const card = document.getElementById('card-' + uid);
+  const inp = document.getElementById('ans-' + uid);
+  const raw = inp ? inp.value.trim() : '';
+  if(raw === ''){ if(inp) inp.classList.add('bad'); return; }
+  item.raw = raw;
+  item.correct = normalizeAnswer(raw, item.task.answerType) === normalizeAnswer(item.task.answer, item.task.answerType);
+  if(inp){ inp.disabled = true; inp.classList.remove('good','bad'); }
+  const btn = card.querySelector('button[data-check]');
+  if(btn){ btn.disabled = true; btn.textContent = '✓ Ответ принят'; }
+}
+
+/* ================= ИТОГИ ================= */
+function makeFinalSlide(){
+  const sec = document.createElement('section');
+  sec.className = 'slide';
+  sec.innerHTML =
+    '<h1>Итоги контрольной работы</h1>' +
+    '<div class="content" style="justify-content:flex-start;gap:7px">' +
+      '<div class="resultgrid">' +
+        '<div class="statbox"><div class="num" id="finalCorrect">0</div><div class="lab">Правильных</div></div>' +
+        '<div class="statbox"><div class="num" id="finalWrong">0</div><div class="lab">Ошибок</div></div>' +
+        '<div class="statbox"><div class="num">' + EXAM_TOTAL + '</div><div class="lab">Всего заданий</div></div>' +
+        '<div class="gradebox"><div class="g" id="finalGrade">—</div><div class="m" id="finalMsg"></div></div>' +
+      '</div>' +
+      '<div class="callout" id="finalPercent" style="font-size:12px">Нажмите «Показать результаты», чтобы увидеть таблицу.</div>' +
+      '<div id="finalTableWrap" style="max-height:360px;overflow:hidden"></div>' +
+      '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' +
+        '<button class="primary" id="finalShowBtn" style="font-size:13px;padding:7px 16px">📊 Показать результаты</button>' +
+        '<button class="soft" onclick="location.reload()">🔄 Пройти заново</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="sub">Оценка: 10–9 → «5», 8 → «4», 7 → «3», меньше 7 → «2»</div>';
+  return sec;
+}
+
+function buildFinalTable(){
+  const wrap = document.getElementById('finalTableWrap');
+  let correctCount = 0;
+  let h = '<table class="resulttable"><thead><tr>' +
+    '<th>№</th><th>Ваш ответ</th><th>Правильный ответ</th><th>Балл</th>' +
+    '</tr></thead><tbody>';
+  examTasks.forEach((item, i) => {
+    const ok = item.correct === true;
+    if(ok) correctCount++;
+    const raw = item.raw === null || item.raw === '' ? '—' : item.raw;
+    h += '<tr>' +
+      '<td>' + (i+1) + '</td>' +
+      '<td class="' + (item.raw === null || item.raw === '' ? '' : (ok ? 'ok' : 'no')) + '">' + escapeHtml(raw) + '</td>' +
+      '<td class="ans-ok">' + escapeHtml(item.task.answer) + '</td>' +
+      '<td class="' + (item.raw === null || item.raw === '' ? '' : (ok ? 'ok' : 'no')) + '">' + (item.raw === null || item.raw === '' ? '—' : (ok ? '1' : '0')) + '</td>' +
+      '</tr>';
+  });
+  h += '</tbody></table>';
+  wrap.innerHTML = h;
+  return correctCount;
+}
+
+function showFinalResults(){
+  const correct = buildFinalTable();
+  const wrong = EXAM_TOTAL - correct;
+  let grade, msg;
+  if(correct >= 9){ grade = '5'; msg = '🏆 Отлично!'; }
+  else if(correct === 8){ grade = '4'; msg = '👍 Хорошо!'; }
+  else if(correct === 7){ grade = '3'; msg = '📖 Неплохо, повторите теорию.'; }
+  else { grade = '2'; msg = '💪 Вернитесь к теории и тренажёру.'; }
+  document.getElementById('finalCorrect').textContent = correct;
+  document.getElementById('finalWrong').textContent = wrong;
+  document.getElementById('finalGrade').textContent = 'Оценка: ' + grade;
+  document.getElementById('finalMsg').textContent = msg;
+  const percent = Math.round(correct / EXAM_TOTAL * 100);
+  document.getElementById('finalPercent').textContent = 'Выполнено: ' + percent + '% (' + correct + ' из ' + EXAM_TOTAL + ')';
+  document.getElementById('finalShowBtn').style.display = 'none';
+}
+
+/* ================= сборка слайдов ================= */
+const trainSlide = makeTrainSlide();
+stage.insertBefore(trainSlide, toolbar);
+const examSlidesList = makeExamSlides();
+examSlidesList.forEach(s => stage.insertBefore(s, toolbar));
+const finalSlide = makeFinalSlide();
+stage.insertBefore(finalSlide, toolbar);
+
+/* ================= навигация ================= */
+const slides = Array.from(document.querySelectorAll('.slide'));
+const prev = document.getElementById('prev');
+const next = document.getElementById('next');
+const prog = document.getElementById('prog');
+const count = document.getElementById('count');
+let cur = 0;
+
+function updateNavLock(){
+  const onTrain = slides[cur] === trainSlide;
+  if(onTrain && !trainFinished){
+    prev.disabled = true;
+    next.disabled = true;
+  }else{
+    prev.disabled = cur === 0;
+    next.disabled = cur === slides.length - 1;
+  }
+}
+
+function render(){
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  prog.style.width = ((cur + 1) / slides.length * 100) + '%';
+  count.textContent = (cur + 1) + ' / ' + slides.length;
+  keypad.classList.remove('open');
+  if(slides[cur] === trainSlide){ renderTrainSlots(); updateTrainCounter(); }
+  updateNavLock();
+}
+prev.addEventListener('click', () => {
+  if(slides[cur] === trainSlide && !trainFinished) return;
+  if(cur > 0){ cur--; render(); }
+});
+next.addEventListener('click', () => {
+  if(slides[cur] === trainSlide && !trainFinished) return;
+  if(cur < slides.length - 1){ cur++; render(); }
+});
+document.addEventListener('keydown', e => {
+  if(slides[cur] === trainSlide && !trainFinished) return;
+  if(e.key === 'ArrowRight' && cur < slides.length - 1){ cur++; render(); }
+  if(e.key === 'ArrowLeft' && cur > 0){ cur--; render(); }
+});
+
+/* ================= меню слайдов ================= */
+const menuBtn = document.getElementById('menuBtn');
+const menulist = document.getElementById('menulist');
+function buildMenu(){
+  menulist.innerHTML = '';
+  slides.forEach((s, i) => {
+    const h = s.querySelector('h1');
+    const title = h ? h.textContent : ('Слайд ' + (i+1));
+    const b = document.createElement('button');
+    b.className = 'menuitem' + (i === cur ? ' active' : '');
+    b.innerHTML = '<span class="mi-num">' + (i+1) + '</span><span>' + escapeHtml(title) + '</span>';
+    b.addEventListener('click', () => {
+      if(slides[cur] === trainSlide && !trainFinished){ return; }
+      cur = i; render();
+      document.getElementById('menumodal').classList.remove('open');
+    });
+    menulist.appendChild(b);
+  });
+  const sep = document.createElement('div');
+  sep.style.marginTop = '6px';
+  sep.style.fontSize = '11px';
+  sep.style.fontWeight = '700';
+  sep.style.color = '#517388';
+  sep.textContent = 'Ссылки:';
+  menulist.appendChild(sep);
+  [
+    {t:'Решу ОГЭ · Задание 1', href:'https://inf-oge.sdamgia.ru/test?a=view_many&cat_id[]=21&cat_id[]=33&filter=all'},
+    {t:'К. Поляков · Задание 1', href:'https://kpolyakov.spb.ru/school/oge/gen.php?action=viewAllEgeNo&egeId=201&cat94=on&cat124=on'}
+  ].forEach(l => {
+    const a = document.createElement('a');
+    a.className = 'menuitem';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.href = l.href;
+    a.innerHTML = '<span class="mi-num">↗</span><span>' + l.t + '</span>';
+    a.style.textDecoration = 'none';
+    menulist.appendChild(a);
+  });
+}
+menuBtn.addEventListener('click', () => {
+  buildMenu();
+  document.getElementById('menumodal').classList.add('open');
+});
+
+/* ================= обработка кликов ================= */
+stage.addEventListener('click', e => {
+  const chk = e.target.closest('button[data-check]');
+  if(chk){
+    const uid = chk.dataset.check;
+    if(uid.startsWith('tr')) trainCheck(uid);
+    else if(uid.startsWith('ex')) examCheck(uid);
+    return;
+  }
+  const sol = e.target.closest('button[data-solve]');
+  if(sol){ trainSolve(sol.dataset.solve); return; }
+  if(e.target.closest('#continueBtn')){ continueTrain(); return; }
+  if(e.target.closest('#finalShowBtn')){ showFinalResults(); return; }
+});
+
+/* ================= подсказка ================= */
+document.getElementById('hintBtn').addEventListener('click', () => {
+  document.getElementById('hintmodal').classList.add('open');
+});
+document.querySelectorAll('[data-close]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.getElementById(b.dataset.close).classList.remove('open');
+  });
+});
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); });
+});
+
+/* ================= клавиатура: цифры/буквы ================= */
+let keyTarget = null;
+let kpMode = 'digits';
+const kpModeBtn = document.getElementById('kpMode');
+const kpDigits = document.getElementById('kpDigits');
+const kpLetters = document.getElementById('kpLetters');
+
+function setKeypadMode(mode){
+  kpMode = mode;
+  if(mode === 'digits'){
+    kpDigits.classList.remove('hidden');
+    kpLetters.classList.add('hidden');
+    kpModeBtn.textContent = '123';
+  }else{
+    kpDigits.classList.add('hidden');
+    kpLetters.classList.remove('hidden');
+    kpModeBtn.textContent = 'АБВ';
+  }
+}
+kpModeBtn.addEventListener('click', () => {
+  setKeypadMode(kpMode === 'digits' ? 'letters' : 'digits');
+});
+
+function openKeypad(el){
+  keyTarget = el;
+  const t = el.dataset.type || 'number';
+  setKeypadMode(t === 'word' ? 'letters' : 'digits');
+  keypad.classList.add('open');
+}
+stage.addEventListener('click', e => {
+  const t = e.target;
+  if(t.matches('.numfield, .cellin')){
+    if(t.disabled) return;
+    openKeypad(t);
+    e.stopPropagation();
+    return;
+  }
+  if(t.closest('#keypad')) return;
+  keypad.classList.remove('open');
+});
+stage.addEventListener('focusin', e => {
+  if(e.target.matches('.numfield, .cellin') && !e.target.disabled) openKeypad(e.target);
+});
+keypad.addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]');
+  if(!b) return;
+  const k = b.dataset.k;
+  if(k === 'close'){ keypad.classList.remove('open'); return; }
+  if(!keyTarget || keyTarget.disabled) return;
+  if(k === 'del'){
+    keyTarget.value = keyTarget.value.slice(0, -1);
+  }else if(k === 'done'){
+    keypad.classList.remove('open');
+  }else{
+    keyTarget.value += k;
+  }
+  keyTarget.dispatchEvent(new Event('input', { bubbles:true }));
+  keyTarget.focus();
+});
+
+/* ================= кнопка «На весь экран» ================= */
+const fsBtn = document.getElementById('fsBtn');
+function toggleFullscreen(){
+  if(!document.fullscreenElement){
+    (document.documentElement.requestFullscreen ||
+     document.documentElement.webkitRequestFullscreen ||
+     document.documentElement.msRequestFullscreen).call(document.documentElement);
+  }else{
+    (document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen).call(document);
+  }
+}
+fsBtn.addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', () => {
+  fsBtn.textContent = document.fullscreenElement ? '⛶ Выйти' : '⛶';
+  setTimeout(fit, 100);
+});
+
+/* ================= масштабирование ================= */
+function fit(){
+  const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  stage.style.transform = 'scale(' + s + ')';
+  stage.style.left = ((window.innerWidth - 1280 * s) / 2) + 'px';
+  stage.style.top  = ((window.innerHeight - 720 * s) / 2) + 'px';
+}
+window.addEventListener('resize', fit);
+fit();
+render();
+
+})();
+</script>
+
+<!-- Кнопка «К урокам» -->
+<script>
+(function(){
+  if(window.__backBtnInjected) return;
+  window.__backBtnInjected = true;
+  function inject(){
+    if(document.getElementById('backToLessonsBtn')) return;
+    const style = document.createElement('style');
+    style.textContent = [
+      '#backToLessonsBtn{position:fixed;top:16px;right:16px;z-index:999999;',
+      'display:inline-flex;align-items:center;gap:8px;padding:10px 16px;',
+      'background:#1e40af;color:#fff;border:2px solid #3b82f6;border-radius:10px;',
+      'font-family:-apple-system,"Segoe UI",Roboto,sans-serif;',
+      'font-size:14px;font-weight:700;line-height:1;cursor:pointer;',
+      'text-decoration:none;box-shadow:0 4px 16px rgba(30,64,175,.4);',
+      'transition:transform .15s,background .15s,box-shadow .15s;opacity:.92;}',
+      '#backToLessonsBtn:hover{opacity:1;background:#2563eb;transform:translateY(-2px);',
+      'box-shadow:0 6px 20px rgba(30,64,175,.6);}',
+      '#backToLessonsBtn:focus-visible{outline:3px solid #fbbf24;outline-offset:2px;}',
+      '@media(max-width:640px){#backToLessonsBtn{top:10px;right:10px;padding:8px 12px;font-size:13px;}}',
+      '@media print{#backToLessonsBtn{display:none;}}'
+    ].join('');
+    document.head.appendChild(style);
+    const a = document.createElement('a');
+    a.id = 'backToLessonsBtn';
+    a.href = 'index.html?return=1';
+    a.title = 'Вернуться к списку уроков';
+    a.innerHTML = '<span class="arrow">←</span><span>К урокам</span>';
+    document.body.appendChild(a);
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', inject); }
+  else { inject(); }
+})();
+</script>
+
+</body>
+</html>
